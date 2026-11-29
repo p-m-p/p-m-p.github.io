@@ -3,7 +3,7 @@ title: Ports and adapters for micro-frontends
 description:
   A micro-frontend coupled to its shell is hard to test and reuse. Hexagonal
   architecture defines it by what it needs, so the same micro-frontend can run
-  in a production shell, Storybook, a test harness and a legacy desktop app.
+  in a production shell, Storybook and a test harness.
 date: 2026-11-11
 draft: true
 tags:
@@ -153,7 +153,7 @@ meaning, it just leaves room to draw an adapter for each host.
 
 <copy-to-clipboard data-url="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" alt="Diagram of an order entry micro-frontend inside a hexagon labelled port, state in and actions out. Four adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes, test harness using a mocked backend and legacy desktop app using a web view and message bridge">
+    <img src="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" alt="Diagram of an order entry micro-frontend inside a hexagon labelled port, state in and actions out. Three adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes and test harness using a mocked backend">
     <figcaption>
       The order entry micro-frontend depends only on its port; each host supplies an
       adapter
@@ -399,17 +399,15 @@ and actions, so the host controls endpoints, authentication and caching. Other
 adapters don't need GraphQL at all. Make the point that GraphQL is one way of
 fulfilling the port, not a dependency of the micro-frontend.
 
-## One micro-frontend, four hosts
+## One micro-frontend, three hosts
 
 **TODO:** Preview the payoff without the detail (that's part 3). A short table
-or list of the four adapters and what each one provides:
+or list of the three adapters and what each one provides:
 
 - **Production shell:** loaded with Module Federation, data and actions over
   GraphQL.
 - **Storybook:** in-memory fakes; no GraphQL, shell or network.
 - **Test harness:** a mocked backend for end-to-end tests.
-- **Legacy desktop app:** a web view, with actions routed through the desktop
-  app's own services.
 
 ## What's next
 

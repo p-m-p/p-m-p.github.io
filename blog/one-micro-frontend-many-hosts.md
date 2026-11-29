@@ -2,8 +2,8 @@
 title: One micro-frontend, many hosts
 description:
   TODO — one or two sentences. The same micro-frontend runs in a production
-  shell, Storybook, a test harness and a legacy desktop app, and the pattern
-  extends to end-to-end tests, with one cost worth knowing about.
+  shell, Storybook and a test harness, and the pattern extends to end-to-end
+  tests, with one cost worth knowing about.
 date: 2026-11-11
 draft: true
 tags:
@@ -17,7 +17,7 @@ series:
 ---
 
 **TODO: summary for skimmers.** The payoff of parts 1 and 2: one micro-frontend,
-four adapters, two test tiers. Then the honest part: the pattern makes swapping
+three adapters, two test tiers. Then the honest part: the pattern makes swapping
 adapters free, but it doesn't keep the data behind them consistent.
 
 ## Storybook without a backend
@@ -33,15 +33,6 @@ Storybook adapter and a story.
 adapter fulfils the port with the Apollo GraphQL client and the shell's real
 services. Keep Module Federation detail light and link out. Code sample: the
 shell adapter's domain implementation using GraphQL.
-
-## A legacy desktop app
-
-**TODO:** The micro-frontend runs in a web view inside an older desktop
-application. The adapter routes actions and data through the desktop app's own
-services across a message bridge, not GraphQL. This is the strongest proof of
-the pattern: the same micro-frontend on a different backend with no changes.
-Code sample: a `postMessage` bridge adapter (the companion repository simulates
-the desktop host with a separate page).
 
 ## Testing in two tiers
 

@@ -3,14 +3,13 @@
 ## Intent
 
 A three-part blog series showing how ports and adapters (hexagonal architecture)
-let a micro-frontend run unchanged in any host: a production shell, Storybook,
-an end-to-end test harness and a web view inside a legacy desktop application.
-The series draws on Phil's real design experience but is written as a general
-pattern, illustrated with an invented example.
+let a micro-frontend run unchanged in any host: a production shell, Storybook
+and an end-to-end test harness. The series draws on Phil's real design
+experience but is written as a general pattern, illustrated with an invented
+example.
 
 The core idea every post serves: **a micro-frontend is defined by what it needs,
-not where it runs.** Hosting, backend, tests and legacy embedding all become
-swappable adapters.
+not where it runs.** Hosting, backend and tests all become swappable adapters.
 
 ## Audience
 
@@ -43,9 +42,9 @@ as anecdotes.
   across all three posts.
 - Show the full architecture: micro-frontend port, platform services,
   micro-frontend domain data and actions, base micro-frontend, external store,
-  and four host adapters.
-- Demonstrate the payoff concretely: the same micro-frontend code in four hosts,
-  and in Storybook with no GraphQL, shell or network at all.
+  and three host adapters.
+- Demonstrate the payoff concretely: the same micro-frontend code in three
+  hosts, and in Storybook with no GraphQL, shell or network at all.
 - Include an honest account of costs, including the unsolved end-to-end test
   data parity problem and the direction being explored.
 
@@ -86,12 +85,11 @@ know which host they run in.
 
 **Adapters** (one per host):
 
-| Host                    | How the port is fulfilled                                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production shell        | Micro-frontend loaded with Module Federation. Data and actions via a GraphQL client (Apollo) that the adapter owns; platform services from the shell.                     |
-| Storybook               | In-memory fakes. No GraphQL, shell or network. Any state can be shown, such as rejected orders or stale prices.                                                           |
-| Test harness, tier 1    | Mocked backend with deterministic data.                                                                                                                                   |
-| Legacy desktop web view | Micro-frontend hosted in a web view in an older desktop application. Actions and data routed through the desktop app's own services across a message bridge, not GraphQL. |
+| Host                 | How the port is fulfilled                                                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via a GraphQL client (Apollo) that the adapter owns; platform services from the shell. |
+| Storybook            | In-memory fakes. No GraphQL, shell or network. Any state can be shown, such as rejected orders or stale prices.                                       |
+| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                                               |
 
 Tier 2 end-to-end tests run against the deployed production shell.
 
@@ -109,9 +107,9 @@ diagrams, matching the existing posts.
 - Defining the quote micro-frontend's port: domain data, actions and platform
   services.
 - Why the API client belongs in the adapter, not the micro-frontend.
-- **Diagram:** the micro-frontend hexagon with its port and the four adapters
+- **Diagram:** the micro-frontend hexagon with its port and the three adapters
   around it. Reused in Part 3.
-- Close with the payoff preview: one micro-frontend, four hosts.
+- Close with the payoff preview: one micro-frontend, three hosts.
 - This post must stand alone as the design reference.
 
 ### Part 2: Building the base micro-frontend
@@ -141,7 +139,7 @@ diagrams, matching the existing posts.
 ### Part 3: One micro-frontend, many hosts
 
 - Walk through each adapter for the same quote micro-frontend: Storybook, the
-  tier 1 harness, the production shell, and the legacy desktop web view.
+  tier 1 harness and the production shell.
 - The two end-to-end test tiers and what each one proves.
 - **The cost: test data parity.** The same specs run in both tiers, so mocked
   and live data must produce the same assertions. Data either comes from shared
@@ -172,9 +170,6 @@ Contents:
 - The quote micro-frontend.
 - Adapters: Storybook (in-memory fakes), tier 1 test harness (mocked backend),
   and a small demo shell that loads the micro-frontend with Module Federation.
-- A simulated legacy host: an iframe or separate page that talks to the
-  micro-frontend over `postMessage`, standing in for the desktop web view
-  bridge.
 - Playwright tests written against the test port (`mount` fixture and setup
   functions), running in tier 1 against the harness and in tier 2 against the
   demo shell.
@@ -221,11 +216,7 @@ Constraints:
 ## Claude's calls (open to override)
 
 - The companion repository is built first, and its contents are as listed above.
-- The legacy host is simulated with `postMessage` rather than a real desktop web
-  view.
 - The demo shell uses a small mock GraphQL server.
-- The legacy host in the posts is "a web view in an older desktop application",
-  with .NET only as an example.
 
 - Working titles and the three-part split above.
 - The invented trading workstation and quote micro-frontend as the running

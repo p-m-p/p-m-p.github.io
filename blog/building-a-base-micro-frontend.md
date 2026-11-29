@@ -100,5 +100,5 @@ micro-frontend's definition and one component.
 
 ## What's next
 
-**TODO:** Point to part 3, running this same micro-frontend in four hosts and
+**TODO:** Point to part 3, running this same micro-frontend in three hosts and
 testing it in two tiers. Link to the companion repository.
