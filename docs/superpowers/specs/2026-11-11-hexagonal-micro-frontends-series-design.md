@@ -45,7 +45,7 @@ as anecdotes.
   micro-frontend domain data and actions, base micro-frontend, external store,
   and three host adapters.
 - Demonstrate the payoff concretely: the same micro-frontend code in three
-  hosts, and in Storybook with no GraphQL, shell or network at all.
+  hosts, and in Storybook with no API, shell or network at all.
 - Show the test harness as the place everything converges: with telemetry behind
   a port, end-to-end tests assert on traces, render counts, metrics and error
   codes.
@@ -54,10 +54,10 @@ as anecdotes.
 
 ## Non-goals
 
-- Not a Module Federation, Apollo GraphQL, Storybook or Playwright tutorial.
-  These appear only as adapter implementation details, with links out.
-- Not a complete application inside the posts. Code samples are focused excerpts
-  from the companion repository.
+- Not a Module Federation, Storybook or Playwright tutorial. These appear only
+  as adapter implementation details, with links out.
+- Not a complete application inside the posts. Code samples are focused,
+  self-contained excerpts.
 - Not a Lit tutorial. Code samples are minimal and correct, with no tooling
   configuration or implementation gotchas: the posts are about the architecture.
 
@@ -89,11 +89,11 @@ controllers and never know which host they run in.
 
 **Adapters** (one per host):
 
-| Host                 | How the port is fulfilled                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via a GraphQL client (Apollo) that the adapter owns; shell services. |
-| Storybook            | In-memory fakes. No GraphQL, shell or network. Any state can be shown, such as rejected orders or stale prices.                     |
-| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                             |
+| Host                 | How the port is fulfilled                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via the shell's REST API client, used only by the adapter; shell services. |
+| Storybook            | In-memory fakes. No API, shell or network. Any state can be shown, such as rejected orders or stale prices.                               |
+| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                                   |
 
 Tier 2 end-to-end tests run against the deployed production shell.
 
@@ -181,33 +181,9 @@ diagrams, matching the existing posts.
 
 ## Companion repository
 
-A runnable version of the quote micro-frontend, linked from every post. The
-posts' code samples are excerpts from it and must match it exactly, so **the
-repository is built before the posts are written**. It is a separate project
-with its own implementation plan.
-
-Contents:
-
-- The micro-frontend port, base micro-frontend factory, micro-frontend context
-  and controllers.
-
-- The quote micro-frontend.
-- Adapters: Storybook (in-memory fakes), tier 1 test harness (mocked backend),
-  and a small demo shell that loads the micro-frontend with Module Federation.
-- A telemetry port with an OpenTelemetry adapter in the demo shell and an
-  in-memory adapter in the harness, plus a Playwright fixture that reads it.
-- Playwright tests written against the test port (`mount` fixture and setup
-  functions), running in tier 1 against the harness and in tier 2 against the
-  demo shell.
-
-Constraints:
-
-- The same no-employer rule applies: invented domain, no identifying names, and
-  no code copied from Phil's work.
-- Fake data only. The demo shell's "backend" can be a small mock GraphQL server
-  so the Apollo-based adapter is real.
-- Public repository on Phil's GitHub account, matching the blog's tooling (pnpm,
-  TypeScript, ESLint, Prettier).
+Not needed at this stage. Code samples are written in the posts and verified by
+type-checking and running them, rather than excerpted from a separate
+repository. A companion repository can follow later.
 
 ## Site conventions
 
@@ -237,16 +213,14 @@ Constraints:
 - No reference to his employer or work.
 - Test data parity is the cost to cover, with the test port as the direction
   being explored.
-- In Storybook the micro-frontend needs no GraphQL or any backend.
+- In Storybook the micro-frontend needs no API or any backend.
+- The shell's API is REST, not GraphQL.
 - Micro-frontends use both interface extension and a factory: generic base, with
   micro-frontend state and actions as type parameters, and the factory building
   the micro-frontend from adapter-supplied parts.
-- A companion repository.
+- No companion repository at this stage.
 
 ## Claude's calls (open to override)
-
-- The companion repository is built first, and its contents are as listed above.
-- The demo shell uses a small mock GraphQL server.
 
 - Working titles, including Part 4's.
 - Render counts rather than milliseconds as the main performance assertion.

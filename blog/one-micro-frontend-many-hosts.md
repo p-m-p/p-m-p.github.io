@@ -23,17 +23,17 @@ adapters free, but it doesn't keep the data behind them consistent.
 
 ## Storybook without a backend
 
-**TODO:** The Storybook adapter fulfils the port with in-memory fakes: no
-GraphQL, no shell, no network. Show how easily any state can be rendered, such
-as a rejected order, stale prices or an empty instrument list. Code sample: the
+**TODO:** The Storybook adapter fulfils the port with in-memory fakes: no API,
+no shell, no network. Show how easily any state can be rendered, such as a
+rejected order, stale prices or an empty instrument list. Code sample: the
 Storybook adapter and a story.
 
 ## The production shell
 
 **TODO:** The shell loads the micro-frontend with Module Federation, and its
-adapter fulfils the port with the Apollo GraphQL client and the shell's real
-services. Keep Module Federation detail light and link out. Code sample: the
-shell adapter's domain implementation using GraphQL.
+adapter fulfils the port with the shell's REST API client and real services.
+Keep Module Federation detail light and link out. Code sample: the shell
+adapter's domain implementation calling the API.
 
 ## Testing in two tiers
 
@@ -88,4 +88,4 @@ implementations side by side.
 **TODO:** Restate the trade-offs, including test data parity and the extra
 indirection. Point to part 4: the test harness is where everything converges,
 and with telemetry behind a port too, tests can assert on traces, metrics and
-error codes. Link to the companion repository.
+error codes.

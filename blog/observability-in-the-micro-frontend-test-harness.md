@@ -97,4 +97,3 @@ dashboards and alerts.
 **TODO:** Summarise the series: a micro-frontend defined by what it needs,
 everything outside it behind a port, a base micro-frontend and factory that do
 the wiring, and adapters for every host and test tier. Restate the trade-offs.
-Link to the companion repository.
