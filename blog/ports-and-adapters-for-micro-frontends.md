@@ -7,10 +7,10 @@ description:
 date: 2026-11-11
 draft: true
 tags:
-  - posts - web components
+  - posts
+  - web components
   - lit
   - typescript
-
   - architecture
 series:
   name: Hexagonal architecture for micro-frontends
