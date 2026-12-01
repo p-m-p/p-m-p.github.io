@@ -18,11 +18,10 @@ series:
 ---
 
 Micro-frontend architecture for enterprise-level web applications is an
-effective approach when many teams are building features over a centralised
-platform, but it takes planning and discipline in the execution to get right. In
-this series of posts I'll cover how to apply hexagonal architecture (ports and
-adapters) to these micro-frontends so that they can be developed and tested in
-isolation.
+effective approach when many teams are building features in the same app, but it
+takes planning and discipline in the execution to get right. In this series of
+posts I'll cover how to apply hexagonal architecture (ports and adapters) to
+these micro-frontends so that they can be developed and tested in isolation.
 
 The core idea is that a micro-frontend is defined by what it needs, not where it
 runs. This post covers the pattern, part 2 builds a base micro-frontend with it,
@@ -31,12 +30,12 @@ harness to assert on the telemetry it emits.
 
 ## The problem with micro-frontends that know where they live
 
-I'll use a trading platform as an illustration of the concepts covered in these
-posts, but the ideas are portable to any large web app. Within the app the
-micro-frontends will need to interact with each other and the core app or shell.
-The shell loads the micro-frontends and makes available a set of capabilities
-such as sending messages to other micro-frontends and managing global state like
-account settings.
+I'll use a trading app as an illustration of the concepts covered in these
+posts, but the ideas are portable to any large web app. Within it the
+micro-frontends need to interact with each other and with the shell, the app
+that loads them and makes available a set of capabilities such as sending
+messages to other micro-frontends and managing global state like account
+settings.
 
 These shared capabilities come in the form of packages that the shell shares
 with the micro-frontends as singletons at runtime. Teams run a development
@@ -72,7 +71,7 @@ export class OrderEntry extends LitElement {
 
     this.isSubmitting = true;
     try {
-      // The micro-frontend knows the platform's API route and payload
+      // The micro-frontend knows the app's API route and payload
       await api.post("/orders/bids", bid);
       notifications.success(`Bid submitted at ${bid.price}`);
     } catch {
@@ -103,8 +102,8 @@ export class OrderEntry extends LitElement {
 This is a common approach and it can be done well with the right abstractions
 and use of testing utilities like
 [Mock Service Worker (MSW)](https://mswjs.io/). Over time, the coupling to the
-platform across the micro-frontend tends to make it difficult to maintain, with
-changes to the platform's packages needed in multiple locations across the
+shell across the micro-frontend tends to make it difficult to maintain, with
+changes to the shell's packages needed in multiple locations across the
 codebase.
 
 To run this form you need the shell, its services and a backend. To test it you
@@ -203,7 +202,7 @@ The micro-frontend isn't just the UI. It owns the shape of its state, the
 actions and the controller that connects them to the form. The values live
 outside in an external store that the adapter supplies. The adapter writes to
 the store, whether that's because a request started or a message arrived from
-elsewhere in the app, and the micro-frontend subscribes to the changes.
+elsewhere in the shell, and the micro-frontend subscribes to the changes.
 
 `submitBid` doesn't return anything. The outcome belongs to the adapter, and
 whatever the form needs to know about it comes back through the state. If the
@@ -402,9 +401,9 @@ it without owning it.
 
 Now only the adapter imports `@shell/api`. The host decides how a bid reaches
 the backend: which endpoint it goes to, how it authenticates the request,
-whether it caches the result and what happens when the request fails. If the
-platform moves the orders API from REST to GraphQL, or adds a retry policy, the
-shell adapter changes and the micro-frontend doesn't.
+whether it caches the result and what happens when the request fails. If the app
+moves the orders API from REST to GraphQL, or adds a retry policy, the shell
+adapter changes and the micro-frontend doesn't.
 
 The other hosts don't need an API client at all. To show the form mid-submission
 in Storybook, the store only has to return that state, and the action doesn't
@@ -448,10 +447,10 @@ adapter in step.
 ## What's next
 
 Order entry is a single element, so one controller is enough to connect it to
-its port. A platform has many micro-frontends, each with its own port, and most
-of the wiring is the same every time: providing the port, subscribing to the
-store, reaching platform services such as notifications and messages, and only
-updating an element when the state it reads has changed.
+its port. An app has many micro-frontends, each with its own port, and most of
+the wiring is the same every time: providing the port, subscribing to the store,
+reaching shell services such as notifications and messages, and only updating an
+element when the state it reads has changed.
 
 Part 2 moves that wiring into a base micro-frontend. A generic port and a
 factory build the store and controllers from the parts an adapter supplies, so

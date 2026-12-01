@@ -54,8 +54,7 @@ Code sample: the telemetry port and the controller elements use.
 
 **TODO:** The same port fulfilled twice:
 
-- **Production shell:** the OpenTelemetry SDK, exporting to the platform's
-  collector.
+- **Production shell:** the OpenTelemetry SDK, exporting to the app's collector.
 - **Test harness:** an in-memory exporter that Playwright can read from the
   page.
 

@@ -10,7 +10,7 @@ example.
 
 The core idea every post serves: **a micro-frontend is defined by what it needs,
 not where it runs.** Everything outside the micro-frontend is a port: hosting,
-backend, platform services, telemetry and tests all become swappable adapters.
+backend, shell services, telemetry and tests all become swappable adapters.
 
 ## Audience
 
@@ -41,7 +41,7 @@ as anecdotes.
 
 - Explain ports and adapters for front-end engineers using one running example
   across all four posts.
-- Show the full architecture: micro-frontend port, platform services,
+- Show the full architecture: micro-frontend port, shell services,
   micro-frontend domain data and actions, base micro-frontend, external store,
   and three host adapters.
 - Demonstrate the payoff concretely: the same micro-frontend code in three
@@ -79,21 +79,21 @@ The **micro-frontend port** describes everything the micro-frontend needs:
 
 - **Micro-frontend domain:** quote data (query and live updates) and actions
   (`submitOrder`, plus one editing action such as updating an order).
-- **Platform services:** notifications, user settings, the event bus for
-  messages between micro-frontends (for example, selecting an instrument in
-  another micro-frontend), theming, including the data grid theme, and telemetry
-  (spans, render signals, metrics and error codes).
+- **Shell services:** notifications, user settings, the event bus for messages
+  between micro-frontends (for example, selecting an instrument in another
+  micro-frontend), theming, including the data grid theme, and telemetry (spans,
+  render signals, metrics and error codes).
 
 The micro-frontend's UI and logic consume these only through reactive
 controllers and never know which host they run in.
 
 **Adapters** (one per host):
 
-| Host                 | How the port is fulfilled                                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via a GraphQL client (Apollo) that the adapter owns; platform services from the shell. |
-| Storybook            | In-memory fakes. No GraphQL, shell or network. Any state can be shown, such as rejected orders or stale prices.                                       |
-| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                                               |
+| Host                 | How the port is fulfilled                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via a GraphQL client (Apollo) that the adapter owns; shell services. |
+| Storybook            | In-memory fakes. No GraphQL, shell or network. Any state can be shown, such as rejected orders or stale prices.                     |
+| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                             |
 
 Tier 2 end-to-end tests run against the deployed production shell.
 
@@ -108,7 +108,7 @@ diagrams, matching the existing posts.
   can't be developed, tested or reused anywhere else.
 - Hexagonal architecture from first principles, explained in front-end terms
   rather than the original server-side framing.
-- Defining the quote micro-frontend's port: domain data, actions and platform
+- Defining the quote micro-frontend's port: domain data, actions and shell
   services.
 - Why the API client belongs in the adapter, not the micro-frontend.
 - **Diagram:** the micro-frontend hexagon with its port and the three adapters
@@ -130,9 +130,9 @@ diagrams, matching the existing posts.
     actions, for example
     `interface QuoteMicroFrontendPort extends MicroFrontendPort<QuoteState, QuoteActions>`.
   - A factory creates the micro-frontend from the parts an adapter supplies (the
-    domain implementations and platform services). The factory builds the
-    external store and the context value, so concrete micro-frontends never
-    manage the store's lifecycle.
+    domain implementations and shell services). The factory builds the external
+    store and the context value, so concrete micro-frontends never manage the
+    store's lifecycle.
 - How the quote micro-frontend adds its own state, actions and controllers on
   top of the generic base.
 - Why an external store: sources outside the elements such as event bus messages

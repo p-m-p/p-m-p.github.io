@@ -46,7 +46,7 @@ shell adapter's domain implementation using GraphQL.
 
 <copy-to-clipboard data-url="/img/blog/one-micro-frontend-many-hosts/test-port.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/one-micro-frontend-many-hosts/test-port.png" alt="Diagram showing one end-to-end spec using a test port with mount and setup functions, fulfilled by a tier 1 harness adapter with seeded mocks and a tier 2 shell adapter using the deployed application">
+    <img src="/img/blog/one-micro-frontend-many-hosts/test-port.png" alt="Diagram showing one end-to-end spec using a test port with mount and setup functions, fulfilled by a tier 1 harness adapter with seeded mocks and a tier 2 shell adapter using the deployed shell">
     <figcaption>
       One spec, two tiers: each tier is an adapter behind the test port
     </figcaption>
@@ -77,7 +77,7 @@ A test port that specs are written against:
   harness; tier 2 signs in to the deployed shell and drags the micro-frontend
   into the workspace.
 - **Setup functions** describe the starting state. Tier 1 seeds the mocks; tier
-  2 reaches the state through the application or its APIs.
+  2 reaches the state through the deployed shell or its APIs.
 - **Assertions** come from the same configuration the setup used.
 
 Code sample: a spec using `mount` and a setup function, then the two tier

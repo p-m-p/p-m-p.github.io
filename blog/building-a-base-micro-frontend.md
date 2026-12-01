@@ -41,7 +41,7 @@ never changes after the micro-frontend mounts.
 
 **TODO:** Elements only reach the outside world through reactive controllers,
 such as `NotificationsController`, `SettingsController`, `PublishController` and
-`SubscribeController`, and the theme. Code sample: one or two platform
+`SubscribeController`, and the theme. Code sample: one or two shell service
 controllers. Point out that elements never import an adapter, which is what
 keeps the micro-frontend host-agnostic.
 
@@ -59,12 +59,12 @@ interface QuoteMicroFrontendPort extends MicroFrontendPort<
 > {}
 ```
 
-Explain what lives in the base (platform services, store access, the generic
+Explain what lives in the base (shell services, store access, the generic
 `StoreController` and shared controllers) and what each micro-frontend adds.
 
 <copy-to-clipboard data-url="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" alt="Diagram showing an adapter supplying domain implementations and platform services to a micro-frontend factory, which creates the external store and the controllers used by the quote micro-frontend's elements">
+    <img src="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" alt="Diagram showing an adapter supplying domain implementations and shell services to a micro-frontend factory, which creates the external store and the controllers used by the quote micro-frontend's elements">
     <figcaption>
       The factory builds the store and controllers from the parts an adapter supplies
     </figcaption>
@@ -74,10 +74,10 @@ Explain what lives in the base (platform services, store access, the generic
 ## Creating micro-frontends with a factory
 
 **TODO:** The factory takes the parts an adapter supplies, the domain
-implementations and platform services, and creates the micro-frontend: the
-external store and the context value the controllers read. Code sample: the
-factory signature and a cut-down implementation. Emphasise that concrete
-micro-frontends never create or dispose of the store.
+implementations and shell services, and creates the micro-frontend: the external
+store and the context value the controllers read. Code sample: the factory
+signature and a cut-down implementation. Emphasise that concrete micro-frontends
+never create or dispose of the store.
 
 ## Why an external store
 
