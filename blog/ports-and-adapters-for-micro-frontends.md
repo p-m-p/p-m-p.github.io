@@ -24,9 +24,8 @@ posts I'll cover how to apply hexagonal architecture (ports and adapters) to
 these micro-frontends so that they can be developed and tested in isolation.
 
 The core idea is that a micro-frontend is defined by what it needs, not where it
-runs. This post covers the pattern, part 2 builds a base micro-frontend with it,
-part 3 runs the same micro-frontend in different hosts and part 4 uses the test
-harness to assert on the telemetry it emits.
+runs. In this post I'll introduce the pattern with a single micro-frontend, from
+the problem it solves through to running it in the shell.
 
 ## The problem with micro-frontends that know where they live
 
@@ -440,18 +439,23 @@ that changes is the adapter wrapped around them.
   Every action and state change passes through the port, so the harness can also
   record traces, metrics and error codes for end-to-end tests to assert on.
 
-Part 3 walks through each adapter and applies the same pattern to end-to-end
-tests, along with the cost that comes with it: keeping the data behind each
-adapter in step.
-
 ## What's next
 
 Order entry is a single element, so one controller is enough to connect it to
-its port. An app has many micro-frontends, each with its own port, and most of
-the wiring is the same every time: providing the port, subscribing to the store,
-reaching shell services such as notifications and messages, and only updating an
-element when the state it reads has changed.
+its port. That doesn't hold up for long though. An app has many micro-frontends,
+each with its own port, and we'd end up writing the same wiring every time:
+providing the port, subscribing to the store, reaching shell services like
+notifications and messages, and only updating an element when the state it reads
+has changed.
 
-Part 2 moves that wiring into a base micro-frontend. A generic port and a
-factory build the store and controllers from the parts an adapter supplies, so
-each micro-frontend only describes its own state and actions.
+In part 2 we'll move all of that into a base micro-frontend, with a generic port
+and a factory that builds the store and controllers from whatever an adapter
+supplies. Each micro-frontend then only has to describe its own state and
+actions, which is where the pattern starts to pay off when lots of teams are
+building them.
+
+From there the series runs the same micro-frontend in the shell, Storybook and a
+test harness, takes an honest look at what it costs to keep test data in step
+across them, and finishes in the test harness. With telemetry behind a port too,
+Playwright can assert on the traces, metrics and error codes a micro-frontend
+emits and catch regressions before they ship.
