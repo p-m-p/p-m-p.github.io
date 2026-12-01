@@ -7,9 +7,10 @@ description:
 date: 2026-11-11
 draft: true
 tags:
-  - posts
-  - react
+  - posts - web components
+  - lit
   - typescript
+
   - architecture
 series:
   name: Hexagonal architecture for micro-frontends
@@ -24,8 +25,9 @@ adapters) to these micro-frontends so that they can be developed and tested in
 isolation.
 
 The core idea is that a micro-frontend is defined by what it needs, not where it
-runs. This post covers the pattern, part 2 builds a base micro-frontend with it
-and part 3 runs the same micro-frontend in different hosts.
+runs. This post covers the pattern, part 2 builds a base micro-frontend with it,
+part 3 runs the same micro-frontend in different hosts and part 4 uses the test
+harness to assert on the telemetry it emits.
 
 ## The problem with micro-frontends that know where they live
 
@@ -41,70 +43,71 @@ with the micro-frontends as singletons at runtime. Teams run a development
 version of the shell on their machine and build their micro-frontends using the
 shared capabilities.
 
-{% raw %}
-
-```tsx
-// Shared third-party singleton: the shell owns the version and the query client
-import { useMutation } from "@tanstack/react-query";
+```ts
+import { LitElement, html } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 
 // Shared first-party singleton: the shell configures the endpoint and auth
 import { api } from "@shell/api";
 
 // Shared first-party singleton: only works when the shell has loaded it and
 // rendered its notification UI
-import { useNotifications } from "@shell/notifications";
+import { notifications } from "@shell/notifications";
 
 type Bid = { instrumentId: string; price: number; quantity: number };
 
-export function OrderEntry({ instrumentId }: { instrumentId: string }) {
-  // Throws without the shell's notification provider above it
-  const { notify } = useNotifications();
+@customElement("order-entry")
+export class OrderEntry extends LitElement {
+  @property() instrumentId = "";
+  @state() isSubmitting = false;
 
-  // Throws without the shell's QueryClientProvider above it
-  const submitBid = useMutation({
-    // The micro-frontend knows the platform's API route and payload
-    mutationFn: (bid: Bid) => api.post("/orders/bids", bid),
-    onSuccess: (_data, { price }) =>
-      notify({ type: "success", message: `Bid submitted at ${price}` }),
-    onError: () =>
-      notify({ type: "error", message: "Bid could not be submitted" }),
-  });
+  async #onSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+    const bid: Bid = {
+      instrumentId: this.instrumentId,
+      price: Number(form.get("price")),
+      quantity: Number(form.get("quantity")),
+    };
 
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        submitBid.mutate({
-          instrumentId,
-          price: Number(form.get("price")),
-          quantity: Number(form.get("quantity")),
-        });
-      }}>
-      <label>
-        Bid price
-        <input name="price" type="number" min="0" step="any" required />
-      </label>
-      <label>
-        Quantity
-        <input name="quantity" type="number" min="1" required />
-      </label>
-      <button disabled={submitBid.isPending}>Submit bid</button>
-    </form>
-  );
+    this.isSubmitting = true;
+    try {
+      // The micro-frontend knows the platform's API route and payload
+      await api.post("/orders/bids", bid);
+      notifications.success(`Bid submitted at ${bid.price}`);
+    } catch {
+      notifications.error("Bid could not be submitted");
+    } finally {
+      this.isSubmitting = false;
+    }
+  }
+
+  render() {
+    return html`
+      <form @submit=${this.#onSubmit}>
+        <label>
+          Bid price
+          <input name="price" type="number" min="0" step="any" required />
+        </label>
+        <label>
+          Quantity
+          <input name="quantity" type="number" min="1" required />
+        </label>
+        <button ?disabled=${this.isSubmitting}>Submit bid</button>
+      </form>
+    `;
+  }
 }
 ```
-
-{% endraw %}
 
 This is a common approach and it can be done well with the right abstractions
 and use of testing utilities like
 [Mock Service Worker (MSW)](https://mswjs.io/). Over time, the coupling to the
 platform across the micro-frontend tends to make it difficult to maintain, with
-changes to both first-party and third-party dependencies needed in multiple
-locations across the codebase.
+changes to the platform's packages needed in multiple locations across the
+codebase.
 
-To run this form you need the shell, its providers and a backend. To test it you
+To run this form you need the shell, its services and a backend. To test it you
 need to mock all three. To host it anywhere else you need to recreate them or
 rewrite the form.
 
@@ -197,113 +200,117 @@ micro-frontend. Those are details of the host, and by the time they reach the
 port they've become state or actions described in terms of order entry.
 
 The micro-frontend isn't just the UI. It owns the shape of its state, the
-actions and the hooks that connect them to the form. The values live outside in
-an external store that the adapter supplies. The adapter writes to the store,
-whether that's because a request started or a message arrived from elsewhere in
-the app, and the micro-frontend subscribes to the changes.
+actions and the controller that connects them to the form. The values live
+outside in an external store that the adapter supplies. The adapter writes to
+the store, whether that's because a request started or a message arrived from
+elsewhere in the app, and the micro-frontend subscribes to the changes.
 
 `submitBid` doesn't return anything. The outcome belongs to the adapter, and
 whatever the form needs to know about it comes back through the state. If the
 form needed to show an inline error, for example, that would be another property
 on `OrderEntryState`.
 
-### Hooks for state and actions
+### A controller for state and actions
 
-The port is plain TypeScript with no dependency on React. To use it from
-components, React context provides the port and a hook covers each value the
-component reads and each action it can take, along with that action's progress.
+The port is plain TypeScript with no dependency on Lit. To use it from the
+element, [context](https://lit.dev/docs/data/context/) provides the port and a
+[reactive controller](https://lit.dev/docs/composition/controllers/) connects it
+to the element's lifecycle.
 
 ```ts
-// order-entry/hooks.ts
-import { createContext, useContext, useSyncExternalStore } from "react";
-import type { OrderEntryPort, OrderEntryState } from "./port";
+// order-entry/controller.ts
+import { ContextConsumer, createContext } from "@lit/context";
+import type { ReactiveController, ReactiveElement } from "lit";
+import type { Bid, OrderEntryPort, OrderEntryState } from "./port";
 
-const OrderEntryContext = createContext<OrderEntryPort | null>(null);
+// Each host provides its adapter's port under this context
+export const orderEntryPortContext = createContext<OrderEntryPort>(
+  Symbol("order-entry-port"),
+);
 
-// Each host wraps the micro-frontend in this to provide its adapter
-export const OrderEntryProvider = OrderEntryContext.Provider;
+export class OrderEntryController implements ReactiveController {
+  state!: OrderEntryState;
+  #port: ContextConsumer<typeof orderEntryPortContext, ReactiveElement>;
+  #unsubscribe?: () => void;
 
-function useOrderEntryPort() {
-  const port = useContext(OrderEntryContext);
-  if (!port) {
-    throw new Error("OrderEntry must be rendered inside OrderEntryProvider");
+  constructor(private host: ReactiveElement) {
+    this.#port = new ContextConsumer(host, { context: orderEntryPortContext });
+    host.addController(this);
   }
-  return port;
-}
 
-function useSelector<T>(selector: (state: OrderEntryState) => T): T {
-  const { store } = useOrderEntryPort();
-  return useSyncExternalStore(store.subscribe, () =>
-    selector(store.getState()),
-  );
-}
+  // State in: the element updates whenever the store changes
+  hostConnected() {
+    const { store } = this.#port.value!;
+    this.state = store.getState();
+    this.#unsubscribe = store.subscribe(() => {
+      this.state = store.getState();
+      this.host.requestUpdate();
+    });
+  }
 
-// State in
-export const useInstrumentId = () => useSelector((state) => state.instrumentId);
+  hostDisconnected() {
+    this.#unsubscribe?.();
+  }
 
-// Action out, with its progress coming back in
-export function useSubmitBid() {
-  const { submitBid } = useOrderEntryPort().actions;
-  const isSubmitting = useSelector((state) => state.isSubmitting);
-
-  return { submitBid, isSubmitting };
-}
-```
-
-`useSubmitBid` returns the action and its progress together, in a similar shape
-to `useMutation`. `useOrderEntryPort` and `useSelector` aren't exported, so
-components never see the shape of the state or the port. If either one changes
-then the hooks change with it and the components stay the same.
-
-The context value is the port rather than the state, so it doesn't change when
-the state does. Each hook selects a single value and the component only
-re-renders when that value changes, which I covered in
-[Isolating React component updates with useSyncExternalStore](/blog/isolating-react-component-updates-with-usesyncexternalstore/).
-
-With the hooks in place, `OrderEntry` no longer imports anything from the shell.
-
-{% raw %}
-
-```tsx
-// order-entry/order-entry.tsx
-import { useInstrumentId, useSubmitBid } from "./hooks";
-
-export function OrderEntry() {
-  const instrumentId = useInstrumentId();
-  const { submitBid, isSubmitting } = useSubmitBid();
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        submitBid({
-          instrumentId,
-          price: Number(form.get("price")),
-          quantity: Number(form.get("quantity")),
-        });
-      }}>
-      <label>
-        Bid price
-        <input name="price" type="number" min="0" step="any" required />
-      </label>
-      <label>
-        Quantity
-        <input name="quantity" type="number" min="1" required />
-      </label>
-      <button disabled={isSubmitting}>Submit bid</button>
-    </form>
-  );
+  // Action out
+  submitBid(bid: Bid) {
+    this.#port.value!.actions.submitBid(bid);
+  }
 }
 ```
 
-{% endraw %}
+The element reads state and calls actions through the controller. It never sees
+the store's `subscribe` function, the adapter or the host. The context value is
+the port rather than the state, so it doesn't change when the state does.
+
+With the controller in place, `OrderEntry` no longer imports anything from the
+shell.
+
+```ts
+// order-entry/order-entry.ts
+import { LitElement, html } from "lit";
+import { customElement } from "lit/decorators.js";
+import { OrderEntryController } from "./controller";
+
+@customElement("order-entry")
+export class OrderEntry extends LitElement {
+  #orderEntry = new OrderEntryController(this);
+
+  #onSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+    this.#orderEntry.submitBid({
+      instrumentId: this.#orderEntry.state.instrumentId,
+      price: Number(form.get("price")),
+      quantity: Number(form.get("quantity")),
+    });
+  }
+
+  render() {
+    return html`
+      <form @submit=${this.#onSubmit}>
+        <label>
+          Bid price
+          <input name="price" type="number" min="0" step="any" required />
+        </label>
+        <label>
+          Quantity
+          <input name="quantity" type="number" min="1" required />
+        </label>
+        <button ?disabled=${this.#orderEntry.state.isSubmitting}>
+          Submit bid
+        </button>
+      </form>
+    `;
+  }
+}
+```
 
 ### An adapter for the shell
 
 The code that was removed from `OrderEntry` hasn't gone away, it's moved to the
-adapter for the production shell. This is the only place that knows about React
-Query, the shell's packages and the API route.
+adapter for the production shell. This is the only place that knows about the
+shell's packages and the API route.
 
 First it needs a store. A small function covers the `getState` and `subscribe`
 functions the port asks for, along with a `setState` function for the adapter
@@ -331,85 +338,121 @@ export function createStore<T extends object>(initialState: T) {
 }
 ```
 
-The adapter creates the store, keeps it up to date and provides it to the
-micro-frontend as part of the port.
+The adapter creates the store, keeps it up to date and provides the port to the
+micro-frontend before mounting it.
 
-{% raw %}
-
-```tsx
-// shell-adapter/shell-adapter.tsx
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+```ts
+// shell-adapter/mount-order-entry.ts
+import { ContextProvider } from "@lit/context";
 import { api } from "@shell/api";
 import { messages } from "@shell/messages";
-import { useNotifications } from "@shell/notifications";
-import { OrderEntryProvider } from "../order-entry/hooks";
+import { notifications } from "@shell/notifications";
+import { orderEntryPortContext } from "../order-entry/controller";
 import type { Bid, OrderEntryPort, OrderEntryState } from "../order-entry/port";
 import { createStore } from "./create-store";
 
-type Props = { instrumentId: string; children: ReactNode };
-
-export function ShellAdapter({ instrumentId, children }: Props) {
-  const { notify } = useNotifications();
-
+export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
   // The external store, created once for each mounted micro-frontend
-  const [store] = useState(() =>
-    createStore<OrderEntryState>({ instrumentId, isSubmitting: false }),
-  );
+  const store = createStore<OrderEntryState>({
+    instrumentId,
+    isSubmitting: false,
+  });
 
   // State in: messages from other micro-frontends update the store
-  useEffect(
-    () =>
-      messages.subscribe("instrument-selected", (message) =>
-        store.setState({ instrumentId: message.instrumentId }),
-      ),
-    [store],
+  const unsubscribe = messages.subscribe("instrument-selected", (message) =>
+    store.setState({ instrumentId: message.instrumentId }),
   );
 
   // Actions out: submitting a bid calls the API and notifies the user
-  const { mutate: submitBid } = useMutation({
-    mutationFn: (bid: Bid) => api.post("/orders/bids", bid),
-    onMutate: () => store.setState({ isSubmitting: true }),
-    onSuccess: (_data, { price }) =>
-      notify({ type: "success", message: `Bid submitted at ${price}` }),
-    onError: () =>
-      notify({ type: "error", message: "Bid could not be submitted" }),
-    onSettled: () => store.setState({ isSubmitting: false }),
+  async function submitBid(bid: Bid) {
+    store.setState({ isSubmitting: true });
+    try {
+      await api.post("/orders/bids", bid);
+      notifications.success(`Bid submitted at ${bid.price}`);
+    } catch {
+      notifications.error("Bid could not be submitted");
+    } finally {
+      store.setState({ isSubmitting: false });
+    }
+  }
+
+  const port: OrderEntryPort = { store, actions: { submitBid } };
+  new ContextProvider(container, {
+    context: orderEntryPortContext,
+    initialValue: port,
   });
+  container.append(document.createElement("order-entry"));
 
-  const port = useMemo<OrderEntryPort>(
-    () => ({ store, actions: { submitBid } }),
-    [store, submitBid],
-  );
-
-  return <OrderEntryProvider value={port}>{children}</OrderEntryProvider>;
+  return () => {
+    unsubscribe();
+    container.replaceChildren();
+  };
 }
 ```
 
-{% endraw %}
-
-The shell renders `OrderEntry` inside the adapter and the micro-frontend runs as
-it did before.
+The shell calls `mountOrderEntry` with the element it has set aside for the
+micro-frontend and the micro-frontend runs as it did before.
 
 ## Why the API client belongs in the adapter
 
-**TODO:** The micro-frontend never creates or imports a GraphQL client. The
-production adapter owns the Apollo client and uses it to fulfil the port's data
-and actions, so the host controls endpoints, authentication and caching. Other
-adapters don't need GraphQL at all. Make the point that GraphQL is one way of
-fulfilling the port, not a dependency of the micro-frontend.
+In the first version of `OrderEntry` the micro-frontend knew the API route, the
+shape of the request and which client to send it with. The shell configured that
+client with the endpoint and authentication, so the micro-frontend depended on
+it without owning it.
+
+Now only the adapter imports `@shell/api`. The host decides how a bid reaches
+the backend: which endpoint it goes to, how it authenticates the request,
+whether it caches the result and what happens when the request fails. If the
+platform moves the orders API from REST to GraphQL, or adds a retry policy, the
+shell adapter changes and the micro-frontend doesn't.
+
+The other hosts don't need an API client at all. To show the form mid-submission
+in Storybook, the store only has to return that state, and the action doesn't
+have to do anything.
+
+```ts
+// order-entry/order-entry.stories.ts
+import type { OrderEntryPort } from "./port";
+
+const submittingPort: OrderEntryPort = {
+  store: {
+    getState: () => ({ instrumentId: "VOD.L", isSubmitting: true }),
+    subscribe: () => () => {},
+  },
+  actions: { submitBid: () => {} },
+};
+```
+
+An API client is one way of fulfilling the port, not a dependency of the
+micro-frontend.
 
 ## One micro-frontend, three hosts
 
-**TODO:** Preview the payoff without the detail (that's part 3). A short table
-or list of the three adapters and what each one provides:
+The same `OrderEntry` element and controller run in each host. The only thing
+that changes is the adapter wrapped around them.
 
-- **Production shell:** loaded with Module Federation, data and actions over
-  GraphQL.
-- **Storybook:** in-memory fakes; no GraphQL, shell or network.
-- **Test harness:** a mocked backend for end-to-end tests.
+- **Production shell:** loaded with Module Federation. The adapter calls the
+  shell's API, notifies the user and listens for messages from other
+  micro-frontends.
+- **Storybook:** in-memory fakes with no shell, API or network. Stories can show
+  any state, such as a bid mid-submission or an instrument that has just
+  changed.
+- **Test harness:** requests go to a mocked backend with deterministic data.
+  Every action and state change passes through the port, so the harness can also
+  record traces, metrics and error codes for end-to-end tests to assert on.
+
+Part 3 walks through each adapter and applies the same pattern to end-to-end
+tests, along with the cost that comes with it: keeping the data behind each
+adapter in step.
 
 ## What's next
 
-**TODO:** Point to part 2, building the base micro-frontend that turns the port
-into hooks and a store. Link to the companion repository.
+Order entry is a single element, so one controller is enough to connect it to
+its port. A platform has many micro-frontends, each with its own port, and most
+of the wiring is the same every time: providing the port, subscribing to the
+store, reaching platform services such as notifications and messages, and only
+updating an element when the state it reads has changed.
+
+Part 2 moves that wiring into a base micro-frontend. A generic port and a
+factory build the store and controllers from the parts an adapter supplies, so
+each micro-frontend only describes its own state and actions.

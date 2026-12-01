@@ -8,7 +8,8 @@ date: 2026-11-11
 draft: true
 tags:
   - posts
-  - react
+  - web components
+  - lit
   - typescript
   - architecture
 series:
@@ -82,9 +83,9 @@ A test port that specs are written against:
 Code sample: a spec using `mount` and a setup function, then the two tier
 implementations side by side.
 
-## Wrapping up
+## What's next
 
-**TODO:** Summarise the series: a micro-frontend defined by what it needs, a
-base micro-frontend and factory that do the wiring, and adapters for every host
-and test tier. Restate the trade-offs, including test data parity and the extra
-indirection. Link to the companion repository.
+**TODO:** Restate the trade-offs, including test data parity and the extra
+indirection. Point to part 4: the test harness is where everything converges,
+and with telemetry behind a port too, tests can assert on traces, metrics and
+error codes. Link to the companion repository.

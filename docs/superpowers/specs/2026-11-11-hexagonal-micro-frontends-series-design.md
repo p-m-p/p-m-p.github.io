@@ -2,14 +2,15 @@
 
 ## Intent
 
-A three-part blog series showing how ports and adapters (hexagonal architecture)
+A four-part blog series showing how ports and adapters (hexagonal architecture)
 let a micro-frontend run unchanged in any host: a production shell, Storybook
 and an end-to-end test harness. The series draws on Phil's real design
 experience but is written as a general pattern, illustrated with an invented
 example.
 
 The core idea every post serves: **a micro-frontend is defined by what it needs,
-not where it runs.** Hosting, backend and tests all become swappable adapters.
+not where it runs.** Everything outside the micro-frontend is a port: hosting,
+backend, platform services, telemetry and tests all become swappable adapters.
 
 ## Audience
 
@@ -39,12 +40,15 @@ as anecdotes.
 ## Goals
 
 - Explain ports and adapters for front-end engineers using one running example
-  across all three posts.
+  across all four posts.
 - Show the full architecture: micro-frontend port, platform services,
   micro-frontend domain data and actions, base micro-frontend, external store,
   and three host adapters.
 - Demonstrate the payoff concretely: the same micro-frontend code in three
   hosts, and in Storybook with no GraphQL, shell or network at all.
+- Show the test harness as the place everything converges: with telemetry behind
+  a port, end-to-end tests assert on traces, render counts, metrics and error
+  codes.
 - Include an honest account of costs, including the unsolved end-to-end test
   data parity problem and the direction being explored.
 
@@ -54,9 +58,8 @@ as anecdotes.
   These appear only as adapter implementation details, with links out.
 - Not a complete application inside the posts. Code samples are focused excerpts
   from the companion repository.
-- Not a re-explanation of `useSyncExternalStore` rendering behaviour. Link to
-  [Isolating React component updates with useSyncExternalStore](/blog/isolating-react-component-updates-with-usesyncexternalstore/)
-  instead.
+- Not a Lit tutorial. Code samples are minimal and correct, with no tooling
+  configuration or implementation gotchas: the posts are about the architecture.
 
 ## Anti-goals (failure even if well written)
 
@@ -78,10 +81,11 @@ The **micro-frontend port** describes everything the micro-frontend needs:
   (`submitOrder`, plus one editing action such as updating an order).
 - **Platform services:** notifications, user settings, the event bus for
   messages between micro-frontends (for example, selecting an instrument in
-  another micro-frontend) and theming, including the data grid theme.
+  another micro-frontend), theming, including the data grid theme, and telemetry
+  (spans, render signals, metrics and error codes).
 
-The micro-frontend's UI and logic consume these only through hooks and never
-know which host they run in.
+The micro-frontend's UI and logic consume these only through reactive
+controllers and never know which host they run in.
 
 **Adapters** (one per host):
 
@@ -114,11 +118,11 @@ diagrams, matching the existing posts.
 
 ### Part 2: Building the base micro-frontend
 
-- The micro-frontend context: providing the port's implementation to the React
-  tree.
-- Hooks as the micro-frontend's only access to the outside world.
+- The micro-frontend context: providing the port's implementation to the
+  elements with `@lit/context`.
+- Reactive controllers as the micro-frontend's only access to the outside world.
 - The base micro-frontend: holds the port's abstractions, creates and owns the
-  external store, exposes the shared hooks.
+  external store, exposes the shared controllers.
 - **Extension and factory, as Phil designed it:**
   - The base micro-frontend port is generic. Micro-frontend-specific state and
     actions sit outside the base and are supplied as type parameters.
@@ -127,14 +131,13 @@ diagrams, matching the existing posts.
     `interface QuoteMicroFrontendPort extends MicroFrontendPort<QuoteState, QuoteActions>`.
   - A factory creates the micro-frontend from the parts an adapter supplies (the
     domain implementations and platform services). The factory builds the
-    external store and the hooks, so concrete micro-frontends never manage the
-    store's lifecycle.
-- How the quote micro-frontend adds its own state, actions and hooks on top of
-  the generic base.
-- Why an external store: non-React sources such as event bus messages and live
-  prices update state without re-rendering everything, and micro-frontend logic
-  is testable without React. Link to the `useSyncExternalStore` post for the
-  rendering detail.
+    external store and the context value, so concrete micro-frontends never
+    manage the store's lifecycle.
+- How the quote micro-frontend adds its own state, actions and controllers on
+  top of the generic base.
+- Why an external store: sources outside the elements such as event bus messages
+  and live prices update state, controllers only request updates when their
+  slice changes, and micro-frontend logic is testable without Lit.
 
 ### Part 3: One micro-frontend, many hosts
 
@@ -155,6 +158,26 @@ diagrams, matching the existing posts.
   - Assertions are driven by the same configuration the setup used.
   - Presented honestly as work in progress, not a finished solution.
 - Reuse the Part 1 diagram, with the test adapters added.
+- Close by pointing to Part 4.
+
+### Part 4: Observability in the micro-frontend test harness
+
+- The rule the series builds to: everything outside the micro-frontend is a
+  port, including observability. The micro-frontend never imports an
+  OpenTelemetry SDK.
+- Why telemetry must not be emitted by the harness adapter: tests would assert
+  on signals that only exist in the harness. The micro-frontend reports through
+  a telemetry port and each host decides where the signals go.
+- The telemetry port: spans around actions, render signals, metrics and errors
+  with codes. The base micro-frontend's factory wraps every action in a span.
+- Two adapters: the OpenTelemetry SDK exporting to a collector in the shell, and
+  an in-memory exporter read by a Playwright fixture in the harness.
+- Assertions on traces (names, attributes, status, structure), rendering (render
+  counts rather than milliseconds, with budgets or baselines where timings
+  matter), metrics and error codes from mocked 422 and 503 responses.
+- The cost: telemetry names become a contract, test data parity extends to
+  telemetry, and performance assertions risk flaky tests.
+- Wrap up the whole series.
 
 ## Companion repository
 
@@ -166,10 +189,13 @@ with its own implementation plan.
 Contents:
 
 - The micro-frontend port, base micro-frontend factory, micro-frontend context
-  and hooks.
+  and controllers.
+
 - The quote micro-frontend.
 - Adapters: Storybook (in-memory fakes), tier 1 test harness (mocked backend),
   and a small demo shell that loads the micro-frontend with Module Federation.
+- A telemetry port with an OpenTelemetry adapter in the demo shell and an
+  in-memory adapter in the harness, plus a Playwright fixture that reads it.
 - Playwright tests written against the test port (`mount` fixture and setup
   functions), running in tier 1 against the harness and in tier 2 against the
   demo shell.
@@ -194,7 +220,7 @@ Constraints:
     part: 1
   ```
 
-- Tags: `react`, `typescript`, plus a new `architecture` tag.
+- Tags: `web components`, `lit`, `typescript`, plus a new `architecture` tag.
 - Diagrams as PNGs in `/img/blog/<slug>/` inside `<figure>` with descriptive alt
   text, following existing posts.
 - Social cards generated with `pnpm run generate:social-card <slug>`.
@@ -202,7 +228,11 @@ Constraints:
 
 ## Decided by Phil
 
-- A three-part series rather than one long post.
+- Web components built with Lit rather than React: `@lit/context` for the port
+  and reactive controllers in place of hooks.
+- A four-part series rather than one long post, with Part 4 dedicated to the
+  test harness and observability.
+- Everything outside the micro-frontend is a port, including telemetry.
 - Audience across all levels, as described above.
 - No reference to his employer or work.
 - Test data parity is the cost to cover, with the test port as the direction
@@ -218,7 +248,8 @@ Constraints:
 - The companion repository is built first, and its contents are as listed above.
 - The demo shell uses a small mock GraphQL server.
 
-- Working titles and the three-part split above.
+- Working titles, including Part 4's.
+- Render counts rather than milliseconds as the main performance assertion.
 - The invented trading workstation and quote micro-frontend as the running
   example.
 - TypeScript for all code samples.
@@ -229,5 +260,5 @@ Constraints:
 ## Left to the writer
 
 - Exact headings, prose and code sample boundaries within each post.
-- Names of hooks, types and functions in the example code.
+- Names of controllers, types and functions in the example code.
 - Diagram styling.
