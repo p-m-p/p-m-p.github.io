@@ -45,10 +45,15 @@ decides where they go.
   latency.
 - **Errors** with codes, rather than free-text messages.
 
-Tie back to part 2: the base micro-frontend's factory can wrap every action in a
-span, so concrete micro-frontends get tracing without writing any.
+Telemetry is another entry in part 2's `ShellServices`, so every host has to
+supply it. Tie back to part 2: `createMicroFrontend` wraps every action in a
+span, including asynchronous actions such as `submitBid`, so concrete
+micro-frontends get tracing without writing any. `StoreController` already only
+requests an update when its slice changes, so it can report each update as a
+render signal.
 
-Code sample: the telemetry port and the controller elements use.
+Code sample: `telemetry` added to `ShellServices`, the factory wrapping actions,
+and the controller reporting updates.
 
 ## Two adapters for telemetry
 
@@ -70,16 +75,18 @@ shape is a regression, even when the UI looks the same.
 ## Catching rendering regressions
 
 **TODO:** Assert on render counts rather than milliseconds, which are noisy in
-CI. For example, selecting an instrument in another micro-frontend should update
-`<order-entry>` once, and a change to state it doesn't select shouldn't update
-it at all. Where timings matter, use generous budgets or compare against a
-baseline.
+CI. For example, a price tick should update `<order-entry-price>` once and not
+update `<order-entry>` at all, and selecting an instrument should update
+`<order-entry>` once. Where timings matter, use generous budgets or compare
+against a baseline.
 
 ## Metrics and error codes
 
 **TODO:** The mocked backend returns a 422 or a 503 and the spec asserts the
-whole chain: the error code on the span, the error metric and its labels, and
-what the user sees. Validating error codes in the harness keeps them stable for
+whole chain. Order entry's `submitBid` changes from `catch {}` to
+`catch (error)` so it can record the error code from the orders service. The
+chain: the error code on the span, the error metric and its labels, and what the
+user sees. Validating error codes in the harness keeps them stable for
 dashboards and alerts.
 
 ## The cost

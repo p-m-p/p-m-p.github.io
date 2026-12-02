@@ -71,29 +71,35 @@ as anecdotes.
 
 ## The running example (invented)
 
-A fictional **trading workstation**: a shell application hosting dockable
-micro-frontends. The example micro-frontend is a **quote micro-frontend** that
-displays live prices for a set of instruments and lets the user submit an order.
+A fictional **trading workstation**: a shell hosting dockable micro-frontends.
+The example micro-frontend is **order entry**: a form for submitting a bid on
+the selected instrument, with a live price added in Part 2.
 
-The **micro-frontend port** describes everything the micro-frontend needs:
+The port has two sides:
 
-- **Micro-frontend domain:** quote data (query and live updates) and actions
-  (`submitOrder`, plus one editing action such as updating an order).
-- **Shell services:** notifications, user settings, the event bus for messages
-  between micro-frontends (for example, selecting an instrument in another
-  micro-frontend), theming, including the data grid theme, and telemetry (spans,
-  render signals, metrics and error codes).
+- **Driving side (`MicroFrontendPort<TState, TActions>`):** a read-only store
+  and actions, used by the elements through controllers. Order entry's state is
+  the instrument, the live price and `isSubmitting`, and its action is
+  `submitBid`.
+- **Driven side:** what the micro-frontend needs from the host.
+  - **Services** specific to the micro-frontend, such as order entry's `orders`
+    (submit a bid) and `prices` (watch an instrument's price).
+  - **Shell services** shared by every micro-frontend: notifications, messages
+    between micro-frontends (such as `instrument-selected`), and telemetry from
+    Part 4.
 
-The micro-frontend's UI and logic consume these only through reactive
-controllers and never know which host they run in.
+Order entry's own behaviour (setting `isSubmitting`, notifying the user,
+switching the price subscription when the instrument changes) lives in the
+micro-frontend, not the adapter, so every host runs the same logic.
 
-**Adapters** (one per host):
+**Adapters** (one per host) supply services, shell services and optionally an
+initial state:
 
-| Host                 | How the port is fulfilled                                                                                                                 |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Production shell     | Micro-frontend loaded with Module Federation. Data and actions via the shell's REST API client, used only by the adapter; shell services. |
-| Storybook            | In-memory fakes. No API, shell or network. Any state can be shown, such as rejected orders or stale prices.                               |
-| Test harness, tier 1 | Mocked backend with deterministic data.                                                                                                   |
+| Host                 | How the port is fulfilled                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Production shell     | Loaded with Module Federation. Orders and prices services built on the shell's REST API client; the shell's real services. |
+| Storybook            | Fake services and shell services. No API, shell or network. Any state can be shown, such as a bid mid-submission.          |
+| Test harness, tier 1 | The same REST services pointed at a mocked backend, with fake shell services that tests can drive and inspect.             |
 
 Tier 2 end-to-end tests run against the deployed production shell.
 
@@ -102,59 +108,62 @@ Tier 2 end-to-end tests run against the deployed production shell.
 Each post is roughly 1,500 words, TypeScript code samples, and zero to two
 diagrams, matching the existing posts.
 
-### Part 1: Ports and adapters for micro-frontends
+### Part 1: Ports and adapters for micro-frontends (published)
 
-- The problem: a micro-frontend coupled to its shell, backend and framework
-  can't be developed, tested or reused anywhere else.
-- Hexagonal architecture from first principles, explained in front-end terms
-  rather than the original server-side framing.
-- Defining the quote micro-frontend's port: domain data, actions and shell
-  services.
-- Why the API client belongs in the adapter, not the micro-frontend.
-- **Diagram:** the micro-frontend hexagon with its port and the three adapters
-  around it. Reused in Part 3.
-- Close with the payoff preview: one micro-frontend, three hosts.
-- This post must stand alone as the design reference.
+- The problem: a micro-frontend coupled to its shell can't be developed, tested
+  or reused anywhere else.
+- Hexagonal architecture explained in front-end terms.
+- Order entry's port: a read-only store and actions, provided with
+  `@lit/context` and used through a reactive controller.
+- A shell adapter that holds the store and the behaviour, and why the API client
+  belongs in the adapter.
+- **Diagram:** the micro-frontend hexagon with its three adapters. Reused in
+  Part 3.
+- Close with one micro-frontend, three hosts.
 
-### Part 2: Building the base micro-frontend
+### Part 2: Building a base micro-frontend
 
-- The micro-frontend context: providing the port's implementation to the
-  elements with `@lit/context`.
-- Reactive controllers as the micro-frontend's only access to the outside world.
-- The base micro-frontend: holds the port's abstractions, creates and owns the
-  external store, exposes the shared controllers.
-- **Extension and factory, as Phil designed it:**
-  - The base micro-frontend port is generic. Micro-frontend-specific state and
-    actions sit outside the base and are supplied as type parameters.
-  - A concrete micro-frontend extends the base interface with its own state and
-    actions, for example
-    `interface QuoteMicroFrontendPort extends MicroFrontendPort<QuoteState, QuoteActions>`.
-  - A factory creates the micro-frontend from the parts an adapter supplies (the
-    domain implementations and shell services). The factory builds the external
-    store and the context value, so concrete micro-frontends never manage the
-    store's lifecycle.
-- How the quote micro-frontend adds its own state, actions and controllers on
-  top of the generic base.
-- Why an external store: sources outside the elements such as event bus messages
-  and live prices update state, controllers only request updates when their
-  slice changes, and micro-frontend logic is testable without Lit.
+- The part 1 adapter does too much: order entry's behaviour would be copied into
+  every host's adapter.
+- A port with two sides: the generic `MicroFrontendPort<TState, TActions>`,
+  `ShellServices` and the `Adapter<TState, TServices>` an adapter supplies.
+  Order entry fills in the type parameters and adds a live price.
+- `defineMicroFrontend`: initial state, `actions` and `connect`, written once in
+  the micro-frontend and testable without Lit. It also creates the
+  micro-frontend's context.
+- The factory: `createMicroFrontend` builds the store, actions and connection
+  from an adapter, and `mount` provides the port and appends the element.
+  Concrete micro-frontends never manage the store's lifecycle.
+- A generic `StoreController` with a selector, which only requests an update
+  when its slice changes: a price tick updates `<order-entry-price>` and not
+  `<order-entry>`. Covers why an external store.
+- The shell adapter again, shrunk to a list of services. Storybook and the
+  harness are left to Part 3.
+- **Diagram:** the factory building the store and controllers from what an
+  adapter supplies.
 
 ### Part 3: One micro-frontend, many hosts
 
-- Walk through each adapter for the same quote micro-frontend: Storybook, the
-  tier 1 harness and the production shell.
+- Storybook: `mount` with fake services and shell services. Stories for a bid
+  mid-submission, a rejected bid and a ticking price, with order entry's own
+  logic running.
+- The production shell: Module Federation, with the orders and prices services
+  in a module of their own so the harness can reuse them.
+- The test harness: the same REST services against a mocked backend, and fake
+  shell services that tests can drive and inspect.
 - The two end-to-end test tiers and what each one proves.
-- **The cost: test data parity.** The same specs run in both tiers, so mocked
-  and live data must produce the same assertions. Data either comes from shared
-  configuration or must be kept in sync by hand, and hand-kept data drifts.
+- **The cost: test data parity.** Live prices can't be asserted exactly in tier
+  2, and a bid rejected for exceeding a quantity limit needs the mock and the
+  real environment to agree on the limit. Data either comes from shared
+  configuration or is kept in sync by hand, and hand-kept data drifts.
 - **Applying the pattern to tests:** a test port as the direction being
   explored.
   - `mount` extends a Playwright test fixture, in a style similar to Storybook's
-    Component Story Format. In tier 1 it mounts the micro-frontend in the
-    harness. In tier 2 it signs in to the deployed shell and drags the
-    micro-frontend into the workspace.
-  - Setup functions describe the starting state. Tier 1 seeds the mocks. Tier 2
-    reaches the state through the application or its APIs.
+    Component Story Format. Tier 1 mounts order entry in the harness. Tier 2
+    signs in to the deployed shell and drags it into the workspace.
+  - Setup functions such as `selectInstrument("BARC.L")` describe the starting
+    state. Tier 1 publishes the message through the fake shell services. Tier 2
+    selects the instrument in another micro-frontend.
   - Assertions are driven by the same configuration the setup used.
   - Presented honestly as work in progress, not a finished solution.
 - Reuse the Part 1 diagram, with the test adapters added.
@@ -168,13 +177,16 @@ diagrams, matching the existing posts.
 - Why telemetry must not be emitted by the harness adapter: tests would assert
   on signals that only exist in the harness. The micro-frontend reports through
   a telemetry port and each host decides where the signals go.
-- The telemetry port: spans around actions, render signals, metrics and errors
-  with codes. The base micro-frontend's factory wraps every action in a span.
+- The telemetry port: `telemetry` added to `ShellServices`. Spans around
+  actions, render signals, metrics and errors with codes. `createMicroFrontend`
+  wraps every action in a span, and `StoreController` reports each update as a
+  render signal.
 - Two adapters: the OpenTelemetry SDK exporting to a collector in the shell, and
   an in-memory exporter read by a Playwright fixture in the harness.
 - Assertions on traces (names, attributes, status, structure), rendering (render
-  counts rather than milliseconds, with budgets or baselines where timings
-  matter), metrics and error codes from mocked 422 and 503 responses.
+  counts rather than milliseconds: a price tick updates `<order-entry-price>`
+  and not `<order-entry>`), metrics and error codes from mocked 422 and 503
+  responses.
 - The cost: telemetry names become a contract, test data parity extends to
   telemetry, and performance assertions risk flaky tests.
 - Wrap up the whole series.
@@ -224,12 +236,14 @@ repository. A companion repository can follow later.
 
 - Working titles, including Part 4's.
 - Render counts rather than milliseconds as the main performance assertion.
-- The invented trading workstation and quote micro-frontend as the running
+- The invented trading workstation and order entry micro-frontend as the running
   example.
 - TypeScript for all code samples.
 - One reusable diagram rather than several.
 - New `architecture` tag.
-- Order editing as the second example action, alongside submitting an order.
+- A live price as order entry's second slice of state, to show controllers
+  selecting state.
+- Behaviour in the micro-frontend and services in the adapter, from Part 2 on.
 
 ## Left to the writer
 

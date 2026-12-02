@@ -181,15 +181,17 @@ instrument and `isSubmitting`. A price tick updates the price element and not
 the form. Cover why an external store: state changes from outside the elements,
 such as messages and prices, and controllers only update for their slice.
 
-## Adapters for every host
+## The shell adapter, again
 
-**TODO:** The shell adapter shrinks to services: the orders and prices services
-from the shell's REST API, the shell's notifications and messages, and the
-instrument as `initialState`. Code sample: the new `mountOrderEntry`. Contrast
-with part 1. Storybook supplies `initialState: { isSubmitting: true }` and
-services that do nothing, and the micro-frontend's own logic runs unchanged.
+**TODO:** The part 1 adapter shrinks to a list of services: the orders and
+prices services from the shell's REST API, the shell's notifications and
+messages, and the instrument as `initialState`. Code sample: the new
+`mountOrderEntry`, contrasted with part 1. Mention in a sentence that Storybook
+and the test harness supply their own services the same way, and leave the
+detail to part 3.
 
 ## What's next
 
-**TODO:** Point to part 3, running this same micro-frontend in three hosts and
-testing it in two tiers.
+**TODO:** Point to part 3: the Storybook and test harness adapters for order
+entry, the two test tiers, and what it costs to keep test data in step between
+them.

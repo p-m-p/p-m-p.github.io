@@ -23,26 +23,44 @@ adapters free, but it doesn't keep the data behind them consistent.
 
 ## Storybook without a backend
 
-**TODO:** The Storybook adapter fulfils the port with in-memory fakes: no API,
-no shell, no network. Show how easily any state can be rendered, such as a
-rejected order, stale prices or an empty instrument list. Code sample: the
-Storybook adapter and a story.
+**TODO:** The Storybook adapter calls `mount` from part 2 with fake services and
+shell services: no API, no shell, no network. Order entry's own logic still
+runs, so stories exercise real behaviour. Stories to show:
+
+- **A bid mid-submission:** `initialState: { isSubmitting: true }`.
+- **A rejected bid:** `orders.submitBid` rejects, and the micro-frontend's own
+  error handling shows the error notification.
+- **A ticking price:** a fake `prices` service that emits on a timer.
+
+Code sample: a small helper that mounts a micro-frontend in a story, and two or
+three stories.
 
 ## The production shell
 
-**TODO:** The shell loads the micro-frontend with Module Federation, and its
-adapter fulfils the port with the shell's REST API client and real services.
-Keep Module Federation detail light and link out. Code sample: the shell
-adapter's domain implementation calling the API.
+**TODO:** The shell loads order entry with Module Federation and calls the
+`mountOrderEntry` adapter from part 2. Keep Module Federation detail light and
+link out. Code sample: the remote's exposed module and the shell calling it.
+Pull the orders and prices services into a module of their own, built on the
+shell's REST API client, so the harness can reuse them.
+
+## The test harness
+
+**TODO:** The harness uses the same REST services as the shell, pointed at a
+mocked backend with deterministic data, so tier 1 exercises the real service
+code. The shell services are fakes that tests can drive and inspect: they record
+notifications and let a test publish `instrument-selected`. Code sample: the
+harness adapter and how the page exposes the fake shell services to Playwright.
 
 ## Testing in two tiers
 
 **TODO:** Explain the two tiers and what each one proves:
 
-- **Tier 1:** the micro-frontend in a test harness, with the harness adapter and
-  a mocked backend. Fast and deterministic.
-- **Tier 2:** the same micro-frontend inside the deployed shell, against real
-  services.
+- **Tier 1:** order entry in the test harness, with the harness adapter and a
+  mocked backend. Fast and deterministic.
+- **Tier 2:** order entry inside the deployed shell, against real services.
+
+Between the tiers the services are mostly the same code. The difference is the
+backend behind them and the shell services around them.
 
 <copy-to-clipboard data-url="/img/blog/one-micro-frontend-many-hosts/test-port.png" class="ctc-image">
   <figure>
@@ -55,9 +73,17 @@ adapter's domain implementation calling the API.
 
 ## The cost: keeping test data in step
 
-**TODO:** The pain point. The same specs run in both tiers, so an assertion like
-"the grid shows three orders" must hold against mocked and live data. Two ways
-to get there:
+**TODO:** The pain point. The same specs run in both tiers, so their assertions
+must hold against mocked and live data. Order entry examples:
+
+- **Live prices:** tier 1 can assert the exact price shown, but tier 2 can't,
+  because the price keeps changing. The spec can only assert that a price
+  appears.
+- **A rejected bid:** a bid over the quantity limit gets a 422. The mock and the
+  real environment must agree on the limit, or the same spec passes in one tier
+  and fails in the other.
+
+Two ways to keep them in step:
 
 - **Configuration-driven data:** the same definitions seed the mocks and set up
   the deployed environment.
@@ -73,12 +99,14 @@ the data behind each adapter consistent.
 A test port that specs are written against:
 
 - **`mount`** extends a Playwright test fixture, in a style similar to
-  Storybook's Component Story Format. Tier 1 mounts the micro-frontend in the
-  harness; tier 2 signs in to the deployed shell and drags the micro-frontend
-  into the workspace.
-- **Setup functions** describe the starting state. Tier 1 seeds the mocks; tier
-  2 reaches the state through the deployed shell or its APIs.
-- **Assertions** come from the same configuration the setup used.
+  Storybook's Component Story Format. Tier 1 mounts order entry in the harness;
+  tier 2 signs in to the deployed shell and drags order entry into the
+  workspace.
+- **Setup functions** describe the starting state, such as
+  `selectInstrument("BARC.L")`. Tier 1 publishes the message through the fake
+  shell services; tier 2 selects the instrument in another micro-frontend.
+- **Assertions** come from the same configuration the setup used, such as the
+  quantity limit.
 
 Code sample: a spec using `mount` and a setup function, then the two tier
 implementations side by side.
