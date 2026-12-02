@@ -6,7 +6,7 @@
   <subtitle>Web developer and bike enthusiast from London, UK</subtitle>
   <link href="https://philparsons.co.uk/feed/feed.xml" rel="self" />
   <link href="https://philparsons.co.uk/" />
-  <updated>2026-11-11T00:00:00Z</updated>
+  <updated>2026-12-02T00:00:00Z</updated>
   <id>https://philparsons.co.uk/</id>
   <author>
     <name>Phil Parsons</name>
@@ -14,7 +14,7 @@
   <entry>
     <title>Ports and adapters for micro-frontends</title>
     <link href="https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/" />
-    <updated>2026-11-11T00:00:00Z</updated>
+    <updated>2026-12-02T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/</id>
     <content type="html">&lt;p&gt;Micro-frontend architecture for enterprise-level web applications is an
 effective approach when many teams are building features in the same app, but it
