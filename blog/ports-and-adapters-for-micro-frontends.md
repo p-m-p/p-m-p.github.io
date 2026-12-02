@@ -105,13 +105,13 @@ shell across the micro-frontend tends to make it difficult to maintain, with
 changes to the shell's packages needed in multiple locations across the
 codebase.
 
-So what's the problem? To run this form we need the shell, its services and a
-backend, and to test it we have to mock the lot. Hosting it anywhere else means
-recreating all of that or, more likely, rewriting the form.
+To run this form you need the shell, its services and a backend. To test it you
+need to mock all three. To host it anywhere else you need to recreate them or
+rewrite the form.
 
-If we define an interface at the edge of the micro-frontend that abstracts state
-changes coming in and actions going out, we can develop and test it without the
-shell and run it in more than one host.
+With an interface defined at the edges of the micro-frontends that abstracts
+state changes coming in and actions going out, they can be developed and tested
+without the shell, and run in more than one host.
 
 ## Hexagonal architecture in front-end terms
 
@@ -132,12 +132,12 @@ applies to a micro-frontend. The pattern has three parts:
   submitting a bid calls the shell's API and notifies the user of the outcome.
   In Storybook it can show the form mid-submission without making a request.
 
-So where does the UI fit in? In Cockburn's article the UI sits outside the
-application and drives it through a port, which means tests can take its place.
-The same applies to a micro-frontend built this way: its UI only reads state and
-calls actions, and never reaches past the port. The UI is also part of what a
-micro-frontend ships, so it needs testing too. In Storybook and the test harness
-the real UI stays in place and the adapter behind the port changes.
+In Cockburn's article the UI sits outside the application and drives it through
+a port, which means tests can take its place. The same applies to a
+micro-frontend built this way: its UI only reads state and calls actions, and
+never reaches past the port. The UI is also part of what a micro-frontend ships,
+so it needs testing too. In Storybook and the test harness the real UI stays in
+place and the adapter behind the port changes.
 
 The important change is the direction of the dependencies. `OrderEntry` imports
 `@shell/api` and `@shell/notifications`, so the micro-frontend depends on the
@@ -149,8 +149,8 @@ running in.
 
 The port covers traffic in both directions. State changes come in, such as the
 user selecting a different instrument in another micro-frontend, and actions go
-out, such as submitting a bid. And no, the number of sides on the hexagon
-doesn't mean anything, it just leaves room to draw an adapter for each host.
+out, such as submitting a bid. The number of sides on the hexagon has no
+meaning, it just leaves room to draw an adapter for each host.
 
 <copy-to-clipboard data-url="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" class="ctc-image">
   <figure>
@@ -164,10 +164,10 @@ doesn't mean anything, it just leaves room to draw an adapter for each host.
 
 ## Defining the port
 
-Let's start with what order entry actually needs. Notifying the user and calling
-the API both happen as a result of submitting a bid, and neither needs the form.
-If we move them out to the adapter then order entry only needs two things from
-the outside: the state to render and the actions the user can take.
+Notifying the user and calling the API are both consequences of submitting a
+bid, and neither needs the form. If they move out to the adapter then order
+entry only needs two things from the outside: the state to render and the
+actions the user can take.
 
 ```ts
 // order-entry/port.ts
@@ -197,12 +197,11 @@ There's no mention of an API, a notification or a message from another
 micro-frontend. Those are details of the host, and by the time they reach the
 port they've become state or actions described in terms of order entry.
 
-It's worth pointing out that the micro-frontend is more than the UI here. It
-owns the shape of its state, the actions and the controller that connects them
-to the form. The values live outside in an external store that the adapter
-supplies. The adapter writes to the store, whether that's because a request
-started or a message arrived from elsewhere in the shell, and the micro-frontend
-subscribes to the changes.
+The micro-frontend isn't just the UI. It owns the shape of its state, the
+actions and the controller that connects them to the form. The values live
+outside in an external store that the adapter supplies. The adapter writes to
+the store, whether that's because a request started or a message arrived from
+elsewhere in the shell, and the micro-frontend subscribes to the changes.
 
 `submitBid` doesn't return anything. The outcome belongs to the adapter, and
 whatever the form needs to know about it comes back through the state. If the
@@ -258,12 +257,12 @@ export class OrderEntryController implements ReactiveController {
 }
 ```
 
-The element reads state and calls actions through the controller and never sees
-the store's `subscribe` function, the adapter or the host. Providing the port
-rather than the state also means the context value doesn't change when the state
-does.
+The element reads state and calls actions through the controller. It never sees
+the store's `subscribe` function, the adapter or the host. The context value is
+the port rather than the state, so it doesn't change when the state does.
 
-Here's the form again, this time with nothing imported from the shell.
+With the controller in place, `OrderEntry` no longer imports anything from the
+shell.
 
 ```ts
 // order-entry/order-entry.ts
@@ -307,9 +306,9 @@ export class OrderEntry extends LitElement {
 
 ### An adapter for the shell
 
-So where did the API call and the notifications go? They haven't gone away,
-they've moved to the adapter for the production shell, which is now the only
-place that knows about the shell's packages and the API route.
+The code that was removed from `OrderEntry` hasn't gone away, it's moved to the
+adapter for the production shell. This is the only place that knows about the
+shell's packages and the API route.
 
 First it needs a store. A small function covers the `getState` and `subscribe`
 functions the port asks for, along with a `setState` function for the adapter
@@ -390,7 +389,7 @@ export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
 ```
 
 The shell calls `mountOrderEntry` with the element it has set aside for the
-micro-frontend and, from the user's point of view, nothing has changed.
+micro-frontend and the micro-frontend runs as it did before.
 
 ## Why the API client belongs in the adapter
 
@@ -422,7 +421,8 @@ const submittingPort: OrderEntryPort = {
 };
 ```
 
-That's the whole adapter, a handful of lines and no network in sight.
+An API client is one way of fulfilling the port, not a dependency of the
+micro-frontend.
 
 ## One micro-frontend, three hosts
 
@@ -438,11 +438,6 @@ that changes is the adapter wrapped around them.
 - **Test harness:** requests go to a mocked backend with deterministic data.
   Every action and state change passes through the port, so the harness can also
   record traces, metrics and error codes for end-to-end tests to assert on.
-
-None of this is new on the back end, where ports and adapters have been around
-for over twenty years, but front-end code rarely gets the same treatment.
-Micro-frontends are a good place to start because the boundary already exists,
-we just need to describe it.
 
 ## What's next
 
