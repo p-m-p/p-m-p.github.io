@@ -4,6 +4,10 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { DateTime } from "luxon";
 
 export default function eleventyConfig(eleventyConfig) {
+  // Series parts that are left out of the build as drafts, keyed by series name
+  // then part, so the series nav can list them as upcoming.
+  const draftSeriesParts = new Map();
+
   eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
     extensions: "html",
     formats: ["webp", "jpeg"],
@@ -66,6 +70,20 @@ export default function eleventyConfig(eleventyConfig) {
     return parts;
   });
 
+  eleventyConfig.addFilter("seriesOutline", (seriesPosts, seriesName) => {
+    const published = seriesPosts.map((post) => ({
+      part: post.data.series.part,
+      title: post.data.title,
+      url: post.url,
+    }));
+    const publishedParts = new Set(published.map(({ part }) => part));
+    const upcoming = [...(draftSeriesParts.get(seriesName)?.values() ?? [])]
+      .filter(({ part }) => !publishedParts.has(part))
+      .map(({ part, title }) => ({ part, title }));
+
+    return [...published, ...upcoming].toSorted((a, b) => a.part - b.part);
+  });
+
   eleventyConfig.addFilter("nextInSeries", (seriesPosts, currentUrl) => {
     const index = seriesPosts.findIndex((post) => post.url === currentUrl);
     return index === -1 ? undefined : seriesPosts[index + 1];
@@ -99,9 +117,17 @@ export default function eleventyConfig(eleventyConfig) {
   );
 
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
-    if (data.draft && process.env.ELEVENTY_RUN_MODE === "build") {
-      return false;
+    if (!data.draft || process.env.ELEVENTY_RUN_MODE !== "build") {
+      return;
     }
+    if (data.series) {
+      const { name, part } = data.series;
+      if (!draftSeriesParts.has(name)) {
+        draftSeriesParts.set(name, new Map());
+      }
+      draftSeriesParts.get(name).set(part, { part, title: data.title });
+    }
+    return false;
   });
 
   eleventyConfig.addPassthroughCopy("./pretty-atom-feed.xsl");

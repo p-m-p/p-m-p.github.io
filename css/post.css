@@ -187,6 +187,15 @@ figure {
   }
 }
 
+.post-series-upcoming {
+  color: var(--color-text-secondary);
+}
+
+.post-series-upcoming-label {
+  font-size: 0.875em;
+  font-style: italic;
+}
+
 #share-fallback {
   background: black;
   border: none;
