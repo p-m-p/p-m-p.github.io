@@ -209,6 +209,15 @@ figure {
   }
 }
 
+.post-series-upcoming {
+  color: var(--color-text-secondary);
+}
+
+.post-series-upcoming-label {
+  font-size: 0.875em;
+  font-style: italic;
+}
+
 #share-fallback {
   background: black;
   border: none;
@@ -1062,10 +1071,19 @@ a {
     <p class="post-description">A micro-frontend coupled to its shell is hard to test and reuse. Hexagonal architecture defines it by what it needs, so the same micro-frontend can run in a production shell, Storybook and a test harness.</p>
     
 <nav class="post-series" aria-label="Series: Hexagonal architecture for micro-frontends">
-  <p class="post-series-label">Part 1 of 1 · Hexagonal architecture for micro-frontends</p>
+  <p class="post-series-label">Part 1 of 4 · Hexagonal architecture for micro-frontends</p>
   <ol class="post-series-list">
     <li value="1">
       <span aria-current="page">Ports and adapters for micro-frontends</span>
+    </li>
+    <li value="2">
+      <span class="post-series-upcoming">Building a base micro-frontend <span class="post-series-upcoming-label">(coming soon)</span></span>
+    </li>
+    <li value="3">
+      <span class="post-series-upcoming">One micro-frontend, many hosts <span class="post-series-upcoming-label">(coming soon)</span></span>
+    </li>
+    <li value="4">
+      <span class="post-series-upcoming">Observability in the micro-frontend test harness <span class="post-series-upcoming-label">(coming soon)</span></span>
     </li>
   </ol>
 </nav>
