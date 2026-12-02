@@ -4,7 +4,7 @@ description:
   A micro-frontend coupled to its shell is hard to test and reuse. Hexagonal
   architecture defines it by what it needs, so the same micro-frontend can run
   in a production shell, Storybook and a test harness.
-date: 2026-11-11
+date: 2026-12-02
 tags:
   - posts
   - web components
