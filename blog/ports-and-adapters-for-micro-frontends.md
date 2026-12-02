@@ -5,7 +5,6 @@ description:
   architecture defines it by what it needs, so the same micro-frontend can run
   in a production shell, Storybook and a test harness.
 date: 2026-11-11
-draft: true
 tags:
   - posts
   - web components
@@ -453,9 +452,3 @@ and a factory that builds the store and controllers from whatever an adapter
 supplies. Each micro-frontend then only has to describe its own state and
 actions, which is where the pattern starts to pay off when lots of teams are
 building them.
-
-From there the series runs the same micro-frontend in the shell, Storybook and a
-test harness, takes an honest look at what it costs to keep test data in step
-across them, and finishes in the test harness. With telemetry behind a port too,
-Playwright can assert on the traces, metrics and error codes a micro-frontend
-emits and catch regressions before they ship.
