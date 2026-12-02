@@ -14,6 +14,7 @@ tags:
 series:
   name: Hexagonal architecture for micro-frontends
   part: 1
+social_card: ports-and-adapters-for-micro-frontends.jpg
 ---
 
 Micro-frontend architecture for enterprise-level web applications is an
