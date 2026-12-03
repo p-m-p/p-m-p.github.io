@@ -75,10 +75,9 @@ shape is a regression, even when the UI looks the same.
 ## Catching rendering regressions
 
 **TODO:** Assert on render counts rather than milliseconds, which are noisy in
-CI. For example, a price tick should update `<order-entry-price>` once and not
-update `<order-entry>` at all, and selecting an instrument should update
-`<order-entry>` once. Where timings matter, use generous budgets or compare
-against a baseline.
+CI. For example, a price tick or selecting an instrument should update
+`<order-entry-price>` once and not update `<order-entry>` at all. Where timings
+matter, use generous budgets or compare against a baseline.
 
 ## Metrics and error codes
 
