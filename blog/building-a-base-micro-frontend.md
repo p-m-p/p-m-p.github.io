@@ -154,7 +154,7 @@ micro-frontend's elements read the port from.
 import { createContext, type Context } from "@lit/context";
 import type { MicroFrontendPort, ShellServices } from "./port";
 
-export type Logic<TState, TServices> = {
+export type Runtime<TState, TServices> = {
   getState: () => TState;
   setState: (changes: Partial<TState>) => void;
   services: TServices;
@@ -164,9 +164,9 @@ export type Logic<TState, TServices> = {
 export type MicroFrontendDefinition<TState, TActions, TServices> = {
   tagName: string;
   initialState: TState;
-  actions: (logic: Logic<TState, TServices>) => TActions;
+  actions: (runtime: Runtime<TState, TServices>) => TActions;
   // Subscribes to sources outside the micro-frontend and returns a cleanup
-  connect?: (logic: Logic<TState, TServices>) => () => void;
+  connect?: (runtime: Runtime<TState, TServices>) => () => void;
 };
 
 export type MicroFrontend<TState, TActions, TServices> =
@@ -186,7 +186,7 @@ export function defineMicroFrontend<TState, TActions, TServices>(
 }
 ```
 
-Both functions are given the same `Logic` object: the store's `getState` and
+Both functions are given the same `Runtime`: the store's `getState` and
 `setState`, the services and the shell services. `actions` returns the actions
 the elements can call. `connect` subscribes to anything outside the
 micro-frontend that changes its state, and returns a function to clean up.
@@ -279,14 +279,14 @@ export function createMicroFrontend<TState extends object, TActions, TServices>(
     ...adapter.initialState,
   });
   const { services, shell } = adapter;
-  const logic = { getState, setState, services, shell };
-  const disconnect = microFrontend.connect?.(logic);
+  const runtime = { getState, setState, services, shell };
+  const disconnect = microFrontend.connect?.(runtime);
 
   return {
     // Elements can read the store but not write to it
     port: {
       store: { getState, subscribe },
-      actions: microFrontend.actions(logic),
+      actions: microFrontend.actions(runtime),
     },
     dispose: () => disconnect?.(),
   };
@@ -312,10 +312,11 @@ export function mount<TState extends object, TActions, TServices>(
 ```
 
 `createMicroFrontend` creates the store from the definition's initial state,
-with any initial state from the adapter on top. It gives the logic the store and
-the adapter's services, then returns the port and a `dispose` function. The
-store in the port only has `getState` and `subscribe`, so elements can read
-state but only the micro-frontend's logic can change it.
+with any initial state from the adapter on top. It builds a runtime from the
+store and the adapter's services for `actions` and `connect`, then returns the
+port and a `dispose` function. The store in the port only has `getState` and
+`subscribe`, so elements can read state but only the micro-frontend's logic can
+change it.
 
 `mount` is what a host calls. It provides the port to the container with a
 `ContextProvider` and appends the micro-frontend's element, the same steps as
