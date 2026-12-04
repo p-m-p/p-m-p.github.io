@@ -83,14 +83,14 @@ The port has two sides:
   `submitBid`.
 - **Driven side:** what the micro-frontend needs from the host.
   - **Services** specific to the micro-frontend, such as order entry's `orders`
-    (submit a bid) and `prices` (watch an instrument's price).
+    (submit a bid) and `prices` (a stream of price ticks).
   - **Shell services** shared by every micro-frontend: notifications, messages
     between micro-frontends (such as `instrument-selected`), and telemetry from
     Part 4.
 
-Order entry's own behaviour (setting `isSubmitting`, notifying the user,
-switching the price subscription when the instrument changes) lives in the
-micro-frontend, not the adapter, so every host runs the same logic.
+Order entry's own behaviour (setting `isSubmitting`, notifying the user, keeping
+prices for the selected instrument only) lives in the micro-frontend, not the
+adapter, so every host runs the same logic.
 
 **Adapters** (one per host) supply services, shell services and optionally an
 initial state:

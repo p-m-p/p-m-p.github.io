@@ -112,6 +112,8 @@ Order entry fills in the type parameters.
 // order-entry/port.ts
 export type Bid = { instrumentId: string; price: number; quantity: number };
 
+export type PriceTick = { instrumentId: string; price: number };
+
 export type OrderEntryState = {
   instrumentId: string;
   price?: number;
@@ -126,10 +128,7 @@ export type OrderEntryActions = {
 export type OrderEntryServices = {
   orders: { submitBid: (bid: Bid) => Promise<void> };
   prices: {
-    subscribe: (
-      instrumentId: string,
-      listener: (price: number) => void,
-    ) => () => void;
+    subscribe: (listener: (tick: PriceTick) => void) => () => void;
   };
 };
 ```
@@ -140,9 +139,9 @@ the user does something. That difference matters when we connect elements to the
 store.
 
 `OrderEntryServices` is the driven side of order entry's port. Order entry needs
-to submit a bid and watch the price of an instrument, and the port doesn't say
-how either is done. The shell adapter uses the shell's REST API, Storybook can
-return canned prices and the test harness points at a mocked backend.
+to submit a bid and receive prices, and the port doesn't say how either is done.
+The shell adapter uses the shell's REST API, Storybook can return canned prices
+and the test harness points at a mocked backend.
 
 ## Defining a micro-frontend
 
@@ -223,22 +222,21 @@ export const orderEntry: MicroFrontendDefinition<
   }),
 
   connect: ({ getState, setState, services, shell }) => {
-    const watchPrice = (instrumentId: string) =>
-      services.prices.subscribe(instrumentId, (price) => setState({ price }));
-
-    let unwatchPrice = watchPrice(getState().instrumentId);
-    const unsubscribe = shell.messages.subscribe<{ instrumentId: string }>(
-      "instrument-selected",
-      ({ instrumentId }) => {
-        unwatchPrice();
-        setState({ instrumentId, price: undefined });
-        unwatchPrice = watchPrice(instrumentId);
+    const unsubscribePrices = services.prices.subscribe(
+      ({ instrumentId, price }) => {
+        // Ignore prices for instruments that aren't selected
+        if (instrumentId === getState().instrumentId) setState({ price });
       },
+    );
+    const unsubscribeMessages = shell.messages.subscribe(
+      "instrument-selected",
+      ({ instrumentId }: { instrumentId: string }) =>
+        setState({ instrumentId, price: undefined }),
     );
 
     return () => {
-      unsubscribe();
-      unwatchPrice();
+      unsubscribePrices();
+      unsubscribeMessages();
     };
   },
 };
@@ -248,7 +246,7 @@ export const orderEntry: MicroFrontendDefinition<
 the orders service. It now takes a price and a quantity and adds the selected
 instrument itself, so the form doesn't need to know which instrument is
 selected. `connect` updates the instrument when another micro-frontend selects
-one, and moves the price subscription to the new instrument.
+one, and only keeps prices for the selected instrument.
 
 This is how order entry behaves in every host, written once. It's also plain
 TypeScript, so it can be tested by calling `actions` and `connect` with fake
@@ -458,10 +456,7 @@ export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
         submitBid: async (bid) => void (await api.post("/orders/bids", bid)),
       },
       prices: {
-        subscribe: (id, listener) =>
-          api.stream<{ price: number }>(`/prices/${id}`, ({ price }) =>
-            listener(price),
-          ),
+        subscribe: (listener) => api.stream("/prices", listener),
       },
     },
     shell: { notifications, messages },
