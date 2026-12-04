@@ -1,5 +1,5 @@
 ---
-title: One micro-frontend, many hosts
+title: Developing and testing micro-frontends in isolation
 description:
   TODO — one or two sentences. The same micro-frontend runs in a production
   shell, Storybook and a test harness, and the pattern extends to end-to-end
@@ -62,9 +62,9 @@ harness adapter and how the page exposes the fake shell services to Playwright.
 Between the tiers the services are mostly the same code. The difference is the
 backend behind them and the shell services around them.
 
-<copy-to-clipboard data-url="/img/blog/one-micro-frontend-many-hosts/test-port.png" class="ctc-image">
+<copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-port.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/one-micro-frontend-many-hosts/test-port.png" alt="Diagram showing one end-to-end spec using a test port with mount and setup functions, fulfilled by a tier 1 harness adapter with seeded mocks and a tier 2 shell adapter using the deployed shell">
+    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-port.png" alt="Diagram showing one end-to-end spec using a test port with mount and setup functions, fulfilled by a tier 1 harness adapter with seeded mocks and a tier 2 shell adapter using the deployed shell">
     <figcaption>
       One spec, two tiers: each tier is an adapter behind the test port
     </figcaption>

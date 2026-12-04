@@ -1,5 +1,5 @@
 ---
-title: Building a base micro-frontend
+title: Building a base micro-frontend with ports and adapters
 description:
   A base micro-frontend splits the port into what the elements use and what the
   host provides, and a factory does the wiring, so each micro-frontend only
@@ -302,9 +302,9 @@ for every micro-frontend. The store in the port only has `getState` and
 change it, and concrete micro-frontends never create or dispose of a store
 themselves.
 
-<copy-to-clipboard data-url="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" class="ctc-image">
+<copy-to-clipboard data-url="/img/blog/building-a-base-micro-frontend-with-ports-and-adapters/micro-frontend-factory.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" alt="Diagram showing an adapter supplying services and shell services, and order entry's definition supplying state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry's elements read through StoreController via context.">
+    <img src="/img/blog/building-a-base-micro-frontend-with-ports-and-adapters/micro-frontend-factory.png" alt="Diagram showing an adapter supplying services and shell services, and order entry's definition supplying state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry's elements read through StoreController via context.">
     <figcaption>
       The factory builds the port from a micro-frontend's definition and the parts an adapter supplies
     </figcaption>

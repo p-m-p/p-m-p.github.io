@@ -121,7 +121,7 @@ diagrams, matching the existing posts.
   Part 3.
 - Close with one micro-frontend, three hosts.
 
-### Part 2: Building a base micro-frontend
+### Part 2: Building a base micro-frontend with ports and adapters
 
 - The part 1 adapter does too much: order entry's behaviour would be copied into
   every host's adapter.
@@ -143,7 +143,7 @@ diagrams, matching the existing posts.
 - **Diagram:** the factory building the store and controllers from what an
   adapter supplies.
 
-### Part 3: One micro-frontend, many hosts
+### Part 3: Developing and testing micro-frontends in isolation
 
 - Storybook: `createMicroFrontend` with fake services and shell services.
   Stories for a bid mid-submission, a rejected bid and a ticking price, with
@@ -170,7 +170,7 @@ diagrams, matching the existing posts.
 - Reuse the Part 1 diagram, with the test adapters added.
 - Close by pointing to Part 4.
 
-### Part 4: Observability in the micro-frontend test harness
+### Part 4: Asserting on telemetry in micro-frontend tests
 
 - The rule the series builds to: everything outside the micro-frontend is a
   port, including observability. The micro-frontend never imports an
@@ -235,7 +235,8 @@ repository. A companion repository can follow later.
 
 ## Claude's calls (open to override)
 
-- Working titles, including Part 4's.
+- Titles that work in search on their own, without naming tools such as Lit,
+  Storybook or OpenTelemetry.
 - Render counts rather than milliseconds as the main performance assertion.
 - The invented trading workstation and order entry micro-frontend as the running
   example.

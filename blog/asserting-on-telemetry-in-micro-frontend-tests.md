@@ -1,5 +1,5 @@
 ---
-title: Observability in the micro-frontend test harness
+title: Asserting on telemetry in micro-frontend tests
 description:
   TODO — one or two sentences. Telemetry is just another port, so the test
   harness can capture the traces, metrics and errors a micro-frontend emits and
