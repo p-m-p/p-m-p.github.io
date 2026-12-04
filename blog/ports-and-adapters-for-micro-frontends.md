@@ -41,62 +41,7 @@ with the micro-frontends as singletons at runtime. Teams run a development
 version of the shell on their machine and build their micro-frontends using the
 shared capabilities.
 
-```ts
-import { LitElement, html } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-
-// Shared first-party singleton: the shell configures the endpoint and auth
-import { api } from "@shell/api";
-
-// Shared first-party singleton: only works when the shell has loaded it and
-// rendered its notification UI
-import { notifications } from "@shell/notifications";
-
-type Bid = { instrumentId: string; price: number; quantity: number };
-
-@customElement("order-entry")
-export class OrderEntry extends LitElement {
-  @property() instrumentId = "";
-  @state() isSubmitting = false;
-
-  async #onSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    const form = new FormData(event.target as HTMLFormElement);
-    const bid: Bid = {
-      instrumentId: this.instrumentId,
-      price: Number(form.get("price")),
-      quantity: Number(form.get("quantity")),
-    };
-
-    this.isSubmitting = true;
-    try {
-      // The micro-frontend knows the app's API route and payload
-      await api.post("/orders/bids", bid);
-      notifications.success(`Bid submitted at ${bid.price}`);
-    } catch {
-      notifications.error("Bid could not be submitted");
-    } finally {
-      this.isSubmitting = false;
-    }
-  }
-
-  render() {
-    return html`
-      <form @submit=${this.#onSubmit}>
-        <label>
-          Bid price
-          <input name="price" type="number" min="0" step="any" required />
-        </label>
-        <label>
-          Quantity
-          <input name="quantity" type="number" min="1" required />
-        </label>
-        <button ?disabled=${this.isSubmitting}>Submit bid</button>
-      </form>
-    `;
-  }
-}
-```
+{% example "micro-frontends/part-1/problem/order-entry.ts" %}
 
 This is a common approach and it can be done well with the right abstractions
 and use of testing utilities like
@@ -169,29 +114,7 @@ bid, and neither needs the form. If they move out to the adapter then order
 entry only needs two things from the outside: the state to render and the
 actions the user can take.
 
-```ts
-// order-entry/port.ts
-export type Bid = { instrumentId: string; price: number; quantity: number };
-
-export type OrderEntryState = {
-  // Changes when the user selects an instrument in another micro-frontend
-  instrumentId: string;
-  isSubmitting: boolean;
-};
-
-export type OrderEntryActions = {
-  submitBid: (bid: Bid) => void;
-};
-
-export interface OrderEntryPort {
-  // The micro-frontend can read the store but not write to it
-  store: {
-    getState: () => OrderEntryState;
-    subscribe: (listener: () => void) => () => void;
-  };
-  actions: OrderEntryActions;
-}
-```
+{% example "micro-frontends/part-1/order-entry/port.ts" %}
 
 There's no mention of an API, a notification or a message from another
 micro-frontend. Those are details of the host, and by the time they reach the
@@ -215,47 +138,7 @@ element, [context](https://lit.dev/docs/data/context/) provides the port and a
 [reactive controller](https://lit.dev/docs/composition/controllers/) connects it
 to the element's lifecycle.
 
-```ts
-// order-entry/controller.ts
-import { ContextConsumer, createContext } from "@lit/context";
-import type { ReactiveController, ReactiveElement } from "lit";
-import type { Bid, OrderEntryPort, OrderEntryState } from "./port";
-
-// Each host provides its adapter's port under this context
-export const orderEntryPortContext = createContext<OrderEntryPort>(
-  Symbol("order-entry-port"),
-);
-
-export class OrderEntryController implements ReactiveController {
-  state!: OrderEntryState;
-  #port: ContextConsumer<typeof orderEntryPortContext, ReactiveElement>;
-  #unsubscribe?: () => void;
-
-  constructor(private host: ReactiveElement) {
-    this.#port = new ContextConsumer(host, { context: orderEntryPortContext });
-    host.addController(this);
-  }
-
-  // State in: the element updates whenever the store changes
-  hostConnected() {
-    const { store } = this.#port.value!;
-    this.state = store.getState();
-    this.#unsubscribe = store.subscribe(() => {
-      this.state = store.getState();
-      this.host.requestUpdate();
-    });
-  }
-
-  hostDisconnected() {
-    this.#unsubscribe?.();
-  }
-
-  // Action out
-  submitBid(bid: Bid) {
-    this.#port.value!.actions.submitBid(bid);
-  }
-}
-```
+{% example "micro-frontends/part-1/order-entry/controller.ts" %}
 
 The element reads state and calls actions through the controller. It never sees
 the store's `subscribe` function, the adapter or the host. The context value is
@@ -264,45 +147,7 @@ the port rather than the state, so it doesn't change when the state does.
 With the controller in place, `OrderEntry` no longer imports anything from the
 shell.
 
-```ts
-// order-entry/order-entry.ts
-import { LitElement, html } from "lit";
-import { customElement } from "lit/decorators.js";
-import { OrderEntryController } from "./controller";
-
-@customElement("order-entry")
-export class OrderEntry extends LitElement {
-  #orderEntry = new OrderEntryController(this);
-
-  #onSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    const form = new FormData(event.target as HTMLFormElement);
-    this.#orderEntry.submitBid({
-      instrumentId: this.#orderEntry.state.instrumentId,
-      price: Number(form.get("price")),
-      quantity: Number(form.get("quantity")),
-    });
-  }
-
-  render() {
-    return html`
-      <form @submit=${this.#onSubmit}>
-        <label>
-          Bid price
-          <input name="price" type="number" min="0" step="any" required />
-        </label>
-        <label>
-          Quantity
-          <input name="quantity" type="number" min="1" required />
-        </label>
-        <button ?disabled=${this.#orderEntry.state.isSubmitting}>
-          Submit bid
-        </button>
-      </form>
-    `;
-  }
-}
-```
+{% example "micro-frontends/part-1/order-entry/order-entry.ts" %}
 
 ### An adapter for the shell
 
@@ -314,79 +159,12 @@ First it needs a store. A small function covers the `getState` and `subscribe`
 functions the port asks for, along with a `setState` function for the adapter
 that the port's type doesn't expose.
 
-```ts
-// shell-adapter/create-store.ts
-export function createStore<T extends object>(initialState: T) {
-  let state = initialState;
-  const listeners = new Set<() => void>();
-
-  return {
-    getState: () => state,
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    setState: (changes: Partial<T>) => {
-      state = { ...state, ...changes };
-      for (const listener of listeners) listener();
-    },
-  };
-}
-```
+{% example "micro-frontends/part-1/shell-adapter/create-store.ts" %}
 
 The adapter creates the store, keeps it up to date and provides the port to the
 micro-frontend before mounting it.
 
-```ts
-// shell-adapter/mount-order-entry.ts
-import { ContextProvider } from "@lit/context";
-import { api } from "@shell/api";
-import { messages } from "@shell/messages";
-import { notifications } from "@shell/notifications";
-import { orderEntryPortContext } from "../order-entry/controller";
-import type { Bid, OrderEntryPort, OrderEntryState } from "../order-entry/port";
-import { createStore } from "./create-store";
-
-export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
-  // The external store, created once for each mounted micro-frontend
-  const store = createStore<OrderEntryState>({
-    instrumentId,
-    isSubmitting: false,
-  });
-
-  // State in: messages from other micro-frontends update the store
-  const unsubscribe = messages.subscribe("instrument-selected", (message) =>
-    store.setState({ instrumentId: message.instrumentId }),
-  );
-
-  // Actions out: submitting a bid calls the API and notifies the user
-  async function submitBid(bid: Bid) {
-    store.setState({ isSubmitting: true });
-    try {
-      await api.post("/orders/bids", bid);
-      notifications.success(`Bid submitted at ${bid.price}`);
-    } catch {
-      notifications.error("Bid could not be submitted");
-    } finally {
-      store.setState({ isSubmitting: false });
-    }
-  }
-
-  const port: OrderEntryPort = { store, actions: { submitBid } };
-  new ContextProvider(container, {
-    context: orderEntryPortContext,
-    initialValue: port,
-  });
-  container.append(document.createElement("order-entry"));
-
-  return () => {
-    unsubscribe();
-    container.replaceChildren();
-  };
-}
-```
+{% example "micro-frontends/part-1/shell-adapter/mount-order-entry.ts" %}
 
 The shell calls `mountOrderEntry` with the element it has set aside for the
 micro-frontend and the micro-frontend runs as it did before.
@@ -408,18 +186,7 @@ The other hosts don't need an API client at all. To show the form mid-submission
 in Storybook, the store only has to return that state, and the action doesn't
 have to do anything.
 
-```ts
-// order-entry/order-entry.stories.ts
-import type { OrderEntryPort } from "./port";
-
-const submittingPort: OrderEntryPort = {
-  store: {
-    getState: () => ({ instrumentId: "VOD.L", isSubmitting: true }),
-    subscribe: () => () => {},
-  },
-  actions: { submitBid: () => {} },
-};
-```
+{% example "micro-frontends/part-1/order-entry/order-entry.stories.ts" %}
 
 An API client is one way of fulfilling the port, not a dependency of the
 micro-frontend.

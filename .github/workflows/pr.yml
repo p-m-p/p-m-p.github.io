@@ -16,5 +16,9 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install
+      - run:
+          pnpm --filter "./examples/*" exec playwright install --with-deps
+          --only-shell chromium
+      - run: pnpm test
       - run: pnpm run lint
       - run: pnpm run build

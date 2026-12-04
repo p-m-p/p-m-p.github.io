@@ -3,3 +3,4 @@ node_modules
 _site
 .cache
 package-lock.json
+.vitest

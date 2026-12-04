@@ -64,39 +64,7 @@ outside to the adapter.
 
 The base micro-frontend's port describes both sides.
 
-```ts
-// micro-frontend/port.ts
-import type { Context } from "@lit/context";
-
-export interface Store<TState> {
-  getState: () => TState;
-  subscribe: (listener: () => void) => () => void;
-}
-
-// Driving side: what the micro-frontend's elements use
-export interface MicroFrontendPort<TState, TActions> {
-  store: Store<TState>;
-  actions: TActions;
-}
-
-// Driven side: services every host provides, whatever the micro-frontend
-export interface ShellServices {
-  notifications: {
-    success: (message: string) => void;
-    error: (message: string) => void;
-  };
-  messages: {
-    subscribe: <T>(topic: string, listener: (message: T) => void) => () => void;
-  };
-}
-
-// What an adapter supplies to create a micro-frontend
-export interface Adapter<TState, TServices> {
-  services: TServices;
-  shell: ShellServices;
-  initialState?: Partial<TState>;
-}
-```
+{% example "micro-frontends/part-2/micro-frontend/port.ts", "port" %}
 
 `MicroFrontendPort` has the same shape as the order entry port from part 1, a
 read-only store and some actions, with the state and actions as type parameters.
@@ -108,30 +76,7 @@ with.
 
 Order entry fills in the type parameters.
 
-```ts
-// order-entry/port.ts
-export type Bid = { instrumentId: string; price: number; quantity: number };
-
-export type PriceTick = { instrumentId: string; price: number };
-
-export type OrderEntryState = {
-  instrumentId: string;
-  price?: number;
-  isSubmitting: boolean;
-};
-
-export type OrderEntryActions = {
-  submitBid: (price: number, quantity: number) => void;
-};
-
-// What order entry needs from every host
-export type OrderEntryServices = {
-  orders: { submitBid: (bid: Bid) => Promise<void> };
-  prices: {
-    subscribe: (listener: (tick: PriceTick) => void) => () => void;
-  };
-};
-```
+{% example "micro-frontends/part-2/order-entry/port.ts" %}
 
 Order entry now shows a live price for the instrument as well. The price can
 change many times a second, while the instrument and the form only change when
@@ -150,26 +95,7 @@ move into the micro-frontend. Each micro-frontend describes itself with a
 definition: the element to create, the context its elements read the port from,
 its initial state and two functions that hold its behaviour.
 
-```ts
-// micro-frontend/port.ts (continued)
-
-// What a micro-frontend's behaviour works with in any host
-export type Runtime<TState, TServices> = {
-  getState: () => TState;
-  setState: (changes: Partial<TState>) => void;
-  services: TServices;
-  shell: ShellServices;
-};
-
-export type MicroFrontendDefinition<TState, TActions, TServices> = {
-  tagName: string;
-  context: Context<unknown, MicroFrontendPort<TState, TActions>>;
-  initialState: TState;
-  actions: (runtime: Runtime<TState, TServices>) => TActions;
-  // Subscribes to sources outside the micro-frontend and returns a cleanup
-  connect?: (runtime: Runtime<TState, TServices>) => () => void;
-};
-```
+{% example "micro-frontends/part-2/micro-frontend/port.ts", "definition" %}
 
 Both functions are given the same `Runtime`: the store's `getState` and
 `setState`, the services and the shell services. `actions` returns the actions
@@ -180,67 +106,7 @@ supplied what the port asks for.
 
 Here's order entry.
 
-```ts
-// order-entry/order-entry.ts
-import { createContext } from "@lit/context";
-import type {
-  MicroFrontendDefinition,
-  MicroFrontendPort,
-} from "../micro-frontend/port";
-import type {
-  OrderEntryActions,
-  OrderEntryServices,
-  OrderEntryState,
-} from "./port";
-
-export const orderEntryContext = createContext<
-  MicroFrontendPort<OrderEntryState, OrderEntryActions>
->(Symbol("order-entry"));
-
-export const orderEntry: MicroFrontendDefinition<
-  OrderEntryState,
-  OrderEntryActions,
-  OrderEntryServices
-> = {
-  tagName: "order-entry",
-  context: orderEntryContext,
-  initialState: { instrumentId: "", isSubmitting: false },
-
-  actions: ({ getState, setState, services, shell }) => ({
-    async submitBid(price, quantity) {
-      setState({ isSubmitting: true });
-      try {
-        const { instrumentId } = getState();
-        await services.orders.submitBid({ instrumentId, price, quantity });
-        shell.notifications.success(`Bid submitted at ${price}`);
-      } catch {
-        shell.notifications.error("Bid could not be submitted");
-      } finally {
-        setState({ isSubmitting: false });
-      }
-    },
-  }),
-
-  connect: ({ getState, setState, services, shell }) => {
-    const unsubscribePrices = services.prices.subscribe(
-      ({ instrumentId, price }) => {
-        // Ignore prices for instruments that aren't selected
-        if (instrumentId === getState().instrumentId) setState({ price });
-      },
-    );
-    const unsubscribeMessages = shell.messages.subscribe(
-      "instrument-selected",
-      ({ instrumentId }: { instrumentId: string }) =>
-        setState({ instrumentId, price: undefined }),
-    );
-
-    return () => {
-      unsubscribePrices();
-      unsubscribeMessages();
-    };
-  },
-};
-```
+{% example "micro-frontends/part-2/order-entry/order-entry.ts" %}
 
 `submitBid` is the code from the part 1 adapter, with the API call swapped for
 the orders service. It now takes a price and a quantity and adds the selected
@@ -256,41 +122,7 @@ services and a store, with no Lit, DOM or host involved.
 
 The factory puts a micro-frontend's definition and an adapter together.
 
-```ts
-// micro-frontend/create.ts
-import { ContextProvider } from "@lit/context";
-import { createStore } from "./create-store";
-import type { Adapter, MicroFrontendDefinition } from "./port";
-
-export function createMicroFrontend<TState extends object, TActions, TServices>(
-  definition: MicroFrontendDefinition<TState, TActions, TServices>,
-  container: HTMLElement,
-  adapter: Adapter<TState, TServices>,
-) {
-  const { getState, setState, subscribe } = createStore<TState>({
-    ...definition.initialState,
-    ...adapter.initialState,
-  });
-  const { services, shell } = adapter;
-  const runtime = { getState, setState, services, shell };
-  const disconnect = definition.connect?.(runtime);
-
-  new ContextProvider(container, {
-    context: definition.context,
-    initialValue: {
-      // Elements can read the store but not write to it
-      store: { getState, subscribe },
-      actions: definition.actions(runtime),
-    },
-  });
-  container.append(document.createElement(definition.tagName));
-
-  return () => {
-    disconnect?.();
-    container.replaceChildren();
-  };
-}
-```
+{% example "micro-frontends/part-2/micro-frontend/create.ts" %}
 
 `createMicroFrontend` is what a host calls. It creates the store from the
 definition's initial state, with any initial state from the adapter on top, and
@@ -322,109 +154,12 @@ even though it doesn't show the price.
 micro-frontend's context and a function that selects the slice of state the
 element reads, and only requests an update when that slice changes.
 
-```ts
-// micro-frontend/store-controller.ts
-import { ContextConsumer, type Context } from "@lit/context";
-import type { ReactiveController, ReactiveElement } from "lit";
-import type { MicroFrontendPort } from "./port";
-
-export class StoreController<
-  TState,
-  TActions,
-  TSlice,
-> implements ReactiveController {
-  value!: TSlice;
-  #port: ContextConsumer<
-    Context<unknown, MicroFrontendPort<TState, TActions>>,
-    ReactiveElement
-  >;
-  #unsubscribe?: () => void;
-
-  constructor(
-    private host: ReactiveElement,
-    context: Context<unknown, MicroFrontendPort<TState, TActions>>,
-    private select: (state: TState) => TSlice,
-  ) {
-    this.#port = new ContextConsumer(host, { context });
-    host.addController(this);
-  }
-
-  get actions() {
-    return this.#port.value!.actions;
-  }
-
-  hostConnected() {
-    const { store } = this.#port.value!;
-    this.value = this.select(store.getState());
-    this.#unsubscribe = store.subscribe(() => {
-      const value = this.select(store.getState());
-      // Only update the element when its slice of state changes
-      if (Object.is(value, this.value)) return;
-      this.value = value;
-      this.host.requestUpdate();
-    });
-  }
-
-  hostDisconnected() {
-    this.#unsubscribe?.();
-  }
-}
-```
+{% example "micro-frontends/part-2/micro-frontend/store-controller.ts" %}
 
 Order entry now has two elements. `<order-entry-price>` selects the price and
 `<order-entry>` selects `isSubmitting`.
 
-```ts
-// order-entry/elements.ts
-import { LitElement, html } from "lit";
-import { customElement } from "lit/decorators.js";
-import { StoreController } from "../micro-frontend/store-controller";
-import { orderEntryContext } from "./order-entry";
-
-@customElement("order-entry-price")
-export class OrderEntryPrice extends LitElement {
-  #price = new StoreController(this, orderEntryContext, (s) => s.price);
-
-  render() {
-    return html`<output>${this.#price.value ?? "–"}</output>`;
-  }
-}
-
-@customElement("order-entry")
-export class OrderEntry extends LitElement {
-  #orderEntry = new StoreController(
-    this,
-    orderEntryContext,
-    (s) => s.isSubmitting,
-  );
-
-  #onSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    const form = new FormData(event.target as HTMLFormElement);
-    this.#orderEntry.actions.submitBid(
-      Number(form.get("price")),
-      Number(form.get("quantity")),
-    );
-  }
-
-  render() {
-    return html`
-      <form @submit=${this.#onSubmit}>
-        <order-entry-price></order-entry-price>
-        <label>
-          Bid price
-          <input name="price" type="number" min="0" step="any" required />
-        </label>
-        <label>
-          Quantity
-          <input name="quantity" type="number" min="1" required />
-        </label>
-        <button ?disabled=${this.#orderEntry.value}>Submit bid</button>
-      </form>
-    `;
-  }
-}
-```
+{% example "micro-frontends/part-2/order-entry/elements.ts" %}
 
 A price tick updates `<order-entry-price>` and not the form. Selecting another
 instrument clears the price, which updates `<order-entry-price>` again, and the
@@ -441,29 +176,7 @@ the same state, and each one only updates for the part it shows.
 With the behaviour in the micro-frontend, the shell adapter from part 1 is left
 with the parts that are specific to the shell.
 
-```ts
-// shell-adapter/mount-order-entry.ts
-import { api } from "@shell/api";
-import { messages } from "@shell/messages";
-import { notifications } from "@shell/notifications";
-import { createMicroFrontend } from "../micro-frontend/create";
-import { orderEntry } from "../order-entry/order-entry";
-
-export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
-  return createMicroFrontend(orderEntry, container, {
-    services: {
-      orders: {
-        submitBid: async (bid) => void (await api.post("/orders/bids", bid)),
-      },
-      prices: {
-        subscribe: (listener) => api.stream("/prices", listener),
-      },
-    },
-    shell: { notifications, messages },
-    initialState: { instrumentId },
-  });
-}
-```
+{% example "micro-frontends/part-2/shell-adapter/mount-order-entry.ts" %}
 
 It turns the shell's REST API into the orders and prices services, passes on the
 shell's notifications and messages, and starts order entry on the instrument the

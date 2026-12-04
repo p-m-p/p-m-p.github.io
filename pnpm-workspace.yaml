@@ -1,3 +1,6 @@
+packages:
+  - examples/*
+
 allowBuilds:
   puppeteer: true
   sharp: true

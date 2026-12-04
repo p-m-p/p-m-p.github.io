@@ -1,6 +1,8 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { DateTime } from "luxon";
 
 export default function eleventyConfig(eleventyConfig) {
@@ -22,6 +24,31 @@ export default function eleventyConfig(eleventyConfig) {
 
   eleventyConfig.addBundle("css");
   eleventyConfig.addWatchTarget("css");
+
+  // Code examples live in /examples so they can be type-checked and tested.
+  // Posts include a whole file, or a region between `// #region <name>` and
+  // `// #endregion` comments, as a fenced code block.
+  eleventyConfig.addWatchTarget("examples");
+  eleventyConfig.addShortcode("example", (file, region) => {
+    let lines = readFileSync(path.join("examples", file), "utf8").split("\n");
+    if (region) {
+      const start = lines.findIndex(
+        (line) => line.trim() === `// #region ${region}`,
+      );
+      if (start === -1) {
+        throw new Error(`No region "${region}" in examples/${file}`);
+      }
+      const end = lines.findIndex(
+        (line, index) => index > start && line.trim() === "// #endregion",
+      );
+      lines = lines.slice(start + 1, end);
+    }
+    const code = lines
+      .filter((line) => !/^\s*\/\/ #(end)?region\b/.test(line))
+      .join("\n")
+      .trim();
+    return `\`\`\`${path.extname(file).slice(1)}\n${code}\n\`\`\``;
+  });
 
   eleventyConfig.addPassthroughCopy("js");
   eleventyConfig.addWatchTarget("js");

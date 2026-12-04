@@ -18,6 +18,10 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install
+      - run:
+          pnpm --filter "./examples/*" exec playwright install --with-deps
+          --only-shell chromium
+      - run: pnpm test
 
       - name: Install Puppeteer browsers
         run: npx puppeteer browsers install chrome

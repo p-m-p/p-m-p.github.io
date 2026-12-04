@@ -11,8 +11,11 @@ code in this repository.
 - `pnpm run format` - Format code with Prettier
 - `pnpm run lint` - Lint JavaScript files with ESLint
 - `pnpm run lint:fix` - Lint and auto-fix JavaScript files
-- `pnpm run generate:social-cards` - Generate social cards for all posts that don't already have one
-- `pnpm run generate:social-card` - Generate a social card for a single post (pass slug as argument)
+- `pnpm test` - Type-check and test the code examples in `/examples`
+- `pnpm run generate:social-cards` - Generate social cards for all posts that
+  don't already have one
+- `pnpm run generate:social-card` - Generate a social card for a single post
+  (pass slug as argument)
 
 ## Architecture
 
@@ -22,7 +25,12 @@ This is an Eleventy (11ty) static site generator blog built with:
 - **Templates**: Nunjucks templates in `/_includes/layouts/`
 - **Data**: Global data files in `/_data/` with Zod schema validation
 - **Assets**: CSS in `/css/`, JavaScript in `/js/`, images in `/img/`
-- **Scripts**: Node tooling in `/scripts/` (social card generation, project stats)
+- **Scripts**: Node tooling in `/scripts/` (social card generation, project
+  stats)
+- **Examples**: Tested code for posts in `/examples/`, a pnpm workspace with one
+  package per series. Posts include it with
+  `{% example "<package>/<file>", "<region>" %}`, where the optional region is
+  the code between `// #region <name>` and `// #endregion`
 - **Output**: Generated site in `/_site/` directory
 
 ### Key Files
@@ -36,7 +44,8 @@ This is an Eleventy (11ty) static site generator blog built with:
 
 - Blog posts use `layouts/post.njk` layout and are tagged as "posts"
 - Posts support `draft: true` frontmatter (excluded from builds)
-- Posts can declare a `social_card:` frontmatter field pointing to an image in `/img/socialcard/`
+- Posts can declare a `social_card:` frontmatter field pointing to an image in
+  `/img/socialcard/`
 - Image optimization is automatic via eleventy-img plugin
 - Syntax highlighting with copy-to-clipboard functionality
 

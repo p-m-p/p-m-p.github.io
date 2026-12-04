@@ -192,11 +192,17 @@ diagrams, matching the existing posts.
   telemetry, and performance assertions risk flaky tests.
 - Wrap up the whole series.
 
-## Companion repository
+## Code examples
 
-Not needed at this stage. Code samples are written in the posts and verified by
-type-checking and running them, rather than excerpted from a separate
-repository. A companion repository can follow later.
+The code lives in this repository, in the `examples/micro-frontends` workspace
+package, with a folder for each part (`part-1`, `part-2` and so on) and a fake
+of the shell's packages in `shell`. Each part's code is frozen once that part is
+published, so later parts copy and change it rather than editing it.
+
+Posts include the code with the `example` shortcode instead of copying it, so
+what's published is what's type-checked and tested. Excerpts use
+`// #region <name>` and `// #endregion` comments. Tests run in Chromium with
+Vitest browser mode, and CI type-checks and tests the examples on every push.
 
 ## Site conventions
 
@@ -231,7 +237,8 @@ repository. A companion repository can follow later.
 - Micro-frontends use both interface extension and a factory: generic base, with
   micro-frontend state and actions as type parameters, and the factory building
   the micro-frontend from adapter-supplied parts.
-- No companion repository at this stage.
+- Code examples in this repository: one package for the series, with a folder
+  for each part.
 
 ## Claude's calls (open to override)
 

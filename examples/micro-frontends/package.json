@@ -1,0 +1,20 @@
+{
+  "name": "@examples/micro-frontends",
+  "private": true,
+  "type": "module",
+  "description": "Code examples for the hexagonal architecture for micro-frontends series",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lit/context": "^1.1.6",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
