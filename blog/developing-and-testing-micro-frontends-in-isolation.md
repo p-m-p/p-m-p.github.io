@@ -35,21 +35,15 @@ own logic still runs, so stories exercise real behaviour. Stories to show:
 Code sample: a small helper that mounts a micro-frontend in a story, and two or
 three stories.
 
-## The production shell
-
-**TODO:** The shell loads order entry with Module Federation and calls the
-`mountOrderEntry` adapter from part 2. Keep Module Federation detail light and
-link out. Code sample: the remote's exposed module and the shell calling it.
-Pull the orders and prices services into a module of their own, built on the
-shell's REST API client, so the harness can reuse them.
-
 ## The test harness
 
-**TODO:** The harness uses the same REST services as the shell, pointed at a
-mocked backend with deterministic data, so tier 1 exercises the real service
-code. The shell services are fakes that tests can drive and inspect: they record
-notifications and let a test publish `instrument-selected`. Code sample: the
-harness adapter and how the page exposes the fake shell services to Playwright.
+**TODO:** Pull the orders and prices services out of part 2's shell adapter into
+a module of their own, built on the shell's REST API client, so the harness can
+reuse them. The harness points them at a mocked backend with deterministic data,
+so tier 1 exercises the real service code. The shell services are fakes that
+tests can drive and inspect: they record notifications and let a test publish
+`instrument-selected`. Code sample: the harness adapter and how the page exposes
+the fake shell services to Playwright.
 
 ## Testing in two tiers
 

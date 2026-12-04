@@ -4,8 +4,7 @@ description:
   A base micro-frontend splits the port into what the elements use and what the
   host provides, and a factory does the wiring, so each micro-frontend only
   describes its own state, actions and services.
-date: 2026-11-11
-draft: true
+date: 2026-12-04
 tags:
   - posts
   - web components
@@ -116,7 +115,7 @@ one, and only keeps prices for the selected instrument.
 
 This is how order entry behaves in every host, written once. It's also plain
 TypeScript, so it can be tested by calling `actions` and `connect` with fake
-services and a store, with no Lit, DOM or host involved.
+services and a store, with no elements, DOM or host involved.
 
 ## Creating micro-frontends with a factory
 

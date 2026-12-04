@@ -117,11 +117,10 @@ diagrams, matching the existing posts.
   `@lit/context` and used through a reactive controller.
 - A shell adapter that holds the store and the behaviour, and why the API client
   belongs in the adapter.
-- **Diagram:** the micro-frontend hexagon with its three adapters. Reused in
-  Part 3.
+- **Diagram:** the micro-frontend hexagon with its three adapters.
 - Close with one micro-frontend, three hosts.
 
-### Part 2: Building a base micro-frontend with ports and adapters
+### Part 2: Building a base micro-frontend with ports and adapters (published)
 
 - The part 1 adapter does too much: order entry's behaviour would be copied into
   every host's adapter.
@@ -148,10 +147,11 @@ diagrams, matching the existing posts.
 - Storybook: `createMicroFrontend` with fake services and shell services.
   Stories for a bid mid-submission, a rejected bid and a ticking price, with
   order entry's own logic running.
-- The production shell: Module Federation, with the orders and prices services
-  in a module of their own so the harness can reuse them.
-- The test harness: the same REST services against a mocked backend, and fake
-  shell services that tests can drive and inspect.
+- The test harness: the orders and prices services move out of the shell adapter
+  into a module of their own, so the harness can use the same REST services
+  against a mocked backend. Fake shell services that tests can drive and
+  inspect. No section on the production shell: Part 2 already shows its adapter,
+  and Module Federation is a non-goal.
 - The two end-to-end test tiers and what each one proves.
 - **The cost: test data parity.** Live prices can't be asserted exactly in tier
   2, and a bid rejected for exceeding a quantity limit needs the mock and the
@@ -167,7 +167,8 @@ diagrams, matching the existing posts.
     selects the instrument in another micro-frontend.
   - Assertions are driven by the same configuration the setup used.
   - Presented honestly as work in progress, not a finished solution.
-- Reuse the Part 1 diagram, with the test adapters added.
+- **Diagram:** the test port, with one spec fulfilled by a tier 1 harness
+  adapter and a tier 2 shell adapter.
 - Close by pointing to Part 4.
 
 ### Part 4: Asserting on telemetry in micro-frontend tests
@@ -248,7 +249,7 @@ Vitest browser mode, and CI type-checks and tests the examples on every push.
 - The invented trading workstation and order entry micro-frontend as the running
   example.
 - TypeScript for all code samples.
-- One reusable diagram rather than several.
+- A diagram for each post where it helps, rather than one reused diagram.
 - New `architecture` tag.
 - A live price as order entry's second slice of state, to show controllers
   selecting state.
