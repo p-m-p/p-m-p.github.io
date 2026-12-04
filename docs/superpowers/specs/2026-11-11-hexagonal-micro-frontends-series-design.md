@@ -128,11 +128,12 @@ diagrams, matching the existing posts.
 - A port with two sides: the generic `MicroFrontendPort<TState, TActions>`,
   `ShellServices` and the `Adapter<TState, TServices>` an adapter supplies.
   Order entry fills in the type parameters and adds a live price.
-- `defineMicroFrontend`: initial state, `actions` and `connect`, written once in
-  the micro-frontend and testable without Lit. It also creates the
-  micro-frontend's context.
-- The factory: `createMicroFrontend` builds the store, actions and connection
-  from an adapter, and `mount` provides the port and appends the element.
+- The definition: element, context, initial state, `actions` and `connect`,
+  typed with `MicroFrontendDefinition` and given a `Runtime` (`getState`,
+  `setState`, services and shell services). Written once in the micro-frontend
+  and testable without Lit.
+- The factory: `createMicroFrontend(definition, container, adapter)` builds the
+  store, actions and connection, provides the port and appends the element.
   Concrete micro-frontends never manage the store's lifecycle.
 - A generic `StoreController` with a selector, which only requests an update
   when its slice changes: a price tick updates `<order-entry-price>` and not
@@ -144,9 +145,9 @@ diagrams, matching the existing posts.
 
 ### Part 3: One micro-frontend, many hosts
 
-- Storybook: `mount` with fake services and shell services. Stories for a bid
-  mid-submission, a rejected bid and a ticking price, with order entry's own
-  logic running.
+- Storybook: `createMicroFrontend` with fake services and shell services.
+  Stories for a bid mid-submission, a rejected bid and a ticking price, with
+  order entry's own logic running.
 - The production shell: Module Federation, with the orders and prices services
   in a module of their own so the harness can reuse them.
 - The test harness: the same REST services against a mocked backend, and fake

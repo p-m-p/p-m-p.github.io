@@ -66,6 +66,8 @@ The base micro-frontend's port describes both sides.
 
 ```ts
 // micro-frontend/port.ts
+import type { Context } from "@lit/context";
+
 export interface Store<TState> {
   getState: () => TState;
   subscribe: (listener: () => void) => () => void;
@@ -145,15 +147,14 @@ return canned prices and the test harness points at a mocked backend.
 ## Defining a micro-frontend
 
 With the port split in two, the behaviour that was in the part 1 adapter can
-move into the micro-frontend. `defineMicroFrontend` takes the initial state and
-two functions that hold that behaviour, and creates the context that the
-micro-frontend's elements read the port from.
+move into the micro-frontend. Each micro-frontend describes itself with a
+definition: the element to create, the context its elements read the port from,
+its initial state and two functions that hold its behaviour.
 
 ```ts
-// micro-frontend/define.ts
-import { createContext, type Context } from "@lit/context";
-import type { MicroFrontendPort, ShellServices } from "./port";
+// micro-frontend/port.ts (continued)
 
+// What a micro-frontend's behaviour works with in any host
 export type Runtime<TState, TServices> = {
   getState: () => TState;
   setState: (changes: Partial<TState>) => void;
@@ -163,27 +164,12 @@ export type Runtime<TState, TServices> = {
 
 export type MicroFrontendDefinition<TState, TActions, TServices> = {
   tagName: string;
+  context: Context<unknown, MicroFrontendPort<TState, TActions>>;
   initialState: TState;
   actions: (runtime: Runtime<TState, TServices>) => TActions;
   // Subscribes to sources outside the micro-frontend and returns a cleanup
   connect?: (runtime: Runtime<TState, TServices>) => () => void;
 };
-
-export type MicroFrontend<TState, TActions, TServices> =
-  MicroFrontendDefinition<TState, TActions, TServices> & {
-    context: Context<unknown, MicroFrontendPort<TState, TActions>>;
-  };
-
-export function defineMicroFrontend<TState, TActions, TServices>(
-  definition: MicroFrontendDefinition<TState, TActions, TServices>,
-): MicroFrontend<TState, TActions, TServices> {
-  return {
-    ...definition,
-    context: createContext<MicroFrontendPort<TState, TActions>>(
-      Symbol(definition.tagName),
-    ),
-  };
-}
 ```
 
 Both functions are given the same `Runtime`: the store's `getState` and
@@ -197,19 +183,28 @@ Here's order entry.
 
 ```ts
 // order-entry/order-entry.ts
-import { defineMicroFrontend } from "../micro-frontend/define";
+import { createContext } from "@lit/context";
+import type {
+  MicroFrontendDefinition,
+  MicroFrontendPort,
+} from "../micro-frontend/port";
 import type {
   OrderEntryActions,
   OrderEntryServices,
   OrderEntryState,
 } from "./port";
 
-export const orderEntry = defineMicroFrontend<
+export const orderEntryContext = createContext<
+  MicroFrontendPort<OrderEntryState, OrderEntryActions>
+>(Symbol("order-entry"));
+
+export const orderEntry: MicroFrontendDefinition<
   OrderEntryState,
   OrderEntryActions,
   OrderEntryServices
->({
+> = {
   tagName: "order-entry",
+  context: orderEntryContext,
   initialState: { instrumentId: "", isSubmitting: false },
 
   actions: ({ getState, setState, services, shell }) => ({
@@ -246,7 +241,7 @@ export const orderEntry = defineMicroFrontend<
       unwatchPrice();
     };
   },
-});
+};
 ```
 
 `submitBid` is the code from the part 1 adapter, with the API call swapped for
@@ -267,61 +262,47 @@ The factory puts a micro-frontend's definition and an adapter together.
 // micro-frontend/create.ts
 import { ContextProvider } from "@lit/context";
 import { createStore } from "./create-store";
-import type { MicroFrontend } from "./define";
-import type { Adapter } from "./port";
+import type { Adapter, MicroFrontendDefinition } from "./port";
 
 export function createMicroFrontend<TState extends object, TActions, TServices>(
-  microFrontend: MicroFrontend<TState, TActions, TServices>,
+  definition: MicroFrontendDefinition<TState, TActions, TServices>,
+  container: HTMLElement,
   adapter: Adapter<TState, TServices>,
 ) {
   const { getState, setState, subscribe } = createStore<TState>({
-    ...microFrontend.initialState,
+    ...definition.initialState,
     ...adapter.initialState,
   });
   const { services, shell } = adapter;
   const runtime = { getState, setState, services, shell };
-  const disconnect = microFrontend.connect?.(runtime);
+  const disconnect = definition.connect?.(runtime);
 
-  return {
-    // Elements can read the store but not write to it
-    port: {
-      store: { getState, subscribe },
-      actions: microFrontend.actions(runtime),
-    },
-    dispose: () => disconnect?.(),
-  };
-}
-
-export function mount<TState extends object, TActions, TServices>(
-  microFrontend: MicroFrontend<TState, TActions, TServices>,
-  container: HTMLElement,
-  adapter: Adapter<TState, TServices>,
-) {
-  const { port, dispose } = createMicroFrontend(microFrontend, adapter);
   new ContextProvider(container, {
-    context: microFrontend.context,
-    initialValue: port,
+    context: definition.context,
+    initialValue: {
+      // Elements can read the store but not write to it
+      store: { getState, subscribe },
+      actions: definition.actions(runtime),
+    },
   });
-  container.append(document.createElement(microFrontend.tagName));
+  container.append(document.createElement(definition.tagName));
 
   return () => {
-    dispose();
+    disconnect?.();
     container.replaceChildren();
   };
 }
 ```
 
-`createMicroFrontend` creates the store from the definition's initial state,
-with any initial state from the adapter on top. It builds a runtime from the
-store and the adapter's services for `actions` and `connect`, then returns the
-port and a `dispose` function. The store in the port only has `getState` and
+`createMicroFrontend` is what a host calls. It creates the store from the
+definition's initial state, with any initial state from the adapter on top, and
+builds a runtime from the store and the adapter's services for `actions` and
+`connect`. Then it provides the port to the container and appends the
+micro-frontend's element, the same steps as the part 1 adapter but written once
+for every micro-frontend. The store in the port only has `getState` and
 `subscribe`, so elements can read state but only the micro-frontend's logic can
-change it.
-
-`mount` is what a host calls. It provides the port to the container with a
-`ContextProvider` and appends the micro-frontend's element, the same steps as
-the part 1 adapter but written once for every micro-frontend. Concrete
-micro-frontends never create or dispose of a store themselves.
+change it, and concrete micro-frontends never create or dispose of a store
+themselves.
 
 <copy-to-clipboard data-url="/img/blog/building-a-base-micro-frontend/micro-frontend-factory.png" class="ctc-image">
   <figure>
@@ -400,11 +381,11 @@ Order entry now has two elements. `<order-entry-price>` selects the price and
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
 import { StoreController } from "../micro-frontend/store-controller";
-import { orderEntry } from "./order-entry";
+import { orderEntryContext } from "./order-entry";
 
 @customElement("order-entry-price")
 export class OrderEntryPrice extends LitElement {
-  #price = new StoreController(this, orderEntry.context, (s) => s.price);
+  #price = new StoreController(this, orderEntryContext, (s) => s.price);
 
   render() {
     return html`<output>${this.#price.value ?? "–"}</output>`;
@@ -415,7 +396,7 @@ export class OrderEntryPrice extends LitElement {
 export class OrderEntry extends LitElement {
   #orderEntry = new StoreController(
     this,
-    orderEntry.context,
+    orderEntryContext,
     (s) => s.isSubmitting,
   );
 
@@ -467,11 +448,11 @@ with the parts that are specific to the shell.
 import { api } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
-import { mount } from "../micro-frontend/create";
+import { createMicroFrontend } from "../micro-frontend/create";
 import { orderEntry } from "../order-entry/order-entry";
 
 export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
-  return mount(orderEntry, container, {
+  return createMicroFrontend(orderEntry, container, {
     services: {
       orders: {
         submitBid: async (bid) => void (await api.post("/orders/bids", bid)),

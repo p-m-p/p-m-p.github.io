@@ -23,9 +23,9 @@ adapters free, but it doesn't keep the data behind them consistent.
 
 ## Storybook without a backend
 
-**TODO:** The Storybook adapter calls `mount` from part 2 with fake services and
-shell services: no API, no shell, no network. Order entry's own logic still
-runs, so stories exercise real behaviour. Stories to show:
+**TODO:** The Storybook adapter calls `createMicroFrontend` from part 2 with
+fake services and shell services: no API, no shell, no network. Order entry's
+own logic still runs, so stories exercise real behaviour. Stories to show:
 
 - **A bid mid-submission:** `initialState: { isSubmitting: true }`.
 - **A rejected bid:** `orders.submitBid` rejects, and the micro-frontend's own
