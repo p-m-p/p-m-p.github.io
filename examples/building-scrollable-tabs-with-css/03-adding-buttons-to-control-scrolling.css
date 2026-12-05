@@ -1,0 +1,7 @@
+.tablist::scroll-button(*) {
+  color: rbg(0 0 0 / 75%);
+}
+
+.tablist::scroll-button(*):hover {
+  color: rbg(0 0 0 / 95%);
+}

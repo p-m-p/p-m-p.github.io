@@ -1,0 +1,9 @@
+{
+  "name": "myLib",
+  "type": "module",
+  "files": ["dist"],
+  "exports": {
+    ".": "./dist/index.js",
+    "./feature": "./dist/feature/index.js"
+  }
+}

@@ -1,0 +1,7 @@
+::slotted(a) {
+  /* anchor styles */
+}
+
+::slotted(.link) {
+  /* .link styles */
+}

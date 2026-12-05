@@ -52,12 +52,7 @@ underlying implementation or negatively impact user experience.
 
 Take this test for a button that opens a terms and conditions dialog.
 
-```js
-test("opens terms and conditions", async ({ page }) => {
-  await page.getByTestId("view-terms-button").click();
-  await expect(page.getByTestId("view-terms-dialog")).toBeVisible();
-});
-```
+{% example "stop-using-test-ids/01-false-positives-from-test-id.js" %}
 
 While the Test ID names allude to the role of the elements the test does not
 check or enforce them. This allows for a poor implementation of the HTML that
@@ -67,14 +62,7 @@ If someone implements the button as a div, keyboard users can't access it but
 the test still passes. This particular one I've seen more times than I care to
 remember!
 
-```jsx
-<div
-  data-testid="view-terms-button"
-  class="btn btn-outlined"
-  onClick={handleShowDialog}>
-  View terms and conditions
-</div>
-```
+{% example "stop-using-test-ids/02-false-positives-from-test-id.jsx" %}
 
 ## Test ID maintenance costs
 
@@ -106,14 +94,7 @@ and how we should better structure our HTML.
 
 Let's change the terms and conditions test from before to use `getByRole`.
 
-```js
-test("opens terms and conditions", async ({ page }) => {
-  await page.getByRole("button", { name: "View terms and conditions" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Terms and conditions" }),
-  ).toBeVisible();
-});
-```
+{% example "stop-using-test-ids/03-clear-intention-results-in-maintainable-tests.js" %}
 
 This test will fail with the div implementation of the button that does not have
 the accessible button role. We could naively add a role attribute to make the
@@ -134,17 +115,7 @@ even more clear intent.
 
 An example here, a test that expands an accordion item within an FAQ section.
 
-```js
-test("expands shipping costs", async ({ page }) => {
-  await page.getByRole("button", { name: "Shipping costs" }).click();
-  await expect(
-    page.getByRole("region", {
-      name: "Shipping costs",
-      expanded: true,
-    }),
-  ).toBeVisible();
-});
-```
+{% example "stop-using-test-ids/04-how-far-can-we-take-getbyrole.js" %}
 
 We write queries to distinguish elements with the same role and name by chaining
 locators to select within a region. To do this we select a landmark close to the
@@ -154,15 +125,7 @@ element within it.
 This example test follows the home page link in the main navigation. Another
 link with the same name exists around a logo in the main header.
 
-```js
-test("navigates to home page from main navigation", async ({ page }) => {
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Home page" })
-    .click();
-  await expect(page).toHaveURL("/");
-});
-```
+{% example "stop-using-test-ids/05-how-far-can-we-take-getbyrole.js" %}
 
 Broad selectors like this don't break if the structure of the navigation
 changes. They also assure us that we have properly structured HTML and paint a
@@ -173,12 +136,7 @@ Consider the same test with a Test ID. We have to rely solely on the test
 description and have no assurance that the previous developer implemented the
 navigation structure correctly.
 
-```js
-test("navigates to home page from main navigation", async ({ page }) => {
-  await page.getByTestId("nav-home-link").click();
-  await expect(page).toHaveURL("/");
-});
-```
+{% example "stop-using-test-ids/06-how-far-can-we-take-getbyrole.js" %}
 
 ### A note on accessible labels
 
@@ -192,15 +150,7 @@ correctness.
 An example here with Playwright, provide an extension to the test fixture and
 run the same tests against the different languages.
 
-```js
-test("navigates to home page from main navigation", async ({ page, t }) => {
-  await page
-    .getByRole("navigation", { name: t("navigation.label") })
-    .getByRole("link", { name: t("navigation.links.home") })
-    .click();
-  await expect(page).toHaveURL("/");
-});
-```
+{% example "stop-using-test-ids/07-a-note-on-accessible-labels.js" %}
 
 ## Should we ever use a Test ID?
 
@@ -217,38 +167,13 @@ introduce a Test ID.
 As an example, here we narrow the focus of the terms and conditions test by
 chaining locators starting with a test ID.
 
-```js
-test("opens terms and conditions", async ({ page }) => {
-  await page
-    .getByTestId("terms-and-conditions")
-    .getByRole("button", { name: "View terms and conditions" })
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Terms and conditions" }),
-  ).toBeVisible();
-});
-```
+{% example "stop-using-test-ids/08-should-we-ever-use-a-test.js" %}
 
 Another, more intrusive pattern, involves applying accessibility tests after
 selecting the element with a Test ID. This will help a lot with selector
 performance but requires much more discipline in writing tests.
 
-```js
-test("opens terms and conditions", async ({ page }) => {
-  const button = page.getByTestId("view-terms-button");
-
-  await expect(button).toHaveRole("button");
-  await expect(button).toHaveAccessibleName("View terms and conditions");
-
-  await button.click();
-
-  const dialog = page.getByTestId("view-terms-dialog");
-
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveRole("dialog");
-  await expect(button).toHaveAccessibleName("Terms and conditions");
-});
-```
+{% example "stop-using-test-ids/09-should-we-ever-use-a-test.js" %}
 
 [webdriver]: https://www.selenium.dev/documentation/webdriver/
 [playwright]: https://playwright.dev/

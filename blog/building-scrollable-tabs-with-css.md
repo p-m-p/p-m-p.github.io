@@ -41,29 +41,7 @@ space they overflow and show a horizontal scroll bar.
 We don't want to show the scroll bar so set the
 [scrollbar-width][scrollbar-width] property to `none` to remove it.
 
-```html
-<style>
-  .tablist {
-    display: flex;
-    gap: 0.125rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-</style>
-
-<div class="tablist" role="tablist">
-  <button role="tab">Tab one</button>
-  <button role="tab">Tab two</button>
-  <button role="tab">Tab three</button>
-  <button role="tab">Tab four</button>
-  <button role="tab">Tab five</button>
-  <button role="tab">Tab six</button>
-  <button role="tab">Tab seven</button>
-  <button role="tab">Tab eight</button>
-  <button role="tab">Tab nine</button>
-  <button role="tab">Tab ten</button>
-</div>
-```
+{% example "building-scrollable-tabs-with-css/01-removing-the-horizontal-scroll-bar.html" %}
 
 ## Adding buttons to control scrolling
 
@@ -75,28 +53,12 @@ the buttons at the start and end of the tab list we specify the inline
 directions. Providing a content property for the buttons, with some alternative
 text, enables them.
 
-```css
-.tablist::scroll-button(inline-start) {
-  content: "<" / "Previous";
-}
-
-.tablist::scroll-button(inline-end) {
-  content: ">" / "Next";
-}
-```
+{% example "building-scrollable-tabs-with-css/02-adding-buttons-to-control-scrolling.css" %}
 
 To add common styles for all scroll buttons we use a universal `*` selector and
 style button states in the usual way.
 
-```css
-.tablist::scroll-button(*) {
-  color: rbg(0 0 0 / 75%);
-}
-
-.tablist::scroll-button(*):hover {
-  color: rbg(0 0 0 / 95%);
-}
-```
+{% example "building-scrollable-tabs-with-css/03-adding-buttons-to-control-scrolling.css" %}
 
 ## Positioning the scroll buttons with anchor positioning
 
@@ -108,29 +70,7 @@ To achieve this we wrap the tab list in a relative positioned container element
 and anchor the buttons at the start and end with absolute positioning. The
 anchor also helps us to center align the buttons with the tabs.
 
-```css
-.tablist-wrapper {
-  position: relative;
-}
-
-.tablist {
-  anchor-name: --tab-list;
-
-  &::scroll-button(*) {
-    align-self: anchor-center;
-    position: absolute;
-    position-anchor: --tab-list;
-  }
-
-  &::scroll-button(inline-start) {
-    left: anchor(start);
-  }
-
-  &::scroll-button(inline-end) {
-    right: anchor(end);
-  }
-}
-```
+{% example "building-scrollable-tabs-with-css/04-positioning-the-scroll-buttons-with-anchor.css" %}
 
 ## Animating the scroll behaviour
 
@@ -138,11 +78,7 @@ Clicking the scroll buttons jumps the tab list to the next position instantly.
 To animate the scroll we set the [scroll-behavior][scroll-behavior] property
 with a value of `smooth` to add a smooth transition to the next set of tabs.
 
-```css
-.tablist {
-  scroll-behavior: smooth;
-}
-```
+{% example "building-scrollable-tabs-with-css/05-animating-the-scroll-behaviour.css" %}
 
 ## Putting it together, with a sprinkling of JavaScript
 

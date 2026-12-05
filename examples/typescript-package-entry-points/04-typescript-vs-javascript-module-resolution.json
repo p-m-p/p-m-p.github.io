@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "esModuleInterop": false,
+    "lib": ["node"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "esnext"
+  }
+}

@@ -37,27 +37,7 @@ feature has good support across browsers but I wanted to also provide a fallback
 list of links as the initial content of the component. Once the share button
 element is upgraded the list of links is replaced with a single share button.
 
-```html
-<share-button>
-  <ul>
-    <li>
-      <a href="https://bsky.app/intent/compose?text={title}%20{url}"
-        >🦋 Share on Bluesky</a
-      >
-    </li>
-    <li>
-      <a href="https://www.linkedin.com/shareArticle?url={url}&title={title}"
-        >🏢 Share on LinkedIn</a
-      >
-    </li>
-    <li>
-      <a href="https://x.com/intent/post?url={url}&text={title}&via={author}"
-        >💩 Share on X</a
-      >
-    </li>
-  </ul>
-</share-button>
-```
+{% example "dont-fouc-up-your-web-components/01-the-share-button-web-component.html" %}
 
 Even after applying some styles to the list you can probably see that the share
 button will take up less vertical space. When the button replaces the links the
@@ -81,33 +61,7 @@ of un-styled content, the links swapping to the button. To solve both issues I
 made the fallback work in a similar way to the share button by using a popover
 to display the links with a button as the trigger.
 
-```html
-<share-button>
-  <button popovertarget="share-fallback">Share</button>
-
-  <div id="share-fallback" popover>
-    <h2>Share this page</h2>
-
-    <ul>
-      <li>
-        <a href="https://bsky.app/intent/compose?text={title}%20{url}"
-          >🦋 Share on Bluesky</a
-        >
-      </li>
-      <li>
-        <a href="https://www.linkedin.com/shareArticle?url={url}&title={title}"
-          >🏢 Share on LinkedIn</a
-        >
-      </li>
-      <li>
-        <a href="https://x.com/intent/post?url={url}&text={title}&via={author}"
-          >💩 Share on X</a
-        >
-      </li>
-    </ul>
-  </div>
-</share-button>
-```
+{% example "dont-fouc-up-your-web-components/02-how-to-fix-cumulative-layout-shift.html" %}
 
 Now if for some reason the native share functionality isn't supported or the web
 component isn't yet connected the popover with the fallback list of links is
@@ -120,57 +74,11 @@ I could have shared the CSS to style both buttons but it seemed better yet to
 share the button itself. Sharing the button is achieved by adding a Shadow Root
 to the component with a single named slot in which to place the button.
 
-```js
-class ShareButton extends HTMLElement {
-  connectedCallback() {
-    const slot = document.createElement("slot");
-    slot.setAttribute("name", "share-btn");
-
-    const shadowRoot = this.attachShadow({ mode: "open" });
-    shadowRoot.appendChild(slot);
-
-    // Simplified for brevity
-    slot.addEventListener("click", (ev) => {
-      ev.preventDefault();
-
-      navigator.share({
-        title: document.title,
-        url: location.href,
-      });
-    });
-  }
-}
-```
+{% example "dont-fouc-up-your-web-components/03-using-a-named-slot-to-share.js" %}
 
 Add the slot attribute to the button.
 
-```html
-<share-button>
-  <button slot="share-btn" popovertarget="share-fallback">Share</button>
-
-  <div id="share-fallback" popover>
-    <h2>Share this page</h2>
-
-    <ul>
-      <li>
-        <a href="https://bsky.app/intent/compose?text={title}%20{url}"
-          >🦋 Share on Bluesky</a
-        >
-      </li>
-      <li>
-        <a href="https://www.linkedin.com/shareArticle?url={url}&title={title}"
-          >🏢 Share on LinkedIn</a
-        >
-      </li>
-      <li>
-        <a href="https://x.com/intent/post?url={url}&text={title}&via={author}"
-          >💩 Share on X</a
-        >
-      </li>
-    </ul>
-  </div>
-</share-button>
-```
+{% example "dont-fouc-up-your-web-components/04-using-a-named-slot-to-share.html" %}
 
 Now when the `share-button` element is upgraded the popover will no longer be
 displayed and only the native share functionality will be observed when the
@@ -191,17 +99,7 @@ prevent the flash of un-styled content.
 A quick search, or prompt to your _trusted_ AI, on this subject will likely lead
 you to the `:defined` CSS selector.
 
-```css
-/* Hide the element until it's defined */
-my-element:not(:defined) {
-  display: none;
-}
-
-/* Show and style the element in it's defined state */
-my-element:defined {
-  display: block;
-}
-```
+{% example "dont-fouc-up-your-web-components/05-hiding-elements-until-they-are-defined.css" %}
 
 It's a valid approach but the potential for a cumulative layout shift is still
 present. You could toggle the `visibility` or `opacity` of the component instead
@@ -217,41 +115,7 @@ and button styling could be encapsulated in the component. The component can
 then replace the button functionality with the native share API call or do
 nothing and maintain the fallback.
 
-```html
-<share-button>
-  <template shadowrootmode="open">
-    <style>
-      /* Fallback and button styles */
-    </style>
-
-    <button popovertarget="share-fallback">Share</button>
-
-    <div id="share-fallback" popover>
-      <h2>Share this page</h2>
-
-      <ul>
-        <li>
-          <a href="https://bsky.app/intent/compose?text={title}%20{url}"
-            >🦋 Share on Bluesky</a
-          >
-        </li>
-        <li>
-          <a
-            href="https://www.linkedin.com/shareArticle?url={url}&title={title}"
-            >🏢 Share on LinkedIn</a
-          >
-        </li>
-        <li>
-          <a
-            href="https://x.com/intent/post?url={url}&text={title}&via={author}"
-            >💩 Share on X</a
-          >
-        </li>
-      </ul>
-    </div>
-  </template>
-</share-button>
-```
+{% example "dont-fouc-up-your-web-components/06-declarative-shadow-dom.html" %}
 
 This approach is probably more useful for content that is important for SEO as
 it can be rendered in HTML but only displayed once the component is upgraded.

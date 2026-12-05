@@ -1,0 +1,5 @@
+:root {
+  --color-brand-green: #00ff00;
+  --theme-color-primary-background: var(--color-brand-green);
+  --button-primary-background: var(--theme-color-primary-background);
+}

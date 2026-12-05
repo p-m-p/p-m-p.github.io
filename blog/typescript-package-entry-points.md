@@ -21,31 +21,16 @@ supported in JavaScript modules.
 
 Take this basic example of a library module structure.
 
-```shell
-.
-├── package.json
-├── src
-│   ├── feature
-│   │   ├── Component.ts
-│   │   └── index.ts
-│   └── index.ts
-└── tsconfig.json
-```
+{% example "typescript-package-entry-points/01-typescript-vs-javascript-module-resolution.sh" %}
 
 With TypeScript it's possible to import from the directory via it's index file
 or from another file without the extension.
 
-```ts
-import { Component } from "./feature";
-import Component from "./feature/Component";
-```
+{% example "typescript-package-entry-points/02-typescript-vs-javascript-module-resolution.ts" %}
 
 JavaScript modules require the full path and the file extension.
 
-```js
-import { Component } from "./feature/index.js";
-import Component from "./feature/Component.js";
-```
+{% example "typescript-package-entry-points/03-typescript-vs-javascript-module-resolution.js" %}
 
 To export JavaScript modules from the compiled TypeScript all import statements
 need to use the ESM syntax. To do this the TypeScript configuration option for
@@ -60,17 +45,7 @@ module import errors.
 Here's an example of a minimal TypeScript configuration for compiling to
 JavaScript modules.
 
-```json
-{
-  "compilerOptions": {
-    "esModuleInterop": false,
-    "lib": ["node"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "target": "esnext"
-  }
-}
-```
+{% example "typescript-package-entry-points/04-typescript-vs-javascript-module-resolution.json" %}
 
 It seems weird importing `.ts` and `.tsx` files with a `.js` extension, and
 there are other ways to fix the import paths via plugins for bundlers like
@@ -89,9 +64,7 @@ performance through [tree shaking][tree-shaking].
 If the compiled JavaScript files are relative to package.json they could be
 imported from the file system path.
 
-```js
-import { Component } from "myLib/feature/index.js";
-```
+{% example "typescript-package-entry-points/05-build-options.js" %}
 
 It can get messy with this approach, having the compiled files strewn across the
 project during development. Some of this can be overcome with [Git
@@ -107,24 +80,12 @@ to a separate build directory.
 Here's an example package.json with entry points for the JavaScript modules
 compiled to a directory named `dist`.
 
-```json
-{
-  "name": "myLib",
-  "type": "module",
-  "files": ["dist"],
-  "exports": {
-    ".": "./dist/index.js",
-    "./feature": "./dist/feature/index.js"
-  }
-}
-```
+{% example "typescript-package-entry-points/06-build-options.json" %}
 
 Now it's possible to import the package modules from the named entry points,
 noticeably without the file name and extension.
 
-```js
-import { ComponentA } from "myLib/componentA";
-```
+{% example "typescript-package-entry-points/07-build-options.js" %}
 
 ### Automated entry point generation
 
@@ -142,55 +103,7 @@ This Node.js script generates the entry points and writes a new package.json
 file in the `dist` directory. All public modules under the `src` directory
 contain an `index.ts` file and this is used as the entry point.
 
-```js
-// generateExports.js
-import { copyFile, readFile, writeFile } from "fs/promises";
-import { join } from "path";
-import { glob } from "glob"; // npm install -D glob
-
-// Assumes the script is in the project root and the TypeScript
-// files have been compiled into a directory named dist
-const root = import.meta.dirname;
-const dist = join(root, "dist");
-
-// Read package.json from the project root
-const packageJson = JSON.parse(
-  await readFile(join(root, "package.json"), "utf8"),
-);
-
-// Extend any manually added named exports
-const exports = { ...packageJson.exports };
-
-// Search for all index files in src directory and add
-// named exports for the generated types and imports
-for (const index of await glob("src/**/index.ts")) {
-  const exportPath = index.replace(/^src(.*?)\/[^/]+$/, ".$1");
-
-  exports[exportPath] = {
-    types: `${exportPath}/index.d.ts`,
-    import: `${exportPath}/index.js`,
-  };
-}
-
-// Write the published package.json into the dist directory
-await writeFile(
-  join(dist, "package.json"),
-  JSON.stringify(
-    {
-      ...packageJson,
-      exports,
-    },
-    null,
-    2,
-  ),
-  "utf8",
-);
-
-// Copy other files required in the published package
-for (const file of ["README.md", "LICENCE"]) {
-  await copyFile(join(root, file), join(dist, file));
-}
-```
+{% example "typescript-package-entry-points/08-automated-entry-point-generation.js" %}
 
 This script can be run during the build and publishing of the library.
 Everything in the `dist` directory can be ignored from source control and now

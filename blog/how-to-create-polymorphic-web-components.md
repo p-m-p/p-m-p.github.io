@@ -29,33 +29,13 @@ when clicked. The components need updating to support the use of a single tab
 panel where the tabs render as links to navigate between the different sections
 of tab content.
 
-```html
-<my-tabs>
-  <my-tab>Tab one</my-tab>
-  <my-tab>Tab two</my-tab>
-  <my-tab>Tab three</my-tab>
-</my-tabs>
-<my-tabpanel>
-  <p>Selected tab content</p>
-</my-tabpanel>
-```
+{% example "how-to-create-polymorphic-web-components/01-tabbed-navigation-components.html" %}
 
 The `my-tab` component implementation uses [Shadow DOM][shadow-dom] with a
 template that has a default slot for the button label and applies styling to the
 button.
 
-```html
-<template>
-  <style>
-    button {
-      /* button styles */
-    }
-  </style>
-  <button>
-    <slot></slot>
-  </button>
-</template>
-```
+{% example "how-to-create-polymorphic-web-components/02-tabbed-navigation-components.html" %}
 
 Trying to use the component with a link in the slot as it stands results in
 rendering the anchor element inside the button. To show a link _instead_ of the
@@ -64,59 +44,21 @@ event listener applied to the tab could drive the navigation but neither option
 works well. In application development a framework often provides a link
 component tied to a router so the tab should support this.
 
-```html
-<!-- Ends up with the anchor inside the button -->
-<my-tab><a href="/tab-page">Link tab</a></my-tab>
-
-<!--
-  This could work but isn't very progressive and won't
-  allow the use of framework components
--->
-<my-tab href="/tab-page">Link tab</my-tab>
-```
+{% example "how-to-create-polymorphic-web-components/03-tabbed-navigation-components.html" %}
 
 ## Layering slots
 
 To solve the problem with polymorphism in the tab element a second, named, slot
 around the button replaces it with the provided element.
 
-```html
-<template>
-  <style>
-    button {
-      /* button styles */
-    }
-  </style>
-  <slot name="button">
-    <button>
-      <slot></slot>
-    </button>
-  </slot>
-</template>
-```
+{% example "how-to-create-polymorphic-web-components/04-layering-slots.html" %}
 
 Layering the slots in this way allows the element to support either a label for
 the button as before or another element to replace it. This example shows a
 React component implementation of the tab navigation that uses the slot
 attribute on a Next.js [Link component][next-link] to replace the button.
 
-```jsx
-import Link from "next/link";
-
-export default function TabNavigation({ sections }) {
-  return (
-    <my-tabs>
-      {sections.map(({ title, path }) => (
-        <my-tab key={path}>
-          <Link slot="button" href={path}>
-            {title}
-          </Link>
-        </my-tab>
-      ))}
-    </my-tabs>
-  );
-}
-```
+{% example "how-to-create-polymorphic-web-components/05-layering-slots.jsx" %}
 
 ## Styling slotted elements
 
@@ -125,34 +67,12 @@ the anchor element. To resolve this an update to the style selector targets the
 slotted element as well as the button using the [`::slotted()`][slotted]
 pseudo-element selector.
 
-```html
-<template>
-  <style>
-    button,
-    ::slotted(*) {
-      /* button styles */
-    }
-  </style>
-  <slot name="button">
-    <button>
-      <slot></slot>
-    </button>
-  </slot>
-</template>
-```
+{% example "how-to-create-polymorphic-web-components/06-styling-slotted-elements.html" %}
 
 Now the styling applies to any slotted element but the selector may also specify
 certain elements like an anchor or other selectors like a class name.
 
-```css
-::slotted(a) {
-  /* anchor styles */
-}
-
-::slotted(.link) {
-  /* .link styles */
-}
-```
+{% example "how-to-create-polymorphic-web-components/07-styling-slotted-elements.css" %}
 
 [mui-component-prop]:
   https://mui.com/material-ui/guides/composition/#component-prop

@@ -1,0 +1,13 @@
+Create a lazy initialisation function for modules that will only initialise
+the module on first call and return the initialised module on repeat calls.
+The function should return a new function that returns the initialised module
+when called.
+
+Here's the function specification:
+- The code is written in TypeScript
+- The function is called lazyInit and takes a single function argument
+- The argument is called fn and returns the initialised module when called
+
+Add a test suite with Vitest that tests:
+- The module is initialised on first call
+- The initialised module is returned on repeat calls

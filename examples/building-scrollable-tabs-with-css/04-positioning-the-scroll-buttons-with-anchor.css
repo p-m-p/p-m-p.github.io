@@ -1,0 +1,21 @@
+.tablist-wrapper {
+  position: relative;
+}
+
+.tablist {
+  anchor-name: --tab-list;
+
+  &::scroll-button(*) {
+    align-self: anchor-center;
+    position: absolute;
+    position-anchor: --tab-list;
+  }
+
+  &::scroll-button(inline-start) {
+    left: anchor(start);
+  }
+
+  &::scroll-button(inline-end) {
+    right: anchor(end);
+  }
+}

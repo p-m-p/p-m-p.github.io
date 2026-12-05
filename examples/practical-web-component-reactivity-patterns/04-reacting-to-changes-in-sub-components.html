@@ -1,0 +1,10 @@
+<template id="pagination-tmpl">
+  <div id="pages">
+    <slot><!-- default slot --></slot>
+  </div>
+  <div id="status"><!-- Page 1 of n --></div>
+  <div id="controls">
+    <button id="prev" aria-controls="pages">Previous</button>
+    <button id="next" aria-controls="pages">Next</button>
+  </div>
+</template>

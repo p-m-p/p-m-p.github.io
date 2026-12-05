@@ -1,0 +1,9 @@
+/* Hide the element until it's defined */
+my-element:not(:defined) {
+  display: none;
+}
+
+/* Show and style the element in it's defined state */
+my-element:defined {
+  display: block;
+}

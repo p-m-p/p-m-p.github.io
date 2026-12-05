@@ -44,52 +44,12 @@ With TDD we analyze the specification before creating the minimal code structure
 so that we can outline tests that define and assert the core functionality we
 intend to add in this iteration, the Red stage.
 
-```ts
-import { lazyInit } from "./lazyInit";
-
-describe("lazyInit", () => {
-  it("initialises module on first call", () => {
-    const mod = {};
-    const init = vi.fn().mockReturnValue(mod);
-    const lazyMod = lazyInit(init);
-
-    expect(init).not.toHaveBeenCalled();
-    expect(lazyMod()).toBe(mod);
-    expect(init).toHaveBeenCalledTimes(1);
-  });
-
-  it("returns initialised module on repeat calls", () => {
-    const init = vi.fn().mockReturnValue({
-      greet() {
-        return "hello";
-      },
-    });
-    const lazyMod = lazyInit(init);
-    const first = lazyMod();
-    const second = lazyMod();
-
-    expect(first).toBe(second);
-    expect(init).toHaveBeenCalledTimes(1);
-  });
-});
-```
+{% example "the-relevance-of-tdd-in-an-ai-workflow/01-writing-tests-and-code-with-tdd.ts" %}
 
 At this stage the tests fail so we write just enough code to make them pass and
 move from Red to Green.
 
-```ts
-export function lazyInit(fn: () => any) {
-  let mod;
-
-  return () => {
-    if (mod === undefined) {
-      mod = fn();
-    }
-
-    return mod;
-  };
-}
-```
+{% example "the-relevance-of-tdd-in-an-ai-workflow/02-writing-tests-and-code-with-tdd.ts" %}
 
 From the green stage we can refactor the code to improve things like structure,
 code reuse and readability. The example uses TypeScript so we'd define some
@@ -103,72 +63,19 @@ first on the prompt rather than add any code or tests. Using an AI chat
 interface, [Claude][claude] here, we provide the high level specification and
 outline the implementation details including the tests.
 
-```text
-Create a lazy initialisation function for modules that will only initialise
-the module on first call and return the initialised module on repeat calls.
-The function should return a new function that returns the initialised module
-when called.
-
-Here's the function specification:
-- The code is written in TypeScript
-- The function is called lazyInit and takes a single function argument
-- The argument is called fn and returns the initialised module when called
-
-Add a test suite with Vitest that tests:
-- The module is initialised on first call
-- The initialised module is returned on repeat calls
-```
+{% example "the-relevance-of-tdd-in-an-ai-workflow/03-generating-tests-and-code-with-pdd.txt" %}
 
 AI does a decent job with this prompt and generates code that covers the
 specification, not too different from what I wrote by hand.
 
-```typescript
-export function lazyInit<T>(fn: () => T): () => T {
-  let instance: T | undefined;
-
-  return () => {
-    if (!instance) {
-      instance = fn();
-    }
-    return instance;
-  };
-}
-```
+{% example "the-relevance-of-tdd-in-an-ai-workflow/04-generating-tests-and-code-with-pdd.ts" %}
 
 The tests run and pass so we can't really relate to the Red aspect of the
 initial phase but we did benefit in the same way when writing the prompt. The
 generated test code could do with a bit of refinement but could have provided
 some context here to match existing standards.
 
-```typescript
-import { describe, test, expect, vi } from "vitest";
-import { lazyInit } from "./lazyInit";
-
-describe("lazyInit", () => {
-  test("initialize module on first call", () => {
-    const mockInit = vi.fn(() => ({ data: "test" }));
-    const getModule = lazyInit(mockInit);
-
-    const result = getModule();
-
-    expect(mockInit).toHaveBeenCalledTimes(1);
-    expect(result).toEqual({ data: "test" });
-  });
-
-  test("return cached module on subsequent calls", () => {
-    const mockInit = vi.fn(() => ({ data: "test" }));
-    const getModule = lazyInit(mockInit);
-
-    getModule(); // First call
-    const secondResult = getModule(); // Second call
-    const thirdResult = getModule(); // Third call
-
-    expect(mockInit).toHaveBeenCalledTimes(1);
-    expect(secondResult).toEqual({ data: "test" });
-    expect(thirdResult).toEqual({ data: "test" });
-  });
-});
-```
+{% example "the-relevance-of-tdd-in-an-ai-workflow/05-generating-tests-and-code-with-pdd.ts" %}
 
 ### Refactoring in both workflows
 

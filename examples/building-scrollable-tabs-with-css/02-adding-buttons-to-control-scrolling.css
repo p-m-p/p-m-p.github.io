@@ -1,0 +1,7 @@
+.tablist::scroll-button(inline-start) {
+  content: "<" / "Previous";
+}
+
+.tablist::scroll-button(inline-end) {
+  content: ">" / "Next";
+}

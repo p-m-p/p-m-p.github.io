@@ -1,0 +1,25 @@
+<share-button>
+  <button slot="share-btn" popovertarget="share-fallback">Share</button>
+
+  <div id="share-fallback" popover>
+    <h2>Share this page</h2>
+
+    <ul>
+      <li>
+        <a href="https://bsky.app/intent/compose?text={title}%20{url}"
+          >🦋 Share on Bluesky</a
+        >
+      </li>
+      <li>
+        <a href="https://www.linkedin.com/shareArticle?url={url}&title={title}"
+          >🏢 Share on LinkedIn</a
+        >
+      </li>
+      <li>
+        <a href="https://x.com/intent/post?url={url}&text={title}&via={author}"
+          >💩 Share on X</a
+        >
+      </li>
+    </ul>
+  </div>
+</share-button>

@@ -61,62 +61,19 @@ generation.
 
 Consider the types for this custom card element.
 
-```html
-<my-card variant="tile">
-  <h2 slot="title">Title</h2>
-  <p slot="content">Card content</p>
-  <a slot="action" href="/">Card action</a>
-</my-card>
-```
+{% example "custom-elements-in-a-world-of-frameworks/01-type-safety.html" %}
 
 The element has a single attribute named `variant` and a matching property on
 the underlying object class. The interface for this class extends `HTMLElement`
 and defines the property with the available variants.
 
-```ts
-type Variant = "tile" | "section";
-
-export interface CardElement extends HTMLElement {
-  variant: Variant;
-}
-
-export class Card extends HTMLElement implements CardElement {
-  #variant: Variant = "tile";
-
-  get variant() {
-    return this.#variant;
-  }
-
-  set variant(variant: Variant) {
-    this.#variant = variant;
-  }
-}
-```
+{% example "custom-elements-in-a-world-of-frameworks/02-type-safety.ts" %}
 
 To make the card element known to TypeScript we need to extend the
 `HTMLElementTagNameMap` interface so that developers have the correct type when
 working with the DOM API.
 
-```ts
-declare global {
-  interface HTMLElementTagNameMap {
-    "my-card": CardElement;
-  }
-}
-
-const card = document.createElement("my-card");
-// Error: Type '"product"' is not assignable to type 'Variant'
-card.variant = "product";
-
-// cards has type HTMLCollectionOf<CardElement>
-const cards = document.getElementsByTagName("my-card");
-
-// qCard has type CardElement or null
-const qCard = document.querySelector("my-card");
-
-// qCards has type NodeListOf<CardElement>
-const qCards = document.querySelectorAll("my-card");
-```
+{% example "custom-elements-in-a-world-of-frameworks/03-type-safety.ts" %}
 
 For frameworks that use TypeScript and JSX, type definitions for the elements
 need defining in the JSX name space. To do this for React, we extend the
@@ -128,16 +85,7 @@ configuration for the `jsx` compiler option and needs defining for each
 Without the type definitions use of the element in JSX will result in a
 TypeScript error for the unknown element.
 
-```tsx
-declare module "react" {
-  namespace JSX {
-    interface IntrinsicElements {
-      "my-card": DetailedHTMLProps<HTMLAttributes<CardElement>, CardElement> &
-        Pick<CardElement, "variant">;
-    }
-  }
-}
-```
+{% example "custom-elements-in-a-world-of-frameworks/04-type-safety.tsx" %}
 
 Now, this immediately looks complex and having to maintain these types by hand
 will likely result in mistakes down the line. Instead, we can automate their
@@ -162,46 +110,19 @@ another module with the element defined. If we want to maintain a level of
 control of the element names we can supply a method on or with the class to
 perform the registration.
 
-```ts
-// class is exported from @ds/card/Card the
-// defined element from named export @ds/card
-export class Card extends HTMLElement {
-  static register(tagName = "my-card") {
-    customElements.define(tagName, this);
-  }
-}
-```
+{% example "custom-elements-in-a-world-of-frameworks/05-flexible-bundling-and-loading-options.ts" %}
 
 Application developers who want finer control over code bundling can import the
 class and register the elements where and when they wish.
 
-```ts
-import { Card } from "@ds/card/Card";
-
-Card.register();
-```
+{% example "custom-elements-in-a-world-of-frameworks/06-flexible-bundling-and-loading-options.ts" %}
 
 Developers doing rapid development like prototyping or those who only wish to
 use a small set of the components can import the defined elements individually.
 A script with type `importmap` helps here to maintain the root URI of the
 package in a single location.
 
-```html
-<script type="importmap">
-  {
-    "imports": {
-      "@ds/": "https://cdn.example/ds/esm/"
-    }
-  }
-</script>
-
-<script type="module">
-  import "@ds/card";
-</script>
-
-<!-- Upgraded element -->
-<my-card></my-card>
-```
+{% example "custom-elements-in-a-world-of-frameworks/07-flexible-bundling-and-loading-options.html" %}
 
 I wrote [this article][exports-article] outlining a strategy for generating ESM
 library exports when working with TypeScript that might help here.
@@ -224,57 +145,14 @@ element code gets included here it normally results in a
 In the below code you can see an example of this in Next.js with the card
 element in a server component, loading the script tag in the document.
 
-```tsx
-import Script from "next/script";
-import { listPosts } from "../db/posts";
-import styles from "./posts.module.css";
-
-export default async function Posts() {
-  const posts = await listPosts();
-
-  return (
-    <div class={styles.posts}>
-      <Script src="https://cdn.example/ds/esm/card.js" />
-
-      {posts.map((post) => (
-        <my-card className={styles.post} key={post.id}>
-          <h2 slot="title">{post.title}</h2>
-          <p slot="content">{post.summary}</p>
-          <a slot="action" href={post.url}>
-            Read more...
-          </a>
-        </my-card>
-      ))}
-    </div>
-  );
-}
-```
+{% example "custom-elements-in-a-world-of-frameworks/08-server-side-rendering-ssr.tsx" %}
 
 To best support server rendering of client components we can ensure library
 modules that don't reference the browser API get exported independently. This
 allows importing domain objects like a theme configuration into the application
 context.
 
-```tsx
-"use client";
-
-// createTheme is safe to import and use during server rendering
-import { createTheme } from "@ds/theme";
-import AppContext from "./AppContext";
-import ThemeSwitch from "./ThemeSwitch";
-import usePreferences from "./usePreferences";
-
-export default function Layout({ children }: React.PropsWithChildren) {
-  const theme = createTheme({ mode: usePreferences("theme") });
-
-  return (
-    <AppContext.Provider value={theme}>
-      <div class="page">{children}</div>
-      <ThemeSwitch />
-    </AppContext.Provider>
-  );
-}
-```
+{% example "custom-elements-in-a-world-of-frameworks/09-server-side-rendering-ssr.tsx" %}
 
 We should consider the needs of framework developers and provide utilities that
 improve the experience of working with our elements. This might come in the form

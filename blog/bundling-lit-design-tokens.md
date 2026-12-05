@@ -55,52 +55,12 @@ Here's a basic example showing how the three token tiers work together to apply
 a background color to a button. In most cases the light and dark variants of a
 token exist in the theme tier but they may also appear in components.
 
-```json
-{
-  "color": {
-    "$type": "color",
-    "$description": "This is the color palette definitions",
-    "brand": {
-      "green": {
-        "$value": "#00ff00"
-      }
-    }
-  },
-
-  "theme": {
-    "color": {
-      "$type": "color",
-      "$description": "Theme color tokens alias the definitions",
-      "primary": {
-        "background": {
-          "$value": "{color.brand.green}"
-        }
-      }
-    }
-  },
-
-  "button": {
-    "$description": "Component tokens for the button element reference the theme",
-    "primary": {
-      "background": {
-        "$type": "color",
-        "$value": "{theme.color.primary.background}"
-      }
-    }
-  }
-}
-```
+{% example "bundling-lit-design-tokens/01-design-token-architecture.json" %}
 
 Building these tokens with Style Dictionary using the default format for CSS
 variables using output references, the generated output looks like this:
 
-```css
-:root {
-  --color-brand-green: #00ff00;
-  --theme-color-primary-background: var(--color-brand-green);
-  --button-primary-background: var(--theme-color-primary-background);
-}
-```
+{% example "bundling-lit-design-tokens/02-design-token-architecture.css" %}
 
 ## Isolating component tokens
 
@@ -118,30 +78,7 @@ token attribute, including [extensions][dtcg-extensions]. The components exist
 in a separate directory, and a path check removes them from the root variables
 file:
 
-```js
-import StyleDictionary from "style-dictionary";
-
-const sd = new StyleDictionary({
-  source: ["definitions/**/*.json", "theme/**/*.json", "components/**/*.json"],
-  platforms: {
-    css: {
-      transformGroup: "css",
-      buildPath: `dist/`,
-      files: [
-        {
-          destination: "variables.css",
-          format: "css/variables",
-          options: {
-            outputReferences: true,
-          },
-          // Filter out the components using the token file path
-          filter: (token) => !token.filePath.includes("components"),
-        },
-      ],
-    },
-  },
-});
-```
+{% example "bundling-lit-design-tokens/03-isolating-component-tokens.js" %}
 
 ## Applying tokens to components
 
@@ -154,19 +91,7 @@ Generating tokens in ECMAScript module format for use with Lit require the
 [`unsafeCSS`][lit-unsafecss] function and prevents customization through CSS
 properties.
 
-```js
-import { LitElement, css, unsafeCSS } from "lit";
-import { primaryBackground } from "styles/button.js";
-
-export class Button extends LitElement {
-  // Background color is generated as the raw color value #00ff00
-  static styles = css`
-    button {
-      background-color: ${unsafeCSS(primaryBackground)};
-    }
-  `;
-}
-```
+{% example "bundling-lit-design-tokens/04-applying-tokens-to-components.js" %}
 
 A better approach is generating button properties as CSS string exports from an
 ECMAScript module. This creates a strong link to the token while keeping CSS as
@@ -176,111 +101,31 @@ Adding a custom format for Style Dictionary creates an export of all CSS
 properties with individual exports for use in style declarations. The format
 wraps each export with the `css` template string tag for use with Lit.
 
-```js
-import StyleDictionary from "style-dictionary";
-import { propertyFormatNames, transforms } from "style-dictionary/enums";
-import { formattedVariables } from "style-dictionary/utils";
-
-StyleDictionary.registerFormat({
-  name: "javascript/litCSS",
-  format: ({ dictionary, options }) => {
-    return [
-      `import { css } from 'lit';`,
-      // Generate all properties for the host element
-      `export const props = css\`:host {\n${formattedVariables({
-        format: propertyFormatNames.css,
-        dictionary,
-        outputReferences: true,
-        usesDtcg: true,
-      })}\n}\`;`,
-      // Export js/CSS variable references for each property
-      dictionary.allTokens.map((token) => {
-        // Remove the component name from the JS variable for cleaner exports
-        const [, ...path] = token.path;
-        const nameCamel = StyleDictionary.hooks.transforms[
-          transforms.nameCamel
-        ].transform({ ...token, path }, options);
-        const nameKebab = StyleDictionary.hooks.transforms[
-          transforms.nameKebab
-        ].transform(token, options);
-
-        return `export const ${nameCamel} = css\`var(--${nameKebab})\`;`;
-      }),
-    ].join("\n\n");
-  },
-});
-```
+{% example "bundling-lit-design-tokens/05-applying-tokens-to-components.js" %}
 
 Save the files as JavaScript or TypeScript resulting in a module like this for
 the button element.
 
-```js
-import { css } from "lit";
-
-// The props export contains the host selector with all of the component properties
-export const props = css`
-  :host {
-    --button-primary-background: var(--theme-color-primary-background);
-  }
-`;
-
-// Individual token exports
-export const primaryBackground = css`var(--button-primary-background)`;
-```
+{% example "bundling-lit-design-tokens/06-applying-tokens-to-components.js" %}
 
 In the component, add the props to the component styles and reference them in
 the component styles implementation:
 
-```js
-import { props, primaryBackground } from "./styles/button.js";
-
-export class Button extends LitElement {
-  static styles = [
-    props,
-    css`
-      .primary {
-        background-color: ${primaryBackground};
-      }
-    `,
-  ];
-}
-```
+{% example "bundling-lit-design-tokens/07-applying-tokens-to-components.js" %}
 
 To override the component styles, set the property value at the element.
 
-```css
-my-button {
-  --button-primary-background: red;
-}
-```
+{% example "bundling-lit-design-tokens/08-applying-tokens-to-components.css" %}
 
 To provide a better developer experience, the format can provide the component
 with unimplemented properties with an alias as the default value.
 
-```js
-import { css } from "lit";
-
-// --button-primary-background is open for implementation
-export const props = css`
-  :host {
-    --primary-background: var(
-      --button-primary-background,
-      var(--theme-color-primary-background)
-    );
-  }
-`;
-
-export const primaryBackground = css`var(--primary-background)`;
-```
+{% example "bundling-lit-design-tokens/09-applying-tokens-to-components.js" %}
 
 This makes it possible to override the properties at other levels, such as the
 app root.
 
-```css
-:root {
-  --button-primary-background: red;
-}
-```
+{% example "bundling-lit-design-tokens/10-applying-tokens-to-components.css" %}
 
 ## Using the light-dark function for color schemes
 
@@ -299,86 +144,14 @@ requires some post-processing.
 
 Here's a Style Dictionary build script that creates the separate builds:
 
-```js
-// The list of components might come from a configuration file or a
-// glob of the token JSON files
-const components = ["button"];
-
-for (const mode of ["light", "dark"]) {
-  const sd = new StyleDictionary({
-    source: [
-      "definitions/**/*.json",
-      `theme/${mode}/**/*.json`,
-      `components/${mode}/**/*.json`,
-    ],
-    platforms: {
-      css: {
-        transformGroup: "css",
-        buildPath: `dist/${mode}/`,
-        files: [
-          {
-            destination: "variables.css",
-            format: "css/variables",
-            options: {
-              outputReferences: true,
-            },
-            // Filter out the components using the file path
-            filter: (token) => !token.filePath.includes("components"),
-          },
-          // Build the JavaScript Lit CSS exports for each component as .ts
-          ...components.map((component) => ({
-            destination: `${component}.ts`,
-            format: "javascript/litCSS",
-            options: {
-              outputReferences: true,
-            },
-            filter: (token) => token.filePath.includes(component),
-          })),
-        ],
-      },
-    },
-  });
-
-  await sd.buildAllPlatforms();
-}
-```
+{% example "bundling-lit-design-tokens/11-using-the-light-dark-function-for.js" %}
 
 This approach creates two directories, one for light and one for dark. Using
 pattern matching in a post build script merges the tokens with light and dark
 values into the light-dark function syntax to create a new variables style
 sheet.
 
-```js
-const light = await fs.readFile("dist/light/variables.css", "utf-8");
-const dark = await fs.readFile("dist/dark/variables.css", "utf-8");
-
-// Matches css properties like --them-color-primary-background
-const propertiesPattern = /(--[^:]+?):\s*([^;]+?);/g;
-const lightDark = {};
-
-// Collect all light tokens
-light.matchAll(propertiesPattern).forEach(([, prop, value]) => {
-  lightDark[prop] = value;
-});
-
-// Collect all dark tokens updating any existing light values
-// that differ into the light-dark() syntax
-dark.matchAll(propertiesPattern).forEach(([, prop, value]) => {
-  if (!lightDark[prop]) {
-    lightDark[prop] = value;
-  } else if (lightDark[prop] !== value) {
-    lightDark[prop] = `light-dark(${lightDark[prop]}, ${value})`;
-  }
-});
-
-// Create a new variables style sheet
-const content = `:root {
-${Object.entries(lightDark)
-  .map(([prop, value]) => `  ${prop}: ${value};`)
-  .join("\n")}
-}`;
-await fs.writeFile("dist/variables.css", content, "utf-8");
-```
+{% example "bundling-lit-design-tokens/12-using-the-light-dark-function-for.js" %}
 
 Applying a similar approach to the ECMAScript files for each component results
 in a single set of exports that works for both color schemes.
@@ -402,70 +175,12 @@ these manually an [analyzer plugin][cem-plugin] can add them during the
 `pacakgeLinkPhase`. The plugin requires the component tokens in JavaScript
 format and maps the properties to each entry in the manifest.
 
-```js
-import { cssPropertiesPlugin } from "@lime-soda/cem-plugin-css-properties";
-import tokens from "./design-tokens.js";
-
-// custom-elements-manifest.config.js
-export default {
-  globs: ["src/components/**/*.js"],
-  outdir: "dist",
-  litelement: true,
-  plugins: [cssPropertiesPlugin(tokens, { prefix: "my" })],
-};
-```
+{% example "bundling-lit-design-tokens/13-automating-css-property-documentation.js" %}
 
 The resulting manifest file contains the CSS property information for each
 component.
 
-```json
-{
-  "schemaVersion": "1.0.0",
-  "modules": [
-    {
-      "kind": "javascript-module",
-      "path": "src/Button.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Button element.",
-          "name": "Button",
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "my-button",
-          "customElement": true,
-          "cssProperties": [
-            {
-              "name": "--button-primary-background",
-              "description": "Primary button background color"
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "Button",
-          "declaration": {
-            "name": "Button",
-            "module": "src/Button.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "my-button",
-          "declaration": {
-            "name": "Button",
-            "module": "src/Button.ts"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
+{% example "bundling-lit-design-tokens/14-automating-css-property-documentation.json" %}
 
 Check out this [brief example][stackblitz] for a working example.
 

@@ -1,0 +1,13 @@
+<template>
+  <style>
+    button,
+    ::slotted(*) {
+      /* button styles */
+    }
+  </style>
+  <slot name="button">
+    <button>
+      <slot></slot>
+    </button>
+  </slot>
+</template>

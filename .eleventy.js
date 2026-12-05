@@ -46,7 +46,7 @@ export default function eleventyConfig(eleventyConfig) {
     const code = lines
       .filter((line) => !/^\s*\/\/ #(end)?region\b/.test(line))
       .join("\n")
-      .trim();
+      .replaceAll(/^\s*\n|\s+$/g, "");
     return `\`\`\`${path.extname(file).slice(1)}\n${code}\n\`\`\``;
   });
 

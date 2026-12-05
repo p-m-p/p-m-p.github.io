@@ -6,7 +6,7 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["_site/**", "node_modules/**"],
+    ignores: ["_site/**", "node_modules/**", "examples/**"],
   },
 
   js.configs.recommended,

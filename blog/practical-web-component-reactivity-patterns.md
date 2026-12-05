@@ -32,9 +32,7 @@ the `data-*` format or via the object property in JavaScript. Take the
 article as an example. We could use the elements `dataset` to store it and
 provide an initial value in the HTML declaration.
 
-```html
-<my-page-flip data-active-page="0"></my-page-flip>
-```
+{% example "practical-web-component-reactivity-patterns/01-the-htmlelement-dataset.html" %}
 
 If we set the value of the active page from JavaScript then it is reflected to
 the attribute in the HTML. You'll notice that the conversion between camel
@@ -42,14 +40,7 @@ casing and hyphens is handled for us but because the `dataset` is represented as
 a `DomStringMap` it doesn't provide us any control over how the values are
 stored and exposed&mdash;it's always a string.
 
-```js
-const flip = document.querySelector("my-page-flip");
-
-flip.dataset.activePage = 1;
-// <my-page-flip data-active-page="1"></my-page-flip>
-console.log(flip.dataset.activePage);
-// "1" (string)
-```
+{% example "practical-web-component-reactivity-patterns/02-the-htmlelement-dataset.js" %}
 
 This isn't perfect but it works fine for simple scenarios. Let's improve the
 solution by defining our own custom attribute and property.
@@ -71,44 +62,7 @@ attribute value in the HTML if it is already declared by conditionally calling
 `setAttribute` from the setter function and letting the callback handle updating
 the property value.
 
-```js
-class PageFlip extends HTMLElement {
-  // Observe changes to active-page attribute
-  static observedAttributes = ["active-page"];
-
-  // Initialize the state with a default value
-  #activePage = 1;
-
-  // Getter for the active page property
-  get activePage() {
-    return this.#activePage;
-  }
-
-  // Setter for the active page
-  set activePage(pageIndex) {
-    // If the attribute is set update it and let callback update state
-    if (this.hasAttribute("active-page")) {
-      this.setAttribute("active-page", pageIndex);
-    }
-    // No attribute set so just update state directly
-    else {
-      this.#setActivePage(pageIndex);
-    }
-  }
-
-  // Update the value of the property when the attribute value changes
-  attributeChangedCallback(name, oldValue, newValue) {
-    if (name === "active-page" && oldValue !== newValue) {
-      this.#setActivePage(parseInt(newValue, 10));
-    }
-  }
-
-  #setActivePage(pageIndex) {
-    // ...run animation so show page
-    this.#activePage = pageIndex;
-  }
-}
-```
+{% example "practical-web-component-reactivity-patterns/03-custom-element-attributes-and-properties.js" %}
 
 ## Reacting to changes in sub-components
 
@@ -126,18 +80,7 @@ component with a default slot (the one that isn't named) to hold the pages,
 buttons to navigate to the next and previous page and a status indicator that
 displays the active page number alongside the total number of pages.
 
-```html
-<template id="pagination-tmpl">
-  <div id="pages">
-    <slot><!-- default slot --></slot>
-  </div>
-  <div id="status"><!-- Page 1 of n --></div>
-  <div id="controls">
-    <button id="prev" aria-controls="pages">Previous</button>
-    <button id="next" aria-controls="pages">Next</button>
-  </div>
-</template>
-```
+{% example "practical-web-component-reactivity-patterns/04-reacting-to-changes-in-sub-components.html" %}
 
 The component needs to react to changes in the default slot to set the total
 number of pages in the status label. It also needs to set and show the active
@@ -154,50 +97,7 @@ Let's start with a basic implementation of the pagination component. We'll add
 an event listener for the slot change and display the active page by setting the
 CSS display property of the pages.
 
-```js
-class Pagination extends HTMLElement {
-  // Currently selected page index
-  #selectedPageIndex = 0;
-
-  // Page selection indicator reference
-  #selectionIndicator = null;
-
-  // List of the page elements in the default slot
-  #pages = null;
-
-  connectedCallback() {
-    // ...attach shadow root, apply the template and add button event listeners
-
-    // Store a reference to the selected page indicator
-    this.#selectionIndicator = this.shadowRoot.getElementById("status");
-
-    // Listen for slot changes to store reference to the pages elements
-    // and set the active page
-    this.shadowRoot
-      .querySelector("slot")
-      .addEventListener("slotchange", (ev) => {
-        this.#pages = ev.target.assignedElements();
-        // Start by hiding all pages
-        this.#pages.forEach((page) =>
-          page.style.setProperty("display", "none"),
-        );
-        this.#setSelectedPage(this.#selectedPageIndex);
-      });
-  }
-
-  #setSelectedPage(pageIndex) {
-    // Display only the active page
-    this.#pages[this.#selectedPageIndex]?.style.setProperty("display", "none");
-    this.#pages[pageIndex]?.style.setProperty("display", "block");
-
-    // Store the new active page index
-    this.#selectedPageIndex = pageIndex;
-
-    // Update indicator to show selected page
-    this.#selectionIndicator.textContent = `Page ${pageIndex + 1} of ${this.#pages.length}`;
-  }
-}
-```
+{% example "practical-web-component-reactivity-patterns/05-using-the-slotchange-event-to-react.js" %}
 
 <div class="code-demo">
   <my-pagination class="pagination" aria-roledescription="carousel" aria-label="Example pagination container">
@@ -224,76 +124,19 @@ For the reactivity pattern we'll use a [custom event][custom-event] named
 changes. The event is set to bubble so we can apply the listener to the slot
 element and not to the `PageFlip` component directly.
 
-```js
-export class PageFlip extends HTMLElement {
-  //... getter, setters and lifecycle methods
-
-  #setActivePage(pageIndex) {
-    // ...animate page into view
-
-    // Store new page index and dispatch event
-    this.#activePage = pageIndex;
-    this.dispatchEvent(
-      new CustomEvent("pagechange", {
-        bubbles: true,
-        detail: {
-          activePage: this.activePage, // the property synced with active-page attribute
-          totalPages: this.length, // property that exposes the number of page (children)
-        },
-      }),
-    );
-  }
-}
-```
+{% example "practical-web-component-reactivity-patterns/06-using-events-for-web-component-interactivity.js" %}
 
 Adding the page flip means the default slot now plays host to this component and
 the slot change event we used previously will be dispatched only when this
 element is assigned.
 
-```html
-<my-pagination>
-  <my-page-flip active-page="0">
-    <div>Page one</div>
-    <div>Page two</div>
-    <div>Page three</div>
-  </my-page-flip>
-</my-pagination>
-```
+{% example "practical-web-component-reactivity-patterns/07-using-events-for-web-component-interactivity.html" %}
 
 We'll update the `Pagination` component to remove the page display functionality
 and add the `pagechange` event listener. This component is simpler now and only
 responsible for navigating pages and setting the status indicator label.
 
-```js
-class Pagination extends HTMLElement {
-  // Page selection indicator
-  #selectionIndicator = null;
-
-  // Animation container reference
-  #animationContainer = null;
-
-  connectedCallback() {
-    // ...attach shadow root, apply the template and add button event listeners to set activePage
-
-    // Store a reference to the selected page indicator
-    this.#selectionIndicator = shadow.getElementById("status");
-
-    const slot = shadow.querySelector("slot");
-
-    // Listen for slot changes and store reference to the animation container
-    slot.addEventListener("slotchange", (ev) => {
-      this.#animationContainer = ev.target.assignedElements()[0];
-    });
-
-    // Event listener for page change events to update the status indicator
-    slot.addEventListener("pagechange", (ev) => {
-      const { activePage, totalPages } = ev.detail;
-
-      this.#selectionIndicator.textContent = `Page ${activePage + 1} of ${totalPages}`;
-    });
-  }
-}
-```
+{% example "practical-web-component-reactivity-patterns/08-using-events-for-web-component-interactivity.js" %}
 
 <my-pagination-event class="pagination" aria-roledescription="carousel" aria-label="Example pagination container with animation">
   <my-page-flip active-page="0">
@@ -325,60 +168,7 @@ Here's what the `Pagination` component would look like if we updated it to use a
 `MutationObserver` to control the status indicator instead of the `pagechange`
 event.
 
-```js
-class Pagination extends HTMLElement {
-  // Page selection indicator
-  #selectionIndicator = null;
-
-  // Animation container reference
-  #animationContainer = null;
-
-  // Mutation observer reference
-  #observer = null;
-
-  constructor() {
-    super();
-
-    // On mutations update the selected page status
-    this.#observer = new MutationObserver(() => {
-      this.#setSelectedPage();
-    });
-  }
-
-  connectedCallback() {
-    // ...attach shadow root, apply the template and add button event listeners to set activePage
-
-    // Store a reference to the selected page indicator
-    this.#selectionIndicator = shadow.getElementById("status");
-
-    // Listen for slot changes to store reference to the page flip component
-    // and observe for mutations within it
-    shadow.querySelector("slot").addEventListener("slotchange", (ev) => {
-      // Remove any previous observerations
-      this.#observer.disconnect();
-
-      this.#animationContainer = ev.target.assignedElements()[0];
-      // Add the element to the observer for active-page attribute
-      // and child list updates
-      this.#observer.observe(this.#animationContainer, {
-        attributes: true,
-        attributeFilter: ["active-page"],
-        childList: true,
-      });
-
-      this.#setSelectedPage();
-    });
-  }
-
-  // Update the page status using the page flip component state
-  #setSelectedPage() {
-    const page = this.#animationContainer.activePage + 1;
-    const totalPages = this.#animationContainer.length;
-
-    this.#selectionIndicator.textContent = `Page ${page} of ${totalPages}`;
-  }
-}
-```
+{% example "practical-web-component-reactivity-patterns/09-using-a-mutationobserver-to-react-to.js" %}
 
 ## Takeaway
 

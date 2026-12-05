@@ -29,13 +29,7 @@ of state updates when app state lacks proper structure. Here, a simple hierarchy
 of components has a parent `ShoppingList` and children `ShoppingItem` with items
 represented as an array of objects.
 
-```js
-// Items from API
-const items = [
-  { id: "1", description: "Milk" },
-  { id: "2", description: "Bread" },
-];
-```
+{% example "isolating-react-component-updates-with-usesyncexternalstore/01-a-shopping-list-example.js" %}
 
 The list contains 100 items and a user toggles the done status of the item as
 they shop.
@@ -48,62 +42,7 @@ themselves come from the API and don't change. Using `useCallback` caches the
 toggle function between renders and `memo` keeps the `ShoppingItem` components
 [pure](https://react.dev/learn/keeping-components-pure).
 
-{% raw %}
-
-```jsx
-function ShoppingList({ allItems }) {
-  // Track done status in a Map, keyed by item id
-  const [doneState, setDoneState] = useState(() => new Map());
-
-  // Cache the toggle function to keep ShoppingItem props stable
-  const handleToggle = useCallback((id) => {
-    setDoneState((prev) => {
-      // Create a new Map to trigger a state update
-      const next = new Map(prev);
-      next.set(id, !prev.get(id));
-      return next;
-    });
-  }, []);
-
-  return (
-    <ul>
-      {/* Map over all items, passing done state as a prop */}
-      {allItems.map((item) => (
-        <ShoppingItem
-          key={item.id}
-          id={item.id}
-          description={item.description}
-          done={doneState.get(item.id) ?? false}
-          onToggle={handleToggle}
-        />
-      ))}
-    </ul>
-  );
-}
-
-// Wrap in memo to skip re-render if props are unchanged
-const ShoppingItem = memo(function ShoppingItem({
-  id,
-  description,
-  done,
-  onToggle,
-}) {
-  return (
-    <li>
-      <button
-        onClick={() => onToggle(id)}
-        aria-pressed={done}
-        aria-label={`Set ${description} done`}>
-        <span style={{ textDecoration: done ? "line-through" : "none" }}>
-          {description}
-        </span>
-      </button>
-    </li>
-  );
-});
-```
-
-{% endraw %}
+{% example "isolating-react-component-updates-with-usesyncexternalstore/02-approach-1-state-in-the-parent.jsx" %}
 
 This approach ticks the React performance checkboxes with `memo` on the
 `ShoppingItem` component to skip rendering if the item props don't change and
@@ -138,90 +77,7 @@ Rather than pass the shopping item data as props from the parent, the
 the item data and subscribe to updates. The store manages the state of each item
 and notifies subscribers when an item changes.
 
-{% raw %}
-
-```jsx
-class Store {
-  #items = new Map(); // Item data from API (id, description)
-  #doneState = new Map(); // Done status, separate from item data
-  #subscribers = new Map(); // Callbacks per item id
-
-  constructor(items) {
-    // Index items by id for fast lookup
-    items.forEach((item) => this.#items.set(item.id, item));
-  }
-
-  getItem(id) {
-    const item = this.#items.get(id);
-    // Merge item data with done state
-    return item
-      ? { ...item, done: this.#doneState.get(id) ?? false }
-      : undefined;
-  }
-
-  toggleItem(id) {
-    if (this.#items.has(id)) {
-      // Update done state and notify only subscribers for this item
-      this.#doneState.set(id, !this.#doneState.get(id));
-      this.#notify(id);
-    }
-  }
-
-  subscribe(id, cb) {
-    // Add callback to the set of subscribers for this item
-    this.#subscribers.set(id, (this.#subscribers.get(id) ?? new Set()).add(cb));
-
-    // Return unsubscribe function for cleanup
-    return () => this.#subscribers.get(id)?.delete(cb);
-  }
-
-  #notify(id) {
-    // Call all subscribers for this specific item
-    this.#subscribers.get(id)?.forEach((cb) => cb());
-  }
-}
-
-// Provide store to the component tree via context
-const Context = createContext(null);
-
-function ShoppingList({ allItems }) {
-  return (
-    <Context value={new Store(allItems)}>
-      <ul>
-        {/* Only pass id - each item fetches its own data from the store */}
-        {allItems.map((item) => (
-          <ShoppingItem key={item.id} id={item.id} />
-        ))}
-      </ul>
-    </Context>
-  );
-}
-
-function ShoppingItem({ id }) {
-  const store = use(Context);
-
-  // Subscribe to updates for this specific item only
-  const item = useSyncExternalStore(
-    (cb) => store.subscribe(id, cb), // Subscribe function
-    () => store.getItem(id), // Get current snapshot
-  );
-
-  return (
-    <li>
-      <button
-        onClick={() => store.toggleItem(id)}
-        aria-pressed={item.done}
-        aria-label={`Set ${item.description} done`}>
-        <span style={{ textDecoration: item.done ? "line-through" : "none" }}>
-          {item.description}
-        </span>
-      </button>
-    </li>
-  );
-}
-```
-
-{% endraw %}
+{% example "isolating-react-component-updates-with-usesyncexternalstore/03-approach-2-external-store-with-usesyncexternalstore.jsx" %}
 
 ### The result
 

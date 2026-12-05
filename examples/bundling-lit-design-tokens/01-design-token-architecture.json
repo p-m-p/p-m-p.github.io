@@ -1,0 +1,33 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "This is the color palette definitions",
+    "brand": {
+      "green": {
+        "$value": "#00ff00"
+      }
+    }
+  },
+
+  "theme": {
+    "color": {
+      "$type": "color",
+      "$description": "Theme color tokens alias the definitions",
+      "primary": {
+        "background": {
+          "$value": "{color.brand.green}"
+        }
+      }
+    }
+  },
+
+  "button": {
+    "$description": "Component tokens for the button element reference the theme",
+    "primary": {
+      "background": {
+        "$type": "color",
+        "$value": "{theme.color.primary.background}"
+      }
+    }
+  }
+}

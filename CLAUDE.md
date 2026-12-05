@@ -27,10 +27,12 @@ This is an Eleventy (11ty) static site generator blog built with:
 - **Assets**: CSS in `/css/`, JavaScript in `/js/`, images in `/img/`
 - **Scripts**: Node tooling in `/scripts/` (social card generation, project
   stats)
-- **Examples**: Tested code for posts in `/examples/`, a pnpm workspace with one
-  package per series. Posts include it with
-  `{% example "<package>/<file>", "<region>" %}`, where the optional region is
-  the code between `// #region <name>` and `// #endregion`
+- **Examples**: Code samples for posts in `/examples/`, a folder per post or
+  series. Posts include them with `{% example "<folder>/<file>", "<region>" %}`,
+  where the optional region is the code between `// #region <name>` and
+  `// #endregion`. Folders with a `package.json` are pnpm workspace packages
+  that `pnpm test` type-checks and tests. ESLint and Prettier skip the other
+  folders so samples stay as published
 - **Output**: Generated site in `/_site/` directory
 
 ### Key Files
