@@ -1,52 +1,8 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { diffArrays } from "diff";
 import { DateTime } from "luxon";
-
-const pathComment = /^\/\/ [\w./-]+\.\w+$/;
-// Lines match when only their indentation changed, unless they're just
-// punctuation, like a closing brace, which could belong to any block
-const isSameLine = (a, b) => a === b || (a.trim() === b.trim() && /\w/.test(a));
-const language = (file) => path.extname(file).slice(1);
-
-// Reads a sample, or a region of it, without region markers, lint comments
-// or shared indentation
-function readExample(file, region) {
-  let lines = readFileSync(path.join("examples", file), "utf8").split("\n");
-  if (region) {
-    // A region can be split into segments that share a name, so code the post
-    // doesn't show can sit between them
-    let isInRegion = false;
-    lines = lines.filter((line) => {
-      const marker = regionMarker(line);
-      if (marker?.[1] === "region" && marker[2] === region) isInRegion = true;
-      if (marker?.[1] === "endregion") isInRegion = false;
-      return isInRegion;
-    });
-    if (lines.length === 0) {
-      throw new Error(`No region "${region}" in examples/${file}`);
-    }
-  }
-  lines = lines.filter(
-    (line) => !regionMarker(line) && !/^\s*(?:\/\/|\/\*)\s*eslint-/.test(line),
-  );
-  const indent = Math.min(
-    ...lines.filter((line) => line.trim()).map((line) => line.search(/\S/)),
-  );
-  return lines
-    .map((line) => line.slice(indent))
-    .join("\n")
-    .replaceAll(/^\s*\n|\s+$/g, "");
-}
-
-// Matches `// #region name`, `/* #region name */` and `<!-- #region name -->`
-const regionMarker = (line) =>
-  line.match(
-    /^\s*(?:\/\/|\/\*|<!--)\s*#(region|endregion)\b\s*(.*?)\s*(?:\*\/|-->)?$/,
-  );
+import examplesPlugin, { copyableCode } from "./_config/examples/index.js";
 
 export default function eleventyConfig(eleventyConfig) {
   // Series parts that are left out of the build as drafts, keyed by series name
@@ -68,33 +24,9 @@ export default function eleventyConfig(eleventyConfig) {
   eleventyConfig.addBundle("css");
   eleventyConfig.addWatchTarget("css");
 
-  // Code examples live in /examples so they can be linted, type-checked and
-  // tested. Posts include a whole file, or a region between `#region <name>`
-  // and `#endregion` comments, as a fenced code block.
-  eleventyConfig.addWatchTarget("examples");
-  eleventyConfig.addShortcode(
-    "example",
-    (file, region) =>
-      `\`\`\`${language(file)}\n${readExample(file, region)}\n\`\`\``,
-  );
-
-  // Shows how a sample changed from an earlier one, like a code review
-  eleventyConfig.addShortcode("exampleDiff", (fromFile, toFile, region) => {
-    let from = readExample(fromFile, region).split("\n");
-    let to = readExample(toFile, region).split("\n");
-    // Keep the new file's path comment rather than showing it as a change
-    let header = [];
-    if (pathComment.test(to[0])) {
-      header = [` ${to[0]}`];
-      to = to.slice(1);
-      if (pathComment.test(from[0])) from = from.slice(1);
-    }
-    const lines = diffArrays(from, to, { comparator: isSameLine }).flatMap(
-      ({ added, removed, value }) =>
-        value.map((line) => (added ? "+" : removed ? "-" : " ") + line),
-    );
-    return `\`\`\`diff-${language(toFile)}\n${[...header, ...lines].join("\n")}\n\`\`\``;
-  });
+  // Code samples live in /examples so they can be linted, type-checked and
+  // tested
+  eleventyConfig.addPlugin(examplesPlugin);
 
   eleventyConfig.addPassthroughCopy("js");
   eleventyConfig.addWatchTarget("js");
@@ -233,16 +165,8 @@ export default function eleventyConfig(eleventyConfig) {
       // Copy a diff as the new code, without removed lines or +/- markers
       const [tokens, index] = arguments_;
       const { content, info } = tokens[index];
-      const text = info.startsWith("diff-")
-        ? content
-            .split("\n")
-            .filter((line) => !line.startsWith("-"))
-            .map((line) => line.slice(1))
-            .join("\n")
-            .trim()
-        : undefined;
-      const textAttribute = text
-        ? ` data-text="${mdLibrary.utils.escapeHtml(text)}"`
+      const textAttribute = info.startsWith("diff-")
+        ? ` data-text="${mdLibrary.utils.escapeHtml(copyableCode(content, info))}"`
         : "";
 
       html = `<copy-to-clipboard${textAttribute}>${html.trim()}</copy-to-clipboard>\n`;

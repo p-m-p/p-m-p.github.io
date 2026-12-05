@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "pnpm --filter \"./examples/*\" run typecheck && pnpm --filter \"./examples/*\" run test",
+    "test": "node --test \"_config/**/*.test.js\" && pnpm --filter \"./examples/*\" run typecheck && pnpm --filter \"./examples/*\" run test",
     "generate:social-cards": "node scripts/generate-social-cards.js --all",
     "generate:social-card": "node scripts/generate-social-cards.js"
   },
