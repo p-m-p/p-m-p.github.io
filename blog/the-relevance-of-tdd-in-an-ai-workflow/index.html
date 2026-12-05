@@ -5,17 +5,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Does TDD have relevance in an AI assisted developer workflow?</title>
-  <meta name="description" content="Can the principles of Test-Driven Development (TDD) be applied to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
+  <meta name="description" content="Can we apply the principles of Test-Driven Development (TDD) to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/">
   <meta property="og:title" content="Does TDD have relevance in an AI assisted developer workflow?">
-  <meta property="og:description" content="Can the principles of Test-Driven Development (TDD) be applied to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
+  <meta property="og:description" content="Can we apply the principles of Test-Driven Development (TDD) to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
   <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/the-relevance-of-tdd-in-an-ai-workflow.jpg">
 
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/">
   <meta property="twitter:title" content="Does TDD have relevance in an AI assisted developer workflow?">
-  <meta property="twitter:description" content="Can the principles of Test-Driven Development (TDD) be applied to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
+  <meta property="twitter:description" content="Can we apply the principles of Test-Driven Development (TDD) to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.">
   <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/the-relevance-of-tdd-in-an-ai-workflow.jpg">
 
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -1069,13 +1069,13 @@ a {
   </header>
 
   <main class="post-content container">
-    <p class="post-description">Can the principles of Test-Driven Development (TDD) be applied to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.</p>
+    <p class="post-description">Can we apply the principles of Test-Driven Development (TDD) to AI code generation? Let&#39;s look at the concept of Prompt-Driven Development (PDD), where we guide AI by applying the principles of TDD.</p>
     
 
     <h2>A shared benefit of TDD and AI assisted development</h2>
 <p>With a traditional software development process like Test-Driven Development
 (TDD), instead of writing code first, we write tests that define the expected
-behavior. A common approach for TDD named <a href="https://www.jamesshore.com/v2/blog/2005/red-green-refactor">Red → Green →
+behaviour. A common approach for TDD named <a href="https://www.jamesshore.com/v2/blog/2005/red-green-refactor">Red → Green →
 Refactor</a> breaks the development process into an iterative
 cycle of three distinct phases:</p>
 <ol>
@@ -1107,12 +1107,12 @@ intend to add in this iteration, the Red stage.</p>
 
 <span class="token function">describe</span><span class="token punctuation">(</span><span class="token string">"lazyInit"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
   <span class="token function">it</span><span class="token punctuation">(</span><span class="token string">"initialises module on first call"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token keyword">const</span> mod <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> init <span class="token operator">=</span> vi<span class="token punctuation">.</span><span class="token function">fn</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">mockReturnValue</span><span class="token punctuation">(</span>mod<span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> lazyMod <span class="token operator">=</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> instance <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> init <span class="token operator">=</span> vi<span class="token punctuation">.</span><span class="token function">fn</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">mockReturnValue</span><span class="token punctuation">(</span>instance<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> lazyInstance <span class="token operator">=</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">;</span>
 
     <span class="token function">expect</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">.</span>not<span class="token punctuation">.</span><span class="token function">toHaveBeenCalled</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">lazyMod</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span>mod<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">expect</span><span class="token punctuation">(</span><span class="token function">lazyInstance</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span>instance<span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token function">expect</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveBeenCalledTimes</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
@@ -1122,9 +1122,9 @@ intend to add in this iteration, the Red stage.</p>
         <span class="token keyword">return</span> <span class="token string">"hello"</span><span class="token punctuation">;</span>
       <span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> lazyMod <span class="token operator">=</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> first <span class="token operator">=</span> <span class="token function">lazyMod</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> second <span class="token operator">=</span> <span class="token function">lazyMod</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> lazyInstance <span class="token operator">=</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> first <span class="token operator">=</span> <span class="token function">lazyInstance</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> second <span class="token operator">=</span> <span class="token function">lazyInstance</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
     <span class="token function">expect</span><span class="token punctuation">(</span>first<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span>second<span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token function">expect</span><span class="token punctuation">(</span>init<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveBeenCalledTimes</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
@@ -1132,15 +1132,15 @@ intend to add in this iteration, the Red stage.</p>
 <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
 <p>At this stage the tests fail so we write just enough code to make them pass and
 move from Red to Green.</p>
-<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span><span class="token function-variable function">fn</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">any</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  <span class="token keyword">let</span> mod<span class="token punctuation">;</span>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">lazyInit</span><span class="token punctuation">(</span><span class="token function-variable function">init</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">any</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">let</span> instance<span class="token punctuation">;</span>
 
   <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token keyword">if</span> <span class="token punctuation">(</span>mod <span class="token operator">===</span> <span class="token keyword">undefined</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-      mod <span class="token operator">=</span> <span class="token function">fn</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>instance <span class="token operator">===</span> <span class="token keyword">undefined</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      instance <span class="token operator">=</span> <span class="token function">init</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
 
-    <span class="token keyword">return</span> mod<span class="token punctuation">;</span>
+    <span class="token keyword">return</span> instance<span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <p>From the green stage we can refactor the code to improve things like structure,
@@ -1152,7 +1152,7 @@ function here.</p>
 first on the prompt rather than add any code or tests. Using an AI chat
 interface, <a href="https://www.anthropic.com/claude">Claude</a> here, we provide the high level specification and
 outline the implementation details including the tests.</p>
-<copy-to-clipboard><pre class="language-text"><code class="language-text">Create a lazy initialisation function for modules that will only initialise
+<copy-to-clipboard><pre class="language-txt"><code class="language-txt">Create a lazy initialisation function for modules that will only initialise
 the module on first call and return the initialised module on repeat calls.
 The function should return a new function that returns the initialised module
 when called.
@@ -1167,7 +1167,7 @@ Add a test suite with Vitest that tests:
 - The initialised module is returned on repeat calls</code></pre></copy-to-clipboard>
 <p>AI does a decent job with this prompt and generates code that covers the
 specification, not too different from what I wrote by hand.</p>
-<copy-to-clipboard><pre class="language-typescript"><code class="language-typescript"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token generic-function"><span class="token function">lazyInit</span><span class="token generic class-name"><span class="token operator">&lt;</span><span class="token constant">T</span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token function-variable function">fn</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span> <span class="token punctuation">{</span>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token generic-function"><span class="token function">lazyInit</span><span class="token generic class-name"><span class="token operator">&lt;</span><span class="token constant">T</span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token function-variable function">fn</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span> <span class="token punctuation">{</span>
   <span class="token keyword">let</span> instance<span class="token operator">:</span> <span class="token constant">T</span> <span class="token operator">|</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
 
   <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
@@ -1181,7 +1181,7 @@ specification, not too different from what I wrote by hand.</p>
 initial phase but we did benefit in the same way when writing the prompt. The
 generated test code could do with a bit of refinement but could have provided
 some context here to match existing standards.</p>
-<copy-to-clipboard><pre class="language-typescript"><code class="language-typescript"><span class="token keyword">import</span> <span class="token punctuation">{</span> describe<span class="token punctuation">,</span> test<span class="token punctuation">,</span> expect<span class="token punctuation">,</span> vi <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vitest"</span><span class="token punctuation">;</span>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">import</span> <span class="token punctuation">{</span> describe<span class="token punctuation">,</span> test<span class="token punctuation">,</span> expect<span class="token punctuation">,</span> vi <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"vitest"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> lazyInit <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./lazyInit"</span><span class="token punctuation">;</span>
 
 <span class="token function">describe</span><span class="token punctuation">(</span><span class="token string">"lazyInit"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
@@ -1222,14 +1222,14 @@ principles:</p>
 <ul>
 <li><strong>Upfront Design</strong>: Planning the architecture and structure before
 implementation helps identify challenges early and ensures scalability.</li>
-<li><strong>Safety Net of Tests</strong>: Tests ensure expected behavior and catch bugs or
+<li><strong>Safety Net of Tests</strong>: Tests ensure expected behaviour and catch bugs or
 regressions during changes.</li>
 <li><strong>Living Documentation</strong>: Tests serve as a reference for feature requirements
-and expected behavior.</li>
+and expected behaviour.</li>
 <li><strong>Incremental Development</strong>: Breaking changes into small, manageable steps
 reduces errors and simplifies debugging.</li>
 <li><strong>Refactoring for Improvement</strong>: Enhancing code structure, readability, and
-re-usability ensures maintainability without altering behavior.</li>
+re-usability ensures maintainability without altering behaviour.</li>
 </ul>
 <p>Like TDD, we can define the PDD process as a cycle of three stages:</p>
 <copy-to-clipboard data-url="/img/blog/the-relevance-of-tdd-in-an-ai-workflow/pdd.png" class="ctc-image">

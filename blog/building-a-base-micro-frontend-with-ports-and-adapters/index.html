@@ -1108,7 +1108,7 @@ entry behaves, and it's the same in every host.</p>
 each adapter would have to repeat that behaviour. Copies drift, and a test that
 passes against the harness adapter's copy doesn't say much about the shell's.</p>
 <p>Across every micro-frontend in an app, each team would also end up writing the
-same store, context and subscription code. The base micro-frontend takes all of
+same store, context and subscription code. The base micro-frontend takes all
 that on:</p>
 <ul>
 <li>A generic port that each micro-frontend fills in with its own state, actions
@@ -1193,7 +1193,7 @@ change many times a second, while the instrument and the form only change when
 the user does something. That difference matters when we connect elements to the
 store.</p>
 <p><code>OrderEntryServices</code> is the driven side of order entry's port. Order entry needs
-to submit a bid and receive prices, and the port doesn't say how either is done.
+to submit a bid and receive prices, and the port doesn't say how to do either.
 The shell adapter uses the shell's REST API, Storybook can return canned prices
 and the test harness points at a mocked backend.</p>
 <h2>Defining a micro-frontend</h2>
@@ -1219,12 +1219,12 @@ its initial state and two functions that hold its behaviour.</p>
   <span class="token comment">// Subscribes to sources outside the micro-frontend and returns a cleanup</span>
   connect<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span>runtime<span class="token operator">:</span> Runtime<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
-<p>Both functions are given the same <code>Runtime</code>: the store's <code>getState</code> and
-<code>setState</code>, the services and the shell services. <code>actions</code> returns the actions
-the elements can call. <code>connect</code> subscribes to anything outside the
-micro-frontend that changes its state, and returns a function to clean up.
-Neither function knows which host it's running in, only that the host has
-supplied what the port asks for.</p>
+<p>Both functions get the same <code>Runtime</code>: the store's <code>getState</code> and <code>setState</code>,
+the services and the shell services. <code>actions</code> returns the actions the elements
+can call. <code>connect</code> subscribes to anything outside the micro-frontend that
+changes its state, and returns a function to clean up. Neither function knows
+which host it's running in, only that the host has supplied what the port asks
+for.</p>
 <p>Here's order entry.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// order-entry/order-entry.ts</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> createContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
@@ -1287,11 +1287,11 @@ supplied what the port asks for.</p>
 <span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
 <p><code>submitBid</code> is the code from the part 1 adapter, with the API call swapped for
 the orders service. It now takes a price and a quantity and adds the selected
-instrument itself, so the form doesn't need to know which instrument is
-selected. <code>connect</code> updates the instrument when another micro-frontend selects
-one, and only keeps prices for the selected instrument.</p>
+instrument itself, so the form doesn't need to know the selected instrument.
+<code>connect</code> updates the instrument when another micro-frontend selects one, and
+only keeps prices for the selected instrument.</p>
 <p>This is how order entry behaves in every host, written once. It's also plain
-TypeScript, so it can be tested by calling <code>actions</code> and <code>connect</code> with fake
+TypeScript, so you can test it by calling <code>actions</code> and <code>connect</code> with fake
 services and a store, with no elements, DOM or host involved.</p>
 <h2>Creating micro-frontends with a factory</h2>
 <p>The factory puts a micro-frontend's definition and an adapter together.</p>
@@ -1346,10 +1346,10 @@ themselves.</p>
   </figure>
 </copy-to-clipboard>
 <h2>Controllers that select state</h2>
-<p>The part 1 controller was written for order entry. It requested an update
-whenever the store changed, which was fine while the form used every property in
-the state. With a live price in the state, the form would update on every tick
-even though it doesn't show the price.</p>
+<p>We wrote the part 1 controller for order entry. It requested an update whenever
+the store changed, which was fine while the form used every property in the
+state. With a live price in the state, the form would update on every tick even
+though it doesn't show the price.</p>
 <p><code>StoreController</code> replaces it for every micro-frontend. It takes the
 micro-frontend's context and a function that selects the properties of state the
 element reads, and only requests an update when one of them changes. Like the
@@ -1364,12 +1364,12 @@ part 1 controller, it gives the element <code>state</code> and <code>actions</co
   TActions<span class="token punctuation">,</span>
   TSlice <span class="token keyword">extends</span> object<span class="token punctuation">,</span>
 <span class="token operator">></span></span> <span class="token keyword">implements</span> <span class="token class-name">ReactiveController</span> <span class="token punctuation">{</span>
-  state<span class="token operator">!</span><span class="token operator">:</span> TSlice<span class="token punctuation">;</span>
   #port<span class="token operator">:</span> ContextConsumer<span class="token operator">&lt;</span>
     Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
     ReactiveElement
   <span class="token operator">></span><span class="token punctuation">;</span>
   #unsubscribe<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+  state<span class="token operator">!</span><span class="token operator">:</span> TSlice<span class="token punctuation">;</span>
 
   <span class="token function">constructor</span><span class="token punctuation">(</span>
     <span class="token keyword">private</span> host<span class="token operator">:</span> ReactiveElement<span class="token punctuation">,</span>
@@ -1465,8 +1465,8 @@ message from another micro-frontend, so the state can't live in an element.
 Keeping it in a store the micro-frontend owns means every element subscribes to
 the same state, and each one only updates for the part it shows.</p>
 <h2>The shell adapter, again</h2>
-<p>With the behaviour in the micro-frontend, the shell adapter from part 1 is left
-with the parts that are specific to the shell.</p>
+<p>With the behaviour in the micro-frontend, the shell adapter from part 1 keeps
+only the parts that are specific to the shell.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// shell-adapter/mount-order-entry.ts</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> api <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/api"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>

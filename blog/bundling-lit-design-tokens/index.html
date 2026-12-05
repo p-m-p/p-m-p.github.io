@@ -5,17 +5,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bundling design tokens for Lit web components</title>
-  <meta name="description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark color schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
+  <meta name="description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark colour schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://philparsons.co.uk/blog/bundling-lit-design-tokens/">
   <meta property="og:title" content="Bundling design tokens for Lit web components">
-  <meta property="og:description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark color schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
+  <meta property="og:description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark colour schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
   <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/bundling-lit-design-tokens.jpg">
 
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://philparsons.co.uk/blog/bundling-lit-design-tokens/">
   <meta property="twitter:title" content="Bundling design tokens for Lit web components">
-  <meta property="twitter:description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark color schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
+  <meta property="twitter:description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark colour schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
   <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/bundling-lit-design-tokens.jpg">
 
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
@@ -1069,7 +1069,7 @@ a {
   </header>
 
   <main class="post-content container">
-    <p class="post-description">Building a design token pipeline that keeps component styles isolated and supports light-dark color schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.</p>
+    <p class="post-description">Building a design token pipeline that keeps component styles isolated and supports light-dark colour schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.</p>
     
 
     <h2>Pipeline structure and requirements</h2>
@@ -1077,9 +1077,9 @@ a {
 tokens in <a href="https://www.designtokens.org/tr/drafts/">JSON format</a> through to code for use in <a href="https://lit.dev/">Lit</a> web
 components. The library comes with built in formats to generate tokens for
 different platforms but there doesn't yet seem to be a standard approach for
-combining light and dark color schemes into a single set of tokens that use the
+combining light and dark colour schemes into a single set of tokens that use the
 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark"><code>light-dark</code></a> CSS function.</p>
-<p>It is possible to create a system that automates the build process to use this
+<p>It's possible to create a system that automates the build process to use this
 modern CSS feature thanks to the flexible API that Style Dictionary provides.
 Here's one approach that combines CSS and JavaScript to provide CSS tokens for
 use in Lit components.</p>
@@ -1097,13 +1097,13 @@ through to code</li>
 <li>Documentation of element CSS properties in the custom element manifest</li>
 </ul>
 <h2>Design token architecture</h2>
-<p>For this example the design tokens are organized into <a href="https://bradfrost.com/blog/post/creating-themeable-design-systems/">three
-tiers</a>. The first two tiers contain primitive and semantic
-tokens, while the third tier contains component tokens. The build process
-bundles the first two layers into a root CSS file for inclusion in the app root
-and bundles component tokens separately for their respective component modules.</p>
+<p>For this example the design tokens fall into <a href="https://bradfrost.com/blog/post/creating-themeable-design-systems/">three tiers</a>.
+The first two tiers contain primitive and semantic tokens, while the third tier
+contains component tokens. The build process bundles the first two layers into a
+root CSS file for inclusion in the app root and bundles component tokens
+separately for their respective component modules.</p>
 <p>Here's a basic example showing how the three token tiers work together to apply
-a background color to a button. In most cases the light and dark variants of a
+a background colour to a button. In most cases the light and dark variants of a
 token exist in the theme tier but they may also appear in components.</p>
 <copy-to-clipboard><pre class="language-json"><code class="language-json"><span class="token punctuation">{</span>
   <span class="token property">"color"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
@@ -1184,8 +1184,8 @@ file:</p>
 achieve the best performance. Generating properties in CSS format doesn't align
 with this recommendation and lacks a strong link between the token and the
 component implementation.</p>
-<p>Generating tokens in ECMAScript module format for use with Lit require the
-<a href="https://lit.dev/docs/api/styles/#unsafeCSS"><code>unsafeCSS</code></a> function and prevents customization through CSS
+<p>Generating tokens in ECMAScript module format for use with Lit requires the
+<a href="https://lit.dev/docs/api/styles/#unsafeCSS"><code>unsafeCSS</code></a> function and prevents customisation through CSS
 properties.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> LitElement<span class="token punctuation">,</span> css<span class="token punctuation">,</span> unsafeCSS <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> primaryBackground <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"styles/button.js"</span><span class="token punctuation">;</span>
@@ -1214,7 +1214,7 @@ StyleDictionary<span class="token punctuation">.</span><span class="token functi
     <span class="token keyword">return</span> <span class="token punctuation">[</span>
       <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">import { css } from 'lit';</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
       <span class="token comment">// Generate all properties for the host element</span>
-      <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">export const props = css\`:host {\n</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token function">formattedVariables</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">export const hostProperties = css\`:host {\n</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token function">formattedVariables</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
         <span class="token literal-property property">format</span><span class="token operator">:</span> propertyFormatNames<span class="token punctuation">.</span>css<span class="token punctuation">,</span>
         dictionary<span class="token punctuation">,</span>
         <span class="token literal-property property">outputReferences</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
@@ -1240,8 +1240,8 @@ StyleDictionary<span class="token punctuation">.</span><span class="token functi
 the button element.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> css <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
 
-<span class="token comment">// The props export contains the host selector with all of the component properties</span>
-<span class="token keyword">export</span> <span class="token keyword">const</span> props <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+<span class="token comment">// The hostProperties export contains the host selector with all of the component properties</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
   :host {
     --button-primary-background: var(--theme-color-primary-background);
   }
@@ -1249,13 +1249,14 @@ the button element.</p>
 
 <span class="token comment">// Individual token exports</span>
 <span class="token keyword">export</span> <span class="token keyword">const</span> primaryBackground <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">var(--button-primary-background)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
-<p>In the component, add the props to the component styles and reference them in
-the component styles implementation:</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> props<span class="token punctuation">,</span> primaryBackground <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./styles/button.js"</span><span class="token punctuation">;</span>
+<p>In the component, add <code>hostProperties</code> to the component styles and reference
+them in the component styles implementation:</p>
+<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> LitElement<span class="token punctuation">,</span> css <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> hostProperties<span class="token punctuation">,</span> primaryBackground <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./styles/button.js"</span><span class="token punctuation">;</span>
 
 <span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">Button</span> <span class="token keyword">extends</span> <span class="token class-name">LitElement</span> <span class="token punctuation">{</span>
   <span class="token keyword">static</span> styles <span class="token operator">=</span> <span class="token punctuation">[</span>
-    props<span class="token punctuation">,</span>
+    hostProperties<span class="token punctuation">,</span>
     css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
       .primary {
         background-color: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>primaryBackground<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">;
@@ -1272,7 +1273,7 @@ with unimplemented properties with an alias as the default value.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> css <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
 
 <span class="token comment">// --button-primary-background is open for implementation</span>
-<span class="token keyword">export</span> <span class="token keyword">const</span> props <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+<span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
   :host {
     --primary-background: var(
       --button-primary-background,
@@ -1287,10 +1288,10 @@ app root.</p>
 <copy-to-clipboard><pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
   <span class="token property">--button-primary-background</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
-<h2>Using the light-dark function for color schemes</h2>
+<h2>Using the light-dark function for colour schemes</h2>
 <p>To create light and dark themes, each token requires two different values. A few
-approaches exist to structure tokens for different color schemes, but currently
-no standardized approach exists in the <a href="https://www.designtokens.org/tr/drafts/">token specification</a> or Style
+approaches exist to structure tokens for different colour schemes, but currently
+no standardised approach exists in the <a href="https://www.designtokens.org/tr/drafts/">token specification</a> or Style
 Dictionary.</p>
 <p>Exporting tokens from design tools like Figma or <a href="https://tokens.studio/">Tokens Studio</a>
 tends to result in a full set of tokens for each mode at the theme and component
@@ -1299,7 +1300,9 @@ builds to produce separate style sheets: one for light and one for dark.</p>
 <p>To combine the separate style sheets into one with the <code>light-dark</code> syntax
 requires some post-processing.</p>
 <p>Here's a Style Dictionary build script that creates the separate builds:</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token comment">// The list of components might come from a configuration file or a</span>
+<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> StyleDictionary <span class="token keyword">from</span> <span class="token string">"style-dictionary"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// The list of components might come from a configuration file or a</span>
 <span class="token comment">// glob of the token JSON files</span>
 <span class="token keyword">const</span> components <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"button"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
 
@@ -1344,37 +1347,39 @@ requires some post-processing.</p>
 pattern matching in a post build script merges the tokens with light and dark
 values into the light-dark function syntax to create a new variables style
 sheet.</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">const</span> light <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/light/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf-8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token keyword">const</span> dark <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/dark/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf-8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> fs <span class="token keyword">from</span> <span class="token string">"node:fs/promises"</span><span class="token punctuation">;</span>
 
-<span class="token comment">// Matches css properties like --them-color-primary-background</span>
+<span class="token keyword">const</span> light <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/light/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> dark <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/dark/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Matches css properties like --theme-color-primary-background</span>
 <span class="token keyword">const</span> propertiesPattern <span class="token operator">=</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">(--[^:]+?):\s*([^;]+?);</span><span class="token regex-delimiter">/</span><span class="token regex-flags">g</span></span><span class="token punctuation">;</span>
-<span class="token keyword">const</span> lightDark <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> lightDark <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 <span class="token comment">// Collect all light tokens</span>
-light<span class="token punctuation">.</span><span class="token function">matchAll</span><span class="token punctuation">(</span>propertiesPattern<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">[</span><span class="token punctuation">,</span> prop<span class="token punctuation">,</span> value<span class="token punctuation">]</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span> <span class="token operator">=</span> value<span class="token punctuation">;</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> property<span class="token punctuation">,</span> value<span class="token punctuation">]</span> <span class="token keyword">of</span> light<span class="token punctuation">.</span><span class="token function">matchAll</span><span class="token punctuation">(</span>propertiesPattern<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  lightDark<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>property<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
 
 <span class="token comment">// Collect all dark tokens updating any existing light values</span>
 <span class="token comment">// that differ into the light-dark() syntax</span>
-dark<span class="token punctuation">.</span><span class="token function">matchAll</span><span class="token punctuation">(</span>propertiesPattern<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">[</span><span class="token punctuation">,</span> prop<span class="token punctuation">,</span> value<span class="token punctuation">]</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span> <span class="token operator">=</span> value<span class="token punctuation">;</span>
-  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span> <span class="token operator">!==</span> value<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">light-dark(</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>lightDark<span class="token punctuation">[</span>prop<span class="token punctuation">]</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">, </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>value<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> property<span class="token punctuation">,</span> value<span class="token punctuation">]</span> <span class="token keyword">of</span> dark<span class="token punctuation">.</span><span class="token function">matchAll</span><span class="token punctuation">(</span>propertiesPattern<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>lightDark<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>property<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    lightDark<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>property<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>lightDark<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>property<span class="token punctuation">)</span> <span class="token operator">!==</span> value<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    lightDark<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>property<span class="token punctuation">,</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">light-dark(</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>lightDark<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>property<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">, </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>value<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
 
 <span class="token comment">// Create a new variables style sheet</span>
 <span class="token keyword">const</span> content <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">:root {
-</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>Object<span class="token punctuation">.</span><span class="token function">entries</span><span class="token punctuation">(</span>lightDark<span class="token punctuation">)</span>
-  <span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">[</span>prop<span class="token punctuation">,</span> value<span class="token punctuation">]</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">  </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>prop<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>value<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">;</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span>
+</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token punctuation">[</span><span class="token operator">...</span>lightDark<span class="token punctuation">]</span>
+  <span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">[</span>property<span class="token punctuation">,</span> value<span class="token punctuation">]</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">  </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>property<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>value<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">;</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span>
   <span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token string">"\n"</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">
 }</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
-<span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">writeFile</span><span class="token punctuation">(</span><span class="token string">"dist/variables.css"</span><span class="token punctuation">,</span> content<span class="token punctuation">,</span> <span class="token string">"utf-8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">writeFile</span><span class="token punctuation">(</span><span class="token string">"dist/variables.css"</span><span class="token punctuation">,</span> content<span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
 <p>Applying a similar approach to the ECMAScript files for each component results
-in a single set of exports that works for both color schemes.</p>
+in a single set of exports that works for both colour schemes.</p>
 <h2>Build failures deliver fast feedback</h2>
 <p>Feedback from <a href="https://www.browserstack.com/percy/visual-regression-testing">visual regression testing</a> requires more time,
 tooling, and potential cost overhead than build pipeline failures that deliver

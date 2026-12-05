@@ -1073,25 +1073,25 @@ a {
     
 
     <h2>Keeping HTML element attributes and properties in sync</h2>
-<p>If you've worked with HTML elements previously you'll likely be aware that
+<p>If you've worked with HTML elements before you'll likely be aware that
 attributes declared on an element have no default mechanism to reflect their
 value to properties on the underlying object in JavaScript. While this <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes#content_versus_idl_attributes">isn't
 true for all elements and attributes</a> it makes sense
-because object properties can represent any type of data and attributes are
-always represented as strings. Let's look at how we can keep attribute and
-property values in sync for situations that warrant it.</p>
+because object properties can represent any data type and attributes are always
+strings. Let's look at how we can keep attribute and property values in sync for
+situations that warrant it.</p>
 <h3>The HTMLElement dataset</h3>
-<p>The element <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset"><code>dataset</code></a> allows attributes to be set either from HTML in
-the <code>data-*</code> format or via the object property in JavaScript. Take the
-<code>activePage</code> property of the <code>PageFlip</code> element that we'll cover later in the
-article as an example. We could use the elements <code>dataset</code> to store it and
-provide an initial value in the HTML declaration.</p>
+<p>The element <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset"><code>dataset</code></a> lets you set attributes either from HTML in the
+<code>data-*</code> format or via the object property in JavaScript. Take the <code>activePage</code>
+property of the <code>PageFlip</code> element that we'll cover later in the article as an
+example. We could use the elements <code>dataset</code> to store it and provide an initial
+value in the HTML declaration.</p>
 <copy-to-clipboard><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>my-page-flip</span> <span class="token attr-name">data-active-page</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>0<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>my-page-flip</span><span class="token punctuation">></span></span></code></pre></copy-to-clipboard>
-<p>If we set the value of the active page from JavaScript then it is reflected to
-the attribute in the HTML. You'll notice that the conversion between camel
-casing and hyphens is handled for us but because the <code>dataset</code> is represented as
-a <code>DomStringMap</code> it doesn't provide us any control over how the values are
-stored and exposed—it's always a string.</p>
+<p>If we set the value of the active page from JavaScript then the attribute in the
+HTML reflects it. You'll notice that the <code>dataset</code> handles the conversion
+between camel casing and hyphens for us but because it's a <code>DomStringMap</code> it
+doesn't provide us any control over how it stores and exposes the
+values—it's always a string.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">const</span> flip <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"my-page-flip"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 flip<span class="token punctuation">.</span>dataset<span class="token punctuation">.</span>activePage <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span>
@@ -1101,25 +1101,29 @@ console<span class="token punctuation">.</span><span class="token function">log<
 <p>This isn't perfect but it works fine for simple scenarios. Let's improve the
 solution by defining our own custom attribute and property.</p>
 <h3>Custom element attributes and properties</h3>
-<p>Rather than use the element <code>dataset</code> we can implement our own attributes and
+<p>Rather than use the element <code>dataset</code> we can define our own attributes and
 provide getter and setter functions to expose them as properties. Doing this
-provides us with full control over how the data is stored, provides better
-encapsulation and more control over how the element will react to changes. To
-implement this reactivity pattern we will observe attributes for changes by
-listing them in the static <code>observedAttributes</code> property (this could be applied
-to <code>data-*</code> attributes too). We then implement the
-<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes"><code>attributeChangedCallback</code></a> method to be notified about
-value changes and update the state accordingly.</p>
+provides us with full control over how we store the data, provides better
+encapsulation and more control over how the element will react to changes. For
+this reactivity pattern we will observe attributes for changes by listing them
+in the static <code>observedAttributes</code> property (this works for <code>data-*</code> attributes
+too). We then add the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes"><code>attributeChangedCallback</code></a> method to
+listen for value changes and update the state accordingly.</p>
 <p>Here's an example of this in the <code>PageFlip</code> element. We only want to update the
-attribute value in the HTML if it is already declared by conditionally calling
-<code>setAttribute</code> from the setter function and letting the callback handle updating
-the property value.</p>
+attribute value in the HTML if the element already has the attribute, by
+conditionally calling <code>setAttribute</code> from the setter function and letting the
+callback handle updating the property value.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">class</span> <span class="token class-name">PageFlip</span> <span class="token keyword">extends</span> <span class="token class-name">HTMLElement</span> <span class="token punctuation">{</span>
   <span class="token comment">// Observe changes to active-page attribute</span>
   <span class="token keyword">static</span> observedAttributes <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"active-page"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
 
   <span class="token comment">// Initialize the state with a default value</span>
   #activePage <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+
+  <span class="token function">#setActivePage</span><span class="token punctuation">(</span><span class="token parameter">pageIndex</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...run animation so show page</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#activePage <span class="token operator">=</span> pageIndex<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
 
   <span class="token comment">// Getter for the active page property</span>
   <span class="token keyword">get</span> <span class="token function">activePage</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
@@ -1141,13 +1145,8 @@ the property value.</p>
   <span class="token comment">// Update the value of the property when the attribute value changes</span>
   <span class="token function">attributeChangedCallback</span><span class="token punctuation">(</span><span class="token parameter">name<span class="token punctuation">,</span> oldValue<span class="token punctuation">,</span> newValue</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token keyword">if</span> <span class="token punctuation">(</span>name <span class="token operator">===</span> <span class="token string">"active-page"</span> <span class="token operator">&amp;&amp;</span> oldValue <span class="token operator">!==</span> newValue<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setActivePage</span><span class="token punctuation">(</span><span class="token function">parseInt</span><span class="token punctuation">(</span>newValue<span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setActivePage</span><span class="token punctuation">(</span><span class="token function">Number</span><span class="token punctuation">(</span>newValue<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span>
-
-  <span class="token function">#setActivePage</span><span class="token punctuation">(</span><span class="token parameter">pageIndex</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token comment">// ...run animation so show page</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#activePage <span class="token operator">=</span> pageIndex<span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <h2>Reacting to changes in sub-components</h2>
@@ -1158,8 +1157,8 @@ include the full implementation of each component here but you can <a href="http
 code</a> for the examples. When the element or elements in the slot
 update we may need to react to this change, let's explore some ways to deal with
 this reactivity pattern.</p>
-<p>We'll implement a pagination component that provides controls for navigating
-through a list of pages. It'll need a template that defines the structure of the
+<p>We'll build a pagination component that provides controls for navigating through
+a list of pages. It'll need a template that defines the structure of the
 component with a default slot (the one that isn't named) to hold the pages,
 buttons to navigate to the next and previous page and a status indicator that
 displays the active page number alongside the total number of pages.</p>
@@ -1177,10 +1176,11 @@ displays the active page number alongside the total number of pages.</p>
 number of pages in the status label. It also needs to set and show the active
 page when pressing the buttons to navigate.</p>
 <h3>Using the slotchange event to react to updates</h3>
-<p>Whenever elements are assigned to a slot a <code>slotchange</code> event is dispatched. By
-adding an event listener for these we can update the status indicator to show
-the total number of pages. This may only happen once when the document is first
-loaded or multiple times depending on how the pages are displayed.</p>
+<p>Whenever the browser assigns elements to a slot, the slot dispatches a
+<code>slotchange</code> event. By adding an event listener for these we can update the
+status indicator to show the total number of pages. This may only happen once
+when the document is first loaded or many times depending on how we display the
+pages.</p>
 <p>Let's start with a basic implementation of the pagination component. We'll add
 an event listener for the slot change and display the active page by setting the
 CSS display property of the pages.</p>
@@ -1189,30 +1189,10 @@ CSS display property of the pages.</p>
   #selectedPageIndex <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
 
   <span class="token comment">// Page selection indicator reference</span>
-  #selectionIndicator <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  #selectionIndicator<span class="token punctuation">;</span>
 
   <span class="token comment">// List of the page elements in the default slot</span>
-  #pages <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
-
-  <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token comment">// ...attach shadow root, apply the template and add button event listeners</span>
-
-    <span class="token comment">// Store a reference to the selected page indicator</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token comment">// Listen for slot changes to store reference to the pages elements</span>
-    <span class="token comment">// and set the active page</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot
-      <span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span>
-      <span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"slotchange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">ev</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-        <span class="token keyword">this</span><span class="token punctuation">.</span>#pages <span class="token operator">=</span> ev<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">assignedElements</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-        <span class="token comment">// Start by hiding all pages</span>
-        <span class="token keyword">this</span><span class="token punctuation">.</span>#pages<span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">page</span><span class="token punctuation">)</span> <span class="token operator">=></span>
-          page<span class="token punctuation">.</span>style<span class="token punctuation">.</span><span class="token function">setProperty</span><span class="token punctuation">(</span><span class="token string">"display"</span><span class="token punctuation">,</span> <span class="token string">"none"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-        <span class="token punctuation">)</span><span class="token punctuation">;</span>
-        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#selectedPageIndex<span class="token punctuation">)</span><span class="token punctuation">;</span>
-      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
+  #pages<span class="token punctuation">;</span>
 
   <span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token parameter">pageIndex</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token comment">// Display only the active page</span>
@@ -1224,6 +1204,26 @@ CSS display property of the pages.</p>
 
     <span class="token comment">// Update indicator to show selected page</span>
     <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Page </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>pageIndex <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> of </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>#pages<span class="token punctuation">.</span>length<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...attach shadow root, apply the template and add button event listeners</span>
+
+    <span class="token comment">// Store a reference to the selected page indicator</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"#status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Listen for slot changes to store reference to the pages elements</span>
+    <span class="token comment">// and set the active page</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot
+      <span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"slotchange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>#pages <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">assignedElements</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token comment">// Start by hiding all pages</span>
+        <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> page <span class="token keyword">of</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#pages<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          page<span class="token punctuation">.</span>style<span class="token punctuation">.</span><span class="token function">setProperty</span><span class="token punctuation">(</span><span class="token string">"display"</span><span class="token punctuation">,</span> <span class="token string">"none"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#selectedPageIndex<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <div class="code-demo">
@@ -1241,11 +1241,11 @@ we handle inter-component reactivity.</p>
 a new <code>PageFlip</code> component we'll need it to provide a way to notify the
 <code>Pagination</code> component of changes to update the status indicator.</p>
 <p>The <code>PageFlip</code> component will expose an <code>activePage</code> property (we saw this
-earlier) to control the visible page when the navigation buttons are clicked.
-For the reactivity pattern we'll use a <a href="https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent">custom event</a> named
-<code>pagechange</code> that is dispatched when the active page or total number of pages
-changes. The event is set to bubble so we can apply the listener to the slot
-element and not to the <code>PageFlip</code> component directly.</p>
+earlier) to control the visible page when the user clicks the navigation
+buttons. For the reactivity pattern we'll use a <a href="https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent">custom event</a>
+named <code>pagechange</code> that the component dispatches when the active page or total
+number of pages changes. The event bubbles so we can apply the listener to the
+slot element and not to the <code>PageFlip</code> component directly.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">PageFlip</span> <span class="token keyword">extends</span> <span class="token class-name">HTMLElement</span> <span class="token punctuation">{</span>
   <span class="token comment">//... getter, setters and lifecycle methods</span>
 
@@ -1266,8 +1266,8 @@ element and not to the <code>PageFlip</code> component directly.</p>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <p>Adding the page flip means the default slot now plays host to this component and
-the slot change event we used previously will be dispatched only when this
-element is assigned.</p>
+the slot change event we used before will only fire when the browser assigns
+this element.</p>
 <copy-to-clipboard><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>my-pagination</span><span class="token punctuation">></span></span>
   <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>my-page-flip</span> <span class="token attr-name">active-page</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>0<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
     <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span><span class="token punctuation">></span></span>Page one<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span>
@@ -1280,30 +1280,22 @@ and add the <code>pagechange</code> event listener. This component is simpler no
 responsible for navigating pages and setting the status indicator label.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">class</span> <span class="token class-name">Pagination</span> <span class="token keyword">extends</span> <span class="token class-name">HTMLElement</span> <span class="token punctuation">{</span>
   <span class="token comment">// Page selection indicator</span>
-  #selectionIndicator <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
-
-  <span class="token comment">// Animation container reference</span>
-  #animationContainer <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  #selectionIndicator<span class="token punctuation">;</span>
 
   <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token comment">// ...attach shadow root, apply the template and add button event listeners to set activePage</span>
 
     <span class="token comment">// Store a reference to the selected page indicator</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> shadow<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">const</span> slot <span class="token operator">=</span> shadow<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token comment">// Listen for slot changes and store reference to the animation container</span>
-    slot<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"slotchange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">ev</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#animationContainer <span class="token operator">=</span> ev<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">assignedElements</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"#status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
     <span class="token comment">// Event listener for page change events to update the status indicator</span>
-    slot<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"pagechange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">ev</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token keyword">const</span> <span class="token punctuation">{</span> activePage<span class="token punctuation">,</span> totalPages <span class="token punctuation">}</span> <span class="token operator">=</span> ev<span class="token punctuation">.</span>detail<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot
+      <span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"pagechange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> <span class="token punctuation">{</span> activePage<span class="token punctuation">,</span> totalPages <span class="token punctuation">}</span> <span class="token operator">=</span> event<span class="token punctuation">.</span>detail<span class="token punctuation">;</span>
 
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Page </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>activePage <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> of </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>totalPages<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Page </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>activePage <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> of </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>totalPages<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <my-pagination-event class="pagination" aria-roledescription="carousel" aria-label="Example pagination container with animation">
@@ -1315,9 +1307,9 @@ responsible for navigating pages and setting the status indicator label.</p>
 </my-pagination-event>
 <p>Events are fundamental to how we build user interfaces on the web with all kinds
 of existing events. By applying this pattern to our own components we are able
-to split our applications into discrete parts that can be combined together to
-create rich user experiences.</p>
-<h3>Using a MutationObserver to react to sub component updates</h3>
+to split our applications into discrete parts that combine to create rich user
+experiences.</p>
+<h3>Using a MutationObserver to react to sub-component updates</h3>
 <p>Sometimes, we might not have an event like <code>pagechange</code> available. Maybe we have
 to deal with integrating a new feature into a legacy codebase or use a third
 party library we have no control over. In these scenarios we can achieve a
@@ -1325,51 +1317,26 @@ similar result with a <a href="https://developer.mozilla.org/en-US/docs/Web/API/
 to the attributes and children of the element.</p>
 <p>This approach here will rely on the <code>active-page</code> attribute correctly reflecting
 the <code>activePage</code> property value and some confidence that the list of pages are
-the elements direct children (although, we could also apply the observer to the
+the element's direct children (although, we could also apply the observer to the
 entire element subtree).</p>
 <p>Here's what the <code>Pagination</code> component would look like if we updated it to use a
 <code>MutationObserver</code> to control the status indicator instead of the <code>pagechange</code>
 event.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">class</span> <span class="token class-name">Pagination</span> <span class="token keyword">extends</span> <span class="token class-name">HTMLElement</span> <span class="token punctuation">{</span>
   <span class="token comment">// Page selection indicator</span>
-  #selectionIndicator <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  #selectionIndicator<span class="token punctuation">;</span>
 
   <span class="token comment">// Animation container reference</span>
-  #animationContainer <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  #animationContainer<span class="token punctuation">;</span>
 
   <span class="token comment">// Mutation observer reference</span>
-  #observer <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  #observer<span class="token punctuation">;</span>
 
   <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token keyword">super</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
     <span class="token comment">// On mutations update the selected page status</span>
     <span class="token keyword">this</span><span class="token punctuation">.</span>#observer <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">MutationObserver</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
-
-  <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token comment">// ...attach shadow root, apply the template and add button event listeners to set activePage</span>
-
-    <span class="token comment">// Store a reference to the selected page indicator</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> shadow<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-    <span class="token comment">// Listen for slot changes to store reference to the page flip component</span>
-    <span class="token comment">// and observe for mutations within it</span>
-    shadow<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"slotchange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">ev</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-      <span class="token comment">// Remove any previous observerations</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#observer<span class="token punctuation">.</span><span class="token function">disconnect</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#animationContainer <span class="token operator">=</span> ev<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">assignedElements</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-      <span class="token comment">// Add the element to the observer for active-page attribute</span>
-      <span class="token comment">// and child list updates</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#observer<span class="token punctuation">.</span><span class="token function">observe</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#animationContainer<span class="token punctuation">,</span> <span class="token punctuation">{</span>
-        <span class="token literal-property property">attributes</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-        <span class="token literal-property property">attributeFilter</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"active-page"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
-        <span class="token literal-property property">childList</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
-      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-
       <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
@@ -1381,14 +1348,40 @@ event.</p>
 
     <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator<span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Page </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>page<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string"> of </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>totalPages<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
+
+  <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// ...attach shadow root, apply the template and add button event listeners to set activePage</span>
+
+    <span class="token comment">// Store a reference to the selected page indicator</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#selectionIndicator <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"#status"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Listen for slot changes to store reference to the page flip component</span>
+    <span class="token comment">// and observe for mutations within it</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot
+      <span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"slot"</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"slotchange"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+        <span class="token comment">// Remove any previous observations</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>#observer<span class="token punctuation">.</span><span class="token function">disconnect</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">this</span><span class="token punctuation">.</span>#animationContainer <span class="token operator">=</span> event<span class="token punctuation">.</span>target<span class="token punctuation">.</span><span class="token function">assignedElements</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+        <span class="token comment">// Add the element to the observer for active-page attribute</span>
+        <span class="token comment">// and child list updates</span>
+        <span class="token keyword">this</span><span class="token punctuation">.</span>#observer<span class="token punctuation">.</span><span class="token function">observe</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#animationContainer<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+          <span class="token literal-property property">attributes</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+          <span class="token literal-property property">attributeFilter</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"active-page"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+          <span class="token literal-property property">childList</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#setSelectedPage</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <h2>Takeaway</h2>
 <p>Custom events are a power tool for implementing components that both work in
-isolation and can be combined to create dynamic applications for the web.
-Consider also the encapsulation of state through the use of custom property
-getters and setters and a pragmatic approach of reflecting this to attribute
-values and we have some solid patterns for adding reactivity to our component
-development.</p>
+isolation and combine to create dynamic applications for the web. Consider also
+the encapsulation of state through the use of custom property getters and
+setters and a pragmatic approach of reflecting this to attribute values and we
+have some solid patterns for adding reactivity to our component development.</p>
 <style>
 .pagination {
   height: 300px;
@@ -1470,7 +1463,7 @@ my-page-flip {
       <h2 class="post-read-next-label">Read next</h2>
       <div class="post-read-next-card">
         <h3 class="post-read-next-title"><a href="/blog/dont-fouc-up-your-web-components/">Don&#39;t FOUC up your web components</a></h3>
-        <p class="post-read-next-description">A flash of unstlyed content (FOUC) doesn&#39;t just look bad, it could be hurting your core web vital score. Let&#39;s look at how to use progressive enhancement in web components to prevent such a FOUC up.</p>
+        <p class="post-read-next-description">A flash of unstyled content (FOUC) doesn&#39;t just look bad, it could be hurting your core web vital score. Let&#39;s look at how to use progressive enhancement in web components to prevent such a FOUC up.</p>
       </div>
     </div>
   </aside>

@@ -1072,10 +1072,10 @@ a {
     <p class="post-description">The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.</p>
     
 
-    <h2>Where did the test ID come from?</h2>
+    <h2>Where did the Test ID come from?</h2>
 <p>Mature testing tools like <a href="https://www.selenium.dev/documentation/webdriver/">Selenium WebDriver</a> provide a somewhat
 limited set of methods for selecting elements and asserting state. This
-limitation led to the rise of the test ID pattern used by developers to apply an
+limitation led to the rise of the Test ID pattern used by developers to apply an
 attribute to elements for the sole purpose of selecting them in tests. If I
 recall correctly, the birth of this pattern came from the logic of decoupling
 tests from the application state and, sure, this makes sense.</p>
@@ -1086,7 +1086,7 @@ post, the industry recognised this and the tooling has adapted accordingly.</p>
 <p>Modern test tools like <a href="https://playwright.dev/">Playwright</a> and <a href="https://testing-library.com/">Testing
 Library</a> provide an API based much more closely on usability
 with semantics that help to describe how a user interacts with an application.
-Using these tools we can avoid the test ID pattern in favour of selectors that
+Using these tools we can avoid the Test ID pattern in favour of selectors that
 assert a good user experience with a focus on accessibility.</p>
 <p>The code examples in this article show use of Playwright that can easily
 translate to Testing Library which has a similar selector and assertion API.</p>
@@ -1220,7 +1220,7 @@ for accessibility.</p>
 and narrowing focus of selectors using locator chaining doesn't help, we <em>can</em>
 introduce a Test ID.</p>
 <p>As an example, here we narrow the focus of the terms and conditions test by
-chaining locators starting with a test ID.</p>
+chaining locators starting with a Test ID.</p>
 <copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"opens terms and conditions"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter"><span class="token punctuation">{</span> page <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
   <span class="token keyword">await</span> page
     <span class="token punctuation">.</span><span class="token function">getByTestId</span><span class="token punctuation">(</span><span class="token string">"terms-and-conditions"</span><span class="token punctuation">)</span>
@@ -1245,7 +1245,7 @@ performance but requires much more discipline in writing tests.</p>
 
   <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>dialog<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBeVisible</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>dialog<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveRole</span><span class="token punctuation">(</span><span class="token string">"dialog"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>button<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveAccessibleName</span><span class="token punctuation">(</span><span class="token string">"Terms and conditions"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>dialog<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveAccessibleName</span><span class="token punctuation">(</span><span class="token string">"Terms and conditions"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
 
   </main>
