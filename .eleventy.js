@@ -2,7 +2,9 @@ import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { DateTime } from "luxon";
-import examplesPlugin, { copyableCode } from "./_config/examples/index.js";
+import codeExamples, {
+  copyableCode,
+} from "@parsonic/eleventy-plugin-code-examples";
 
 export default function eleventyConfig(eleventyConfig) {
   // Series parts that are left out of the build as drafts, keyed by series name
@@ -25,8 +27,10 @@ export default function eleventyConfig(eleventyConfig) {
   eleventyConfig.addWatchTarget("css");
 
   // Code samples live in /examples so they can be linted, type-checked and
-  // tested
-  eleventyConfig.addPlugin(examplesPlugin);
+  // tested. Lint directives stay out of posts
+  eleventyConfig.addPlugin(codeExamples, {
+    filter: (line) => !/^\s*(?:\/\/|\/\*)\s*eslint-/.test(line),
+  });
 
   // Live demos that posts load with `script:` in their front matter
   eleventyConfig.addPassthroughCopy({

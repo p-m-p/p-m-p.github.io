@@ -11,8 +11,7 @@ code in this repository.
 - `pnpm run format` - Format code with Prettier
 - `pnpm run lint` - Lint JavaScript files with ESLint
 - `pnpm run lint:fix` - Lint and auto-fix JavaScript files
-- `pnpm test` - Test the examples plugin, then type-check and test the code
-  examples in `/examples`
+- `pnpm test` - Type-check and test the code examples in `/examples`
 - `vale --no-global --minAlertLevel=error blog` - Check prose with the
   repository's Vale config only, as CI does. CI fails on errors only
 - `pnpm run generate:social-cards` - Generate social cards for all posts that
@@ -47,8 +46,6 @@ This is an Eleventy (11ty) static site generator blog built with:
 ### Key Files
 
 - `.eleventy.js` - Main Eleventy configuration with plugins and filters
-- `_config/examples/` - Plugin for the `example` and `exampleDiff` shortcodes,
-  with `node:test` tests that `pnpm test` runs
 - `eslint.config.js` - ESLint flat config with import and unicorn plugins
 - `_data/eleventyDataSchema.js` - Zod validation for frontmatter data
 - `blog/blog.11tydata.js` - Directory data for blog posts (sets layout and tags)
@@ -67,6 +64,8 @@ This is an Eleventy (11ty) static site generator blog built with:
 - `@11ty/eleventy-img` - Image optimization
 - `@11ty/eleventy-plugin-rss` - RSS/Atom feed generation
 - `@11ty/eleventy-plugin-syntaxhighlight` - Code syntax highlighting
+- `@parsonic/eleventy-plugin-code-examples` - The `example` and `exampleDiff`
+  shortcodes, with a filter that hides ESLint directives
 
 ## Package Manager
 

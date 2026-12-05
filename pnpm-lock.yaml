@@ -210,9 +210,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.0
         version: 10.0.1(eslint@10.16.0)
-      diff:
-        specifier: ^9.0.0
-        version: 9.0.0
+      '@parsonic/eleventy-plugin-code-examples':
+        specifier: ^0.1.0
+        version: 0.1.0(@11ty/eleventy@3.1.8)
       eslint:
         specifier: ^10.0.0
         version: 10.16.0
@@ -600,6 +600,12 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@parsonic/eleventy-plugin-code-examples@0.1.0':
+    resolution: {integrity: sha512-37huG9+lWAezPTSJioa7kpVsrjux/v3xhgxSLB/uJmo1uXevLmHyKOSEaBQFzTgiLMmmUmCpumlIBBEeQwcQfA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@11ty/eleventy': '>=3.0.0'
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
@@ -3081,6 +3087,11 @@ snapshots:
       '@lit-labs/ssr-dom-shim': 1.6.0
 
   '@oxc-project/types@0.160.0': {}
+
+  '@parsonic/eleventy-plugin-code-examples@0.1.0(@11ty/eleventy@3.1.8)':
+    dependencies:
+      '@11ty/eleventy': 3.1.8
+      diff: 9.0.0
 
   '@polka/url@1.0.0-next.29': {}
 

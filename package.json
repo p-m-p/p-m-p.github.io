@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "node --test \"_config/**/*.test.js\" && pnpm --filter \"./examples/*\" run typecheck && pnpm --filter \"./examples/*\" run test",
+    "test": "pnpm --filter \"./examples/*\" run typecheck && pnpm --filter \"./examples/*\" run test",
     "generate:social-cards": "node scripts/generate-social-cards.js --all",
     "generate:social-card": "node scripts/generate-social-cards.js"
   },
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
-    "diff": "^9.0.0",
+    "@parsonic/eleventy-plugin-code-examples": "^0.1.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-import": "^2.32.0",
