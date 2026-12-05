@@ -5,6 +5,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { DateTime } from "luxon";
 
+// Matches `// #region name`, `/* #region name */` and `<!-- #region name -->`
+const regionMarker = (line) =>
+  line.match(
+    /^\s*(?:\/\/|\/\*|<!--)\s*#(region|endregion)\b\s*(.*?)\s*(?:\*\/|-->)?$/,
+  );
+
 export default function eleventyConfig(eleventyConfig) {
   // Series parts that are left out of the build as drafts, keyed by series name
   // then part, so the series nav can list them as upcoming.
@@ -25,26 +31,36 @@ export default function eleventyConfig(eleventyConfig) {
   eleventyConfig.addBundle("css");
   eleventyConfig.addWatchTarget("css");
 
-  // Code examples live in /examples so they can be type-checked and tested.
-  // Posts include a whole file, or a region between `// #region <name>` and
-  // `// #endregion` comments, as a fenced code block.
+  // Code examples live in /examples so they can be linted, type-checked and
+  // tested. Posts include a whole file, or a region between `#region <name>`
+  // and `#endregion` comments, as a fenced code block.
   eleventyConfig.addWatchTarget("examples");
   eleventyConfig.addShortcode("example", (file, region) => {
     let lines = readFileSync(path.join("examples", file), "utf8").split("\n");
     if (region) {
-      const start = lines.findIndex(
-        (line) => line.trim() === `// #region ${region}`,
-      );
-      if (start === -1) {
+      // A region can be split into segments that share a name, so code the
+      // post doesn't show can sit between them
+      let isInRegion = false;
+      lines = lines.filter((line) => {
+        const marker = regionMarker(line);
+        if (marker?.[1] === "region" && marker[2] === region) isInRegion = true;
+        if (marker?.[1] === "endregion") isInRegion = false;
+        return isInRegion;
+      });
+      if (lines.length === 0) {
         throw new Error(`No region "${region}" in examples/${file}`);
       }
-      const end = lines.findIndex(
-        (line, index) => index > start && line.trim() === "// #endregion",
-      );
-      lines = lines.slice(start + 1, end);
     }
+    // Drop region markers and lint comments, then the shared indentation
+    lines = lines.filter(
+      (line) =>
+        !regionMarker(line) && !/^\s*(?:\/\/|\/\*)\s*eslint-/.test(line),
+    );
+    const indent = Math.min(
+      ...lines.filter((line) => line.trim()).map((line) => line.search(/\S/)),
+    );
     const code = lines
-      .filter((line) => !/^\s*\/\/ #(end)?region\b/.test(line))
+      .map((line) => line.slice(indent))
       .join("\n")
       .replaceAll(/^\s*\n|\s+$/g, "");
     return `\`\`\`${path.extname(file).slice(1)}\n${code}\n\`\`\``;

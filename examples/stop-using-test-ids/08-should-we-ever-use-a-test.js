@@ -1,3 +1,6 @@
+import { expect, test } from "@playwright/test";
+
+// #region test
 test("opens terms and conditions", async ({ page }) => {
   await page
     .getByTestId("terms-and-conditions")
@@ -7,3 +10,4 @@ test("opens terms and conditions", async ({ page }) => {
     page.getByRole("dialog", { name: "Terms and conditions" }),
   ).toBeVisible();
 });
+// #endregion

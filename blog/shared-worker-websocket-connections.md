@@ -47,7 +47,7 @@ message to the worker to signal that the tab closed.
 The SharedWorker needs to listen for the message and remove the corresponding
 MessagePort from the connections set.
 
-{% example "shared-worker-websocket-connections/03-handling-client-disconnects.js" %}
+{% example "shared-worker-websocket-connections/03-handling-client-disconnects.js", "connect" %}
 
 This works in most cases but is not totally reliable. More on how to deal with
 that later.
@@ -61,13 +61,13 @@ SharedWorker of visibility changes using the [Page Visibility
 API][page-visibility]. Listening for the `visibilitychange` event and sending a
 message to the worker indicating whether the document hides or shows.
 
-{% example "shared-worker-websocket-connections/04-closing-the-websocket-connection-on-visibility.js" %}
+{% example "shared-worker-websocket-connections/04-closing-the-websocket-connection-on-visibility.js", "visibility" %}
 
 The SharedWorker can handle these visibility change messages to close the
 connection when all tabs are hidden and reopen it when at least one tab becomes
 visible.
 
-{% example "shared-worker-websocket-connections/05-closing-the-websocket-connection-on-visibility.js" %}
+{% example "shared-worker-websocket-connections/05-closing-the-websocket-connection-on-visibility.js", "connect" %}
 
 ## Handling dead connections that never send a disconnect
 
@@ -77,7 +77,7 @@ a heartbeat mechanism becomes necessary. The heartbeat periodically sends a
 "ping" message to each connected port. If a port doesn't respond with a "pong"
 message before the next ping, remove it.
 
-{% example "shared-worker-websocket-connections/06-handling-dead-connections-that-never-send.js" %}
+{% example "shared-worker-websocket-connections/06-handling-dead-connections-that-never-send.js", "heartbeat" %}
 
 ## Combining these strategies into SharedWorker utilities
 

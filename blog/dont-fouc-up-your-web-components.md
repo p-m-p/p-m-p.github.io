@@ -74,7 +74,7 @@ I could have shared the CSS to style both buttons but it seemed better yet to
 share the button itself. Sharing the button is achieved by adding a Shadow Root
 to the component with a single named slot in which to place the button.
 
-{% example "dont-fouc-up-your-web-components/03-using-a-named-slot-to-share.js" %}
+{% example "dont-fouc-up-your-web-components/03-using-a-named-slot-to-share.js", "class" %}
 
 Add the slot attribute to the button.
 

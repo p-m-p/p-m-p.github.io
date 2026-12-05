@@ -1,29 +1,31 @@
-const light = await fs.readFile("dist/light/variables.css", "utf-8");
-const dark = await fs.readFile("dist/dark/variables.css", "utf-8");
+import fs from "node:fs/promises";
 
-// Matches css properties like --them-color-primary-background
+const light = await fs.readFile("dist/light/variables.css", "utf8");
+const dark = await fs.readFile("dist/dark/variables.css", "utf8");
+
+// Matches css properties like --theme-color-primary-background
 const propertiesPattern = /(--[^:]+?):\s*([^;]+?);/g;
-const lightDark = {};
+const lightDark = new Map();
 
 // Collect all light tokens
-light.matchAll(propertiesPattern).forEach(([, prop, value]) => {
-  lightDark[prop] = value;
-});
+for (const [, property, value] of light.matchAll(propertiesPattern)) {
+  lightDark.set(property, value);
+}
 
 // Collect all dark tokens updating any existing light values
 // that differ into the light-dark() syntax
-dark.matchAll(propertiesPattern).forEach(([, prop, value]) => {
-  if (!lightDark[prop]) {
-    lightDark[prop] = value;
-  } else if (lightDark[prop] !== value) {
-    lightDark[prop] = `light-dark(${lightDark[prop]}, ${value})`;
+for (const [, property, value] of dark.matchAll(propertiesPattern)) {
+  if (!lightDark.has(property)) {
+    lightDark.set(property, value);
+  } else if (lightDark.get(property) !== value) {
+    lightDark.set(property, `light-dark(${lightDark.get(property)}, ${value})`);
   }
-});
+}
 
 // Create a new variables style sheet
 const content = `:root {
-${Object.entries(lightDark)
-  .map(([prop, value]) => `  ${prop}: ${value};`)
+${[...lightDark]
+  .map(([property, value]) => `  ${property}: ${value};`)
   .join("\n")}
 }`;
-await fs.writeFile("dist/variables.css", content, "utf-8");
+await fs.writeFile("dist/variables.css", content, "utf8");

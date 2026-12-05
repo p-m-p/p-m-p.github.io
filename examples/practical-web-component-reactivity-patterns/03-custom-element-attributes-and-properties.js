@@ -1,9 +1,15 @@
+// #region class
 class PageFlip extends HTMLElement {
   // Observe changes to active-page attribute
   static observedAttributes = ["active-page"];
 
   // Initialize the state with a default value
   #activePage = 1;
+
+  #setActivePage(pageIndex) {
+    // ...run animation so show page
+    this.#activePage = pageIndex;
+  }
 
   // Getter for the active page property
   get activePage() {
@@ -25,12 +31,10 @@ class PageFlip extends HTMLElement {
   // Update the value of the property when the attribute value changes
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === "active-page" && oldValue !== newValue) {
-      this.#setActivePage(parseInt(newValue, 10));
+      this.#setActivePage(Number(newValue));
     }
   }
-
-  #setActivePage(pageIndex) {
-    // ...run animation so show page
-    this.#activePage = pageIndex;
-  }
 }
+// #endregion
+
+customElements.define("my-page-flip", PageFlip);

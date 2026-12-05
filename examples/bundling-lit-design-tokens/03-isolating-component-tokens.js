@@ -1,3 +1,4 @@
+// #region config
 import StyleDictionary from "style-dictionary";
 
 const sd = new StyleDictionary({
@@ -20,3 +21,6 @@ const sd = new StyleDictionary({
     },
   },
 });
+// #endregion
+
+await sd.buildAllPlatforms();

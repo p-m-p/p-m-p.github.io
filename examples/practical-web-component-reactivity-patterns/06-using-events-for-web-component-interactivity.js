@@ -1,4 +1,9 @@
+// #region class
 export class PageFlip extends HTMLElement {
+  // #endregion
+  #activePage = 0;
+
+  // #region class
   //... getter, setters and lifecycle methods
 
   #setActivePage(pageIndex) {
@@ -16,4 +21,19 @@ export class PageFlip extends HTMLElement {
       }),
     );
   }
+  // #endregion
+
+  get activePage() {
+    return this.#activePage;
+  }
+
+  set activePage(pageIndex) {
+    this.#setActivePage(pageIndex);
+  }
+
+  get length() {
+    return this.children.length;
+  }
+  // #region class
 }
+// #endregion

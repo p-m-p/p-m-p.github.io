@@ -1,28 +1,24 @@
+// #region class
 class Pagination extends HTMLElement {
   // Page selection indicator
-  #selectionIndicator = null;
-
-  // Animation container reference
-  #animationContainer = null;
+  #selectionIndicator;
 
   connectedCallback() {
     // ...attach shadow root, apply the template and add button event listeners to set activePage
 
     // Store a reference to the selected page indicator
-    this.#selectionIndicator = shadow.getElementById("status");
-
-    const slot = shadow.querySelector("slot");
-
-    // Listen for slot changes and store reference to the animation container
-    slot.addEventListener("slotchange", (ev) => {
-      this.#animationContainer = ev.target.assignedElements()[0];
-    });
+    this.#selectionIndicator = this.shadowRoot.querySelector("#status");
 
     // Event listener for page change events to update the status indicator
-    slot.addEventListener("pagechange", (ev) => {
-      const { activePage, totalPages } = ev.detail;
+    this.shadowRoot
+      .querySelector("slot")
+      .addEventListener("pagechange", (event) => {
+        const { activePage, totalPages } = event.detail;
 
-      this.#selectionIndicator.textContent = `Page ${activePage + 1} of ${totalPages}`;
-    });
+        this.#selectionIndicator.textContent = `Page ${activePage + 1} of ${totalPages}`;
+      });
   }
 }
+// #endregion
+
+customElements.define("my-pagination-event", Pagination);

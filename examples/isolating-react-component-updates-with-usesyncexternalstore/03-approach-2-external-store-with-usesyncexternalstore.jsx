@@ -1,3 +1,6 @@
+import { createContext, use, useState, useSyncExternalStore } from "react";
+
+// #region store
 class Store {
   #items = new Map(); // Item data from API (id, description)
   #doneState = new Map(); // Done status, separate from item data
@@ -5,7 +8,13 @@ class Store {
 
   constructor(items) {
     // Index items by id for fast lookup
-    items.forEach((item) => this.#items.set(item.id, item));
+    for (const item of items) this.#items.set(item.id, item);
+  }
+
+  #notify(id) {
+    // Call all subscribers for this specific item
+    const callbacks = this.#subscribers.get(id) ?? [];
+    for (const callback of callbacks) callback();
   }
 
   getItem(id) {
@@ -17,33 +26,34 @@ class Store {
   }
 
   toggleItem(id) {
-    if (this.#items.has(id)) {
-      // Update done state and notify only subscribers for this item
-      this.#doneState.set(id, !this.#doneState.get(id));
-      this.#notify(id);
-    }
+    if (!this.#items.has(id)) return;
+
+    // Update done state and notify only subscribers for this item
+    this.#doneState.set(id, !this.#doneState.get(id));
+    this.#notify(id);
   }
 
-  subscribe(id, cb) {
+  subscribe(id, callback) {
     // Add callback to the set of subscribers for this item
-    this.#subscribers.set(id, (this.#subscribers.get(id) ?? new Set()).add(cb));
+    this.#subscribers.set(
+      id,
+      (this.#subscribers.get(id) ?? new Set()).add(callback),
+    );
 
     // Return unsubscribe function for cleanup
-    return () => this.#subscribers.get(id)?.delete(cb);
-  }
-
-  #notify(id) {
-    // Call all subscribers for this specific item
-    this.#subscribers.get(id)?.forEach((cb) => cb());
+    return () => this.#subscribers.get(id)?.delete(callback);
   }
 }
 
 // Provide store to the component tree via context
-const Context = createContext(null);
+const Context = createContext();
 
 function ShoppingList({ allItems }) {
+  // Create the store once, not on every render
+  const [store] = useState(() => new Store(allItems));
+
   return (
-    <Context value={new Store(allItems)}>
+    <Context value={store}>
       <ul>
         {/* Only pass id - each item fetches its own data from the store */}
         {allItems.map((item) => (
@@ -59,7 +69,7 @@ function ShoppingItem({ id }) {
 
   // Subscribe to updates for this specific item only
   const item = useSyncExternalStore(
-    (cb) => store.subscribe(id, cb), // Subscribe function
+    (callback) => store.subscribe(id, callback), // Subscribe function
     () => store.getItem(id), // Get current snapshot
   );
 
@@ -76,3 +86,6 @@ function ShoppingItem({ id }) {
     </li>
   );
 }
+// #endregion
+
+export { ShoppingList };

@@ -64,7 +64,7 @@ performance through [tree shaking][tree-shaking].
 If the compiled JavaScript files are relative to package.json they could be
 imported from the file system path.
 
-{% example "typescript-package-entry-points/05-build-options.js" %}
+{% example "typescript-package-entry-points/05-build-options.js", "import" %}
 
 It can get messy with this approach, having the compiled files strewn across the
 project during development. Some of this can be overcome with [Git
@@ -85,7 +85,7 @@ compiled to a directory named `dist`.
 Now it's possible to import the package modules from the named entry points,
 noticeably without the file name and extension.
 
-{% example "typescript-package-entry-points/07-build-options.js" %}
+{% example "typescript-package-entry-points/07-build-options.js", "import" %}
 
 ### Automated entry point generation
 

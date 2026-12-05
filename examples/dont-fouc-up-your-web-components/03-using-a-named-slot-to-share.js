@@ -1,14 +1,15 @@
+// #region class
 class ShareButton extends HTMLElement {
   connectedCallback() {
     const slot = document.createElement("slot");
     slot.setAttribute("name", "share-btn");
 
     const shadowRoot = this.attachShadow({ mode: "open" });
-    shadowRoot.appendChild(slot);
+    shadowRoot.append(slot);
 
     // Simplified for brevity
-    slot.addEventListener("click", (ev) => {
-      ev.preventDefault();
+    slot.addEventListener("click", (event) => {
+      event.preventDefault();
 
       navigator.share({
         title: document.title,
@@ -17,3 +18,6 @@ class ShareButton extends HTMLElement {
     });
   }
 }
+// #endregion
+
+customElements.define("share-button", ShareButton);

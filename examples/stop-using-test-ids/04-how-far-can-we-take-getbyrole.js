@@ -1,3 +1,6 @@
+import { expect, test } from "@playwright/test";
+
+// #region test
 test("expands shipping costs", async ({ page }) => {
   await page.getByRole("button", { name: "Shipping costs" }).click();
   await expect(
@@ -7,3 +10,4 @@ test("expands shipping costs", async ({ page }) => {
     }),
   ).toBeVisible();
 });
+// #endregion

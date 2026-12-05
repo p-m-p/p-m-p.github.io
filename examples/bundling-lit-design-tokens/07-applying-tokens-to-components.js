@@ -1,8 +1,9 @@
-import { props, primaryBackground } from "./styles/button.js";
+import { LitElement, css } from "lit";
+import { hostProperties, primaryBackground } from "./styles/button.js";
 
 export class Button extends LitElement {
   static styles = [
-    props,
+    hostProperties,
     css`
       .primary {
         background-color: ${primaryBackground};

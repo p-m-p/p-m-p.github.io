@@ -6,7 +6,12 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["_site/**", "node_modules/**", "examples/**"],
+    ignores: [
+      "_site/**",
+      "node_modules/**",
+      // Shows two alternative imports of the same name, so it can't parse
+      "examples/typescript-package-entry-points/03-*.js",
+    ],
   },
 
   js.configs.recommended,
@@ -63,6 +68,26 @@ export default [
       },
       ecmaVersion: "latest",
       sourceType: "module",
+    },
+  },
+
+  {
+    // Post code samples, which import packages that aren't installed here
+    files: ["examples/**/*.{js,jsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+      ecmaVersion: "latest",
+      sourceType: "module",
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    rules: {
+      "import/no-unresolved": "off",
+      // Samples keep module state in plain variables to stay short
+      "unicorn/no-top-level-assignment-in-function": "off",
     },
   },
 

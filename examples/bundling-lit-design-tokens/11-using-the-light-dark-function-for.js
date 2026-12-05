@@ -1,3 +1,5 @@
+import StyleDictionary from "style-dictionary";
+
 // The list of components might come from a configuration file or a
 // glob of the token JSON files
 const components = ["button"];

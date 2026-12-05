@@ -12,16 +12,16 @@ function connectSocket() {
 
 // Broadcast a message to all connected ports
 function broadcast(message) {
-  connections.forEach((port) => port.postMessage(message));
+  for (const port of connections) port.postMessage(message);
 }
 
 // Handle new connections from clients
-onconnect = (ev) => {
-  const port = ev.ports[0];
+addEventListener("connect", (event) => {
+  const port = event.ports[0];
   connections.add(port);
 
   // Establish the WebSocket connection if not already connected
   if (!socket) {
     connectSocket();
   }
-};
+});

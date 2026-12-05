@@ -29,7 +29,7 @@ of state updates when app state lacks proper structure. Here, a simple hierarchy
 of components has a parent `ShoppingList` and children `ShoppingItem` with items
 represented as an array of objects.
 
-{% example "isolating-react-component-updates-with-usesyncexternalstore/01-a-shopping-list-example.js" %}
+{% example "isolating-react-component-updates-with-usesyncexternalstore/01-a-shopping-list-example.js", "items" %}
 
 The list contains 100 items and a user toggles the done status of the item as
 they shop.
@@ -42,7 +42,7 @@ themselves come from the API and don't change. Using `useCallback` caches the
 toggle function between renders and `memo` keeps the `ShoppingItem` components
 [pure](https://react.dev/learn/keeping-components-pure).
 
-{% example "isolating-react-component-updates-with-usesyncexternalstore/02-approach-1-state-in-the-parent.jsx" %}
+{% example "isolating-react-component-updates-with-usesyncexternalstore/02-approach-1-state-in-the-parent.jsx", "list" %}
 
 This approach ticks the React performance checkboxes with `memo` on the
 `ShoppingItem` component to skip rendering if the item props don't change and
@@ -77,7 +77,7 @@ Rather than pass the shopping item data as props from the parent, the
 the item data and subscribe to updates. The store manages the state of each item
 and notifies subscribers when an item changes.
 
-{% example "isolating-react-component-updates-with-usesyncexternalstore/03-approach-2-external-store-with-usesyncexternalstore.jsx" %}
+{% example "isolating-react-component-updates-with-usesyncexternalstore/03-approach-2-external-store-with-usesyncexternalstore.jsx", "store" %}
 
 ### The result
 

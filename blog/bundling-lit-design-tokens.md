@@ -78,7 +78,7 @@ token attribute, including [extensions][dtcg-extensions]. The components exist
 in a separate directory, and a path check removes them from the root variables
 file:
 
-{% example "bundling-lit-design-tokens/03-isolating-component-tokens.js" %}
+{% example "bundling-lit-design-tokens/03-isolating-component-tokens.js", "config" %}
 
 ## Applying tokens to components
 
@@ -108,8 +108,8 @@ the button element.
 
 {% example "bundling-lit-design-tokens/06-applying-tokens-to-components.js" %}
 
-In the component, add the props to the component styles and reference them in
-the component styles implementation:
+In the component, add `hostProperties` to the component styles and reference
+them in the component styles implementation:
 
 {% example "bundling-lit-design-tokens/07-applying-tokens-to-components.js" %}
 

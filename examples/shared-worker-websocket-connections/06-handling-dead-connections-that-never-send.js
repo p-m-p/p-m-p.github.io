@@ -1,5 +1,8 @@
+const connections = new Set();
+
+// #region heartbeat
 const lastPongs = new Map();
-const HEARTBEAT_INTERVAL = 30000; // 30 seconds
+const HEARTBEAT_INTERVAL = 30_000; // 30 seconds
 
 function removePort(port) {
   connections.delete(port);
@@ -18,7 +21,7 @@ function handleMessage(event) {
 }
 
 setInterval(() => {
-  connections.forEach((port) => {
+  for (const port of connections) {
     const now = Date.now();
     const lastPong = lastPongs.get(port);
 
@@ -33,11 +36,13 @@ setInterval(() => {
         lastPongs.set(port, now);
       }
     }
-  });
+  }
 }, HEARTBEAT_INTERVAL);
 
-onconnect = (ev) => {
-  const port = ev.ports[0];
+addEventListener("connect", (event) => {
+  const port = event.ports[0];
   connections.add(port);
   port.addEventListener("message", handleMessage);
-};
+  port.start();
+});
+// #endregion

@@ -3,12 +3,12 @@ import { PortManager } from "shared-worker-utils";
 let socket;
 
 const portManager = new PortManager({
-  onActiveCountChange: (activeCount, totalCount) => {
+  onActiveCountChange: (activeCount) => {
     // Close socket when no active clients, open when clients become active
-    if (activeCount === 0 && socket) {
+    if (socket && activeCount === 0) {
       socket.close();
-      socket = null;
-    } else if (activeCount > 0 && !socket) {
+      socket = undefined;
+    } else if (!socket && activeCount > 0) {
       connectSocket();
     }
   },
@@ -33,6 +33,6 @@ function connectSocket() {
   });
 }
 
-self.onconnect = (event) => {
+addEventListener("connect", (event) => {
   portManager.handleConnect(event.ports[0]);
-};
+});

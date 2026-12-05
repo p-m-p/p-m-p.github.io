@@ -1,13 +1,16 @@
+import { memo, useCallback, useState } from "react";
+
+// #region list
 function ShoppingList({ allItems }) {
   // Track done status in a Map, keyed by item id
   const [doneState, setDoneState] = useState(() => new Map());
 
   // Cache the toggle function to keep ShoppingItem props stable
   const handleToggle = useCallback((id) => {
-    setDoneState((prev) => {
+    setDoneState((previous) => {
       // Create a new Map to trigger a state update
-      const next = new Map(prev);
-      next.set(id, !prev.get(id));
+      const next = new Map(previous);
+      next.set(id, !previous.get(id));
       return next;
     });
   }, []);
@@ -48,3 +51,6 @@ const ShoppingItem = memo(function ShoppingItem({
     </li>
   );
 });
+// #endregion
+
+export { ShoppingList };

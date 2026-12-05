@@ -8,7 +8,7 @@ StyleDictionary.registerFormat({
     return [
       `import { css } from 'lit';`,
       // Generate all properties for the host element
-      `export const props = css\`:host {\n${formattedVariables({
+      `export const hostProperties = css\`:host {\n${formattedVariables({
         format: propertyFormatNames.css,
         dictionary,
         outputReferences: true,

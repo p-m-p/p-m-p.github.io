@@ -62,7 +62,7 @@ attribute value in the HTML if it is already declared by conditionally calling
 `setAttribute` from the setter function and letting the callback handle updating
 the property value.
 
-{% example "practical-web-component-reactivity-patterns/03-custom-element-attributes-and-properties.js" %}
+{% example "practical-web-component-reactivity-patterns/03-custom-element-attributes-and-properties.js", "class" %}
 
 ## Reacting to changes in sub-components
 
@@ -97,7 +97,7 @@ Let's start with a basic implementation of the pagination component. We'll add
 an event listener for the slot change and display the active page by setting the
 CSS display property of the pages.
 
-{% example "practical-web-component-reactivity-patterns/05-using-the-slotchange-event-to-react.js" %}
+{% example "practical-web-component-reactivity-patterns/05-using-the-slotchange-event-to-react.js", "class" %}
 
 <div class="code-demo">
   <my-pagination class="pagination" aria-roledescription="carousel" aria-label="Example pagination container">
@@ -124,7 +124,7 @@ For the reactivity pattern we'll use a [custom event][custom-event] named
 changes. The event is set to bubble so we can apply the listener to the slot
 element and not to the `PageFlip` component directly.
 
-{% example "practical-web-component-reactivity-patterns/06-using-events-for-web-component-interactivity.js" %}
+{% example "practical-web-component-reactivity-patterns/06-using-events-for-web-component-interactivity.js", "class" %}
 
 Adding the page flip means the default slot now plays host to this component and
 the slot change event we used previously will be dispatched only when this
@@ -136,7 +136,7 @@ We'll update the `Pagination` component to remove the page display functionality
 and add the `pagechange` event listener. This component is simpler now and only
 responsible for navigating pages and setting the status indicator label.
 
-{% example "practical-web-component-reactivity-patterns/08-using-events-for-web-component-interactivity.js" %}
+{% example "practical-web-component-reactivity-patterns/08-using-events-for-web-component-interactivity.js", "class" %}
 
 <my-pagination-event class="pagination" aria-roledescription="carousel" aria-label="Example pagination container with animation">
   <my-page-flip active-page="0">
@@ -168,7 +168,7 @@ Here's what the `Pagination` component would look like if we updated it to use a
 `MutationObserver` to control the status indicator instead of the `pagechange`
 event.
 
-{% example "practical-web-component-reactivity-patterns/09-using-a-mutationobserver-to-react-to.js" %}
+{% example "practical-web-component-reactivity-patterns/09-using-a-mutationobserver-to-react-to.js", "class" %}
 
 ## Takeaway
 

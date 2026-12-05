@@ -1,7 +1,7 @@
 import { css } from "lit";
 
 // --button-primary-background is open for implementation
-export const props = css`
+export const hostProperties = css`
   :host {
     --primary-background: var(
       --button-primary-background,
