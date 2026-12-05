@@ -73,7 +73,7 @@ To make the card element known to TypeScript we need to extend the
 `HTMLElementTagNameMap` interface so that developers have the correct type when
 working with the DOM API.
 
-{% example "custom-elements-in-a-world-of-frameworks/03-type-safety.ts" %}
+{% example "custom-elements-in-a-world-of-frameworks/03-type-safety.ts", "types" %}
 
 For frameworks that use TypeScript and JSX, type definitions for the elements
 need defining in the JSX name space. To do this for React, we extend the

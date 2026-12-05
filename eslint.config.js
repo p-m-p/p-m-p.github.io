@@ -3,6 +3,7 @@ import importPlugin from "eslint-plugin-import";
 import unicornPlugin from "eslint-plugin-unicorn";
 import prettierConfig from "eslint-config-prettier";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 export default [
   {
@@ -22,6 +23,8 @@ export default [
     },
     rules: {
       ...importPlugin.configs.recommended.rules,
+      // Resolves through package exports, which the node resolver doesn't read
+      "import/no-unresolved": ["error", { ignore: ["^typescript-eslint$"] }],
     },
     settings: {
       "import/resolver": {
@@ -88,6 +91,35 @@ export default [
       "import/no-unresolved": "off",
       // Samples keep module state in plain variables to stay short
       "unicorn/no-top-level-assignment-in-function": "off",
+    },
+  },
+
+  // TypeScript samples, including the tested micro-frontends package
+  ...tseslint.configs.recommended.map((config) => ({
+    ...config,
+    files: ["examples/**/*.{ts,tsx}"],
+  })),
+
+  {
+    files: ["examples/**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+    rules: {
+      "import/no-unresolved": "off",
+      // TypeScript checks named imports, and this rule can't read Lit's
+      "import/named": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
+      // Allows augmenting React's JSX namespace
+      "@typescript-eslint/no-namespace": ["error", { allowDeclarations: true }],
+      "unicorn/no-top-level-assignment-in-function": "off",
+      // Inline selectors and callbacks read better next to their use
+      "unicorn/consistent-function-scoping": "off",
     },
   },
 

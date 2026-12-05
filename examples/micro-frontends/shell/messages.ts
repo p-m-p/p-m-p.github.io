@@ -21,7 +21,8 @@ function subscribe(topic: string, listener: (message: never) => void) {
 }
 
 function publish(topic: string, message: unknown) {
-  for (const listener of topics.get(topic) ?? []) listener(message);
+  const listeners = topics.get(topic) ?? [];
+  for (const listener of listeners) listener(message);
 }
 
 export const messages = { subscribe, publish };

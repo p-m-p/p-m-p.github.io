@@ -1,11 +1,12 @@
-export function lazyInit(fn: () => any) {
-  let mod;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- refactored in the next step
+export function lazyInit(init: () => any) {
+  let instance;
 
   return () => {
-    if (mod === undefined) {
-      mod = fn();
+    if (instance === undefined) {
+      instance = init();
     }
 
-    return mod;
+    return instance;
   };
 }

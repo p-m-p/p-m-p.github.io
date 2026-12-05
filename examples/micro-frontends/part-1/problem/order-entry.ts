@@ -8,8 +8,6 @@ import { api } from "@shell/api";
 // rendered its notification UI
 import { notifications } from "@shell/notifications";
 
-type Bid = { instrumentId: string; price: number; quantity: number };
-
 @customElement("order-entry")
 export class OrderEntry extends LitElement {
   @property() instrumentId = "";
@@ -18,7 +16,7 @@ export class OrderEntry extends LitElement {
   async #onSubmit(event: SubmitEvent) {
     event.preventDefault();
     const form = new FormData(event.target as HTMLFormElement);
-    const bid: Bid = {
+    const bid = {
       instrumentId: this.instrumentId,
       price: Number(form.get("price")),
       quantity: Number(form.get("quantity")),

@@ -9,9 +9,9 @@ export const orderEntryPortContext = createContext<OrderEntryPort>(
 );
 
 export class OrderEntryController implements ReactiveController {
-  state!: OrderEntryState;
   #port: ContextConsumer<typeof orderEntryPortContext, ReactiveElement>;
   #unsubscribe?: () => void;
+  state!: OrderEntryState;
 
   constructor(private host: ReactiveElement) {
     this.#port = new ContextConsumer(host, { context: orderEntryPortContext });

@@ -1,3 +1,4 @@
+// #region story
 // order-entry/order-entry.stories.ts
 import type { OrderEntryPort } from "./port";
 
@@ -8,3 +9,6 @@ const submittingPort: OrderEntryPort = {
   },
   actions: { submitBid: () => {} },
 };
+// #endregion
+
+export { submittingPort };

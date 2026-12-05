@@ -186,7 +186,7 @@ The other hosts don't need an API client at all. To show the form mid-submission
 in Storybook, the store only has to return that state, and the action doesn't
 have to do anything.
 
-{% example "micro-frontends/part-1/order-entry/order-entry.stories.ts" %}
+{% example "micro-frontends/part-1/order-entry/order-entry.stories.ts", "story" %}
 
 An API client is one way of fulfilling the port, not a dependency of the
 micro-frontend.

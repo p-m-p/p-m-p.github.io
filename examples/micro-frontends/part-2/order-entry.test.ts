@@ -29,18 +29,19 @@ async function render() {
 }
 
 // Counts how many times an element updates
-function countUpdates(element: { updated: (...args: never[]) => void }) {
+function countUpdates(element: { updated: (...parameters: never[]) => void }) {
   let count = 0;
   const updated = element.updated.bind(element);
-  element.updated = (...args) => {
+  element.updated = (...parameters) => {
     count += 1;
-    updated(...args);
+    updated(...parameters);
   };
   return () => count;
 }
 
-function submit(form: HTMLFormElement, price: string) {
-  (form.elements.namedItem("price") as HTMLInputElement).value = price;
+// Submits a bid for 10 at 55
+function submit(form: HTMLFormElement) {
+  (form.elements.namedItem("price") as HTMLInputElement).value = "55";
   (form.elements.namedItem("quantity") as HTMLInputElement).value = "10";
   form.requestSubmit();
 }
@@ -89,7 +90,7 @@ test("submits a bid for the selected instrument", async () => {
   const { form } = await render();
 
   messages.publish("instrument-selected", { instrumentId: "BARC.L" });
-  submit(form, "55");
+  submit(form);
 
   await expect
     .poll(() => success.mock.calls)
@@ -108,7 +109,7 @@ test("disables the form while a bid is submitting", async () => {
   );
   const { form, button } = await render();
 
-  submit(form, "55");
+  submit(form);
   await expect.poll(() => button.disabled).toBe(true);
 
   resolve();
@@ -120,7 +121,7 @@ test("notifies the user when a bid fails", async () => {
   const error = vi.spyOn(notifications, "error");
   const { form } = await render();
 
-  submit(form, "55");
+  submit(form);
 
   await expect
     .poll(() => error.mock.calls)

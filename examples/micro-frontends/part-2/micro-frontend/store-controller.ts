@@ -8,12 +8,12 @@ export class StoreController<
   TActions,
   TSlice extends object,
 > implements ReactiveController {
-  state!: TSlice;
   #port: ContextConsumer<
     Context<unknown, MicroFrontendPort<TState, TActions>>,
     ReactiveElement
   >;
   #unsubscribe?: () => void;
+  state!: TSlice;
 
   constructor(
     private host: ReactiveElement,

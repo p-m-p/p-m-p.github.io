@@ -44,7 +44,7 @@ With TDD we analyze the specification before creating the minimal code structure
 so that we can outline tests that define and assert the core functionality we
 intend to add in this iteration, the Red stage.
 
-{% example "the-relevance-of-tdd-in-an-ai-workflow/01-writing-tests-and-code-with-tdd.ts" %}
+{% example "the-relevance-of-tdd-in-an-ai-workflow/01-writing-tests-and-code-with-tdd.ts", "test" %}
 
 At this stage the tests fail so we write just enough code to make them pass and
 move from Red to Green.

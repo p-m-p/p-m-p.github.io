@@ -1,13 +1,15 @@
+import { describe, expect, it, vi } from "vitest";
+// #region test
 import { lazyInit } from "./lazyInit";
 
 describe("lazyInit", () => {
   it("initialises module on first call", () => {
-    const mod = {};
-    const init = vi.fn().mockReturnValue(mod);
-    const lazyMod = lazyInit(init);
+    const instance = {};
+    const init = vi.fn().mockReturnValue(instance);
+    const lazyInstance = lazyInit(init);
 
     expect(init).not.toHaveBeenCalled();
-    expect(lazyMod()).toBe(mod);
+    expect(lazyInstance()).toBe(instance);
     expect(init).toHaveBeenCalledTimes(1);
   });
 
@@ -17,11 +19,12 @@ describe("lazyInit", () => {
         return "hello";
       },
     });
-    const lazyMod = lazyInit(init);
-    const first = lazyMod();
-    const second = lazyMod();
+    const lazyInstance = lazyInit(init);
+    const first = lazyInstance();
+    const second = lazyInstance();
 
     expect(first).toBe(second);
     expect(init).toHaveBeenCalledTimes(1);
   });
 });
+// #endregion

@@ -18,5 +18,6 @@ export const api = {
 };
 
 export function emit(url: string, data: unknown) {
-  for (const listener of streams.get(url) ?? []) listener(data);
+  const listeners = streams.get(url) ?? [];
+  for (const listener of listeners) listener(data);
 }

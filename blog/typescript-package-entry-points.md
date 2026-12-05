@@ -26,7 +26,7 @@ Take this basic example of a library module structure.
 With TypeScript it's possible to import from the directory via it's index file
 or from another file without the extension.
 
-{% example "typescript-package-entry-points/02-typescript-vs-javascript-module-resolution.ts" %}
+{% example "typescript-package-entry-points/02-typescript-vs-javascript-module-resolution.ts", "import" %}
 
 JavaScript modules require the full path and the file extension.
 
