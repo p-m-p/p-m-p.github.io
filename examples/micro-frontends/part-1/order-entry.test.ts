@@ -2,6 +2,7 @@ import { api } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
 import { afterEach, expect, test, vi } from "vitest";
+import type { OrderEntry } from "./order-entry/order-entry";
 import "./order-entry/order-entry";
 import { mountOrderEntry } from "./shell-adapter/mount-order-entry";
 
@@ -16,7 +17,7 @@ afterEach(() => {
 
 async function render() {
   unmount = mountOrderEntry(container, "VOD.L");
-  const element = container.querySelector("order-entry")!;
+  const element = container.querySelector<OrderEntry>("order-entry")!;
   await element.updateComplete;
   return {
     form: element.shadowRoot!.querySelector("form")!,
@@ -29,12 +30,6 @@ function submit(form: HTMLFormElement) {
   (form.elements.namedItem("price") as HTMLInputElement).value = "55";
   (form.elements.namedItem("quantity") as HTMLInputElement).value = "10";
   form.requestSubmit();
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "order-entry": import("./order-entry/order-entry").OrderEntry;
-  }
 }
 
 test("submits a bid for the selected instrument", async () => {

@@ -11,5 +11,5 @@
     "useDefineForClassFields": false,
     "paths": { "@shell/*": ["./shell/*"] }
   },
-  "include": ["shell", "part-*"]
+  "include": ["shell", "part-*/**/*", "playwright.config.ts"]
 }

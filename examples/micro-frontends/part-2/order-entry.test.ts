@@ -2,6 +2,8 @@ import { api, emit } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
 import { afterEach, expect, test, vi } from "vitest";
+import type { LitElement } from "lit";
+import type { OrderEntry, OrderEntryPrice } from "./order-entry/elements";
 import "./order-entry/elements";
 import { mountOrderEntry } from "./shell-adapter/mount-order-entry";
 
@@ -16,9 +18,10 @@ afterEach(() => {
 
 async function render() {
   unmount = mountOrderEntry(container, "VOD.L");
-  const orderEntry = container.querySelector("order-entry")!;
+  const orderEntry = container.querySelector<OrderEntry>("order-entry")!;
   await orderEntry.updateComplete;
-  const price = orderEntry.shadowRoot!.querySelector("order-entry-price")!;
+  const price =
+    orderEntry.shadowRoot!.querySelector<OrderEntryPrice>("order-entry-price")!;
   await price.updateComplete;
   return {
     orderEntry,
@@ -29,12 +32,12 @@ async function render() {
 }
 
 // Counts how many times an element updates
-function countUpdates(element: { updated: (...parameters: never[]) => void }) {
+function countUpdates(element: LitElement) {
   let count = 0;
-  const updated = element.updated.bind(element);
-  element.updated = (...parameters) => {
+  const updated = element["updated"].bind(element);
+  element["updated"] = (changedProperties) => {
     count += 1;
-    updated(...parameters);
+    updated(changedProperties);
   };
   return () => count;
 }
@@ -44,13 +47,6 @@ function submit(form: HTMLFormElement) {
   (form.elements.namedItem("price") as HTMLInputElement).value = "55";
   (form.elements.namedItem("quantity") as HTMLInputElement).value = "10";
   form.requestSubmit();
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "order-entry": import("./order-entry/elements").OrderEntry;
-    "order-entry-price": import("./order-entry/elements").OrderEntryPrice;
-  }
 }
 
 test("shows the price of the selected instrument", async () => {
