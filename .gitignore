@@ -4,3 +4,5 @@ _site
 .cache
 package-lock.json
 .vitest
+test-results
+playwright-report

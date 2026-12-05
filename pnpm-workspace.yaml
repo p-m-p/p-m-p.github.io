@@ -2,11 +2,13 @@ packages:
   - examples/*
 
 allowBuilds:
+  # Only Storybook's builder uses esbuild, and the examples only need its types
+  esbuild: false
   puppeteer: true
   sharp: true
 minimumReleaseAgeExclude:
   - eslint-plugin-unicorn@71.0.0
-  - '@parsonic/eleventy-plugin-code-examples@0.1.0'
+  - "@parsonic/eleventy-plugin-code-examples@0.1.0"
 onlyBuiltDependencies:
   - puppeteer
   - sharp

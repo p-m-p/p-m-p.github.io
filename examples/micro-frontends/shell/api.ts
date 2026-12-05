@@ -17,6 +17,8 @@ export const api = {
   },
 };
 
+export type Api = typeof api;
+
 export function emit(url: string, data: unknown) {
   const listeners = streams.get(url) ?? [];
   for (const listener of listeners) listener(data);
