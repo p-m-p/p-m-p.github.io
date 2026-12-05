@@ -51,7 +51,7 @@ component tied to a router so the tab should support this.
 To solve the problem with polymorphism in the tab element a second, named, slot
 around the button replaces it with the provided element.
 
-{% example "how-to-create-polymorphic-web-components/04-layering-slots.html" %}
+{% exampleDiff "how-to-create-polymorphic-web-components/02-tabbed-navigation-components.html", "how-to-create-polymorphic-web-components/04-layering-slots.html" %}
 
 Layering the slots in this way allows the element to support either a label for
 the button as before or another element to replace it. This example shows a
@@ -67,7 +67,7 @@ the anchor element. To resolve this an update to the style selector targets the
 slotted element as well as the button using the [`::slotted()`][slotted]
 pseudo-element selector.
 
-{% example "how-to-create-polymorphic-web-components/06-styling-slotted-elements.html" %}
+{% exampleDiff "how-to-create-polymorphic-web-components/04-layering-slots.html", "how-to-create-polymorphic-web-components/06-styling-slotted-elements.html" %}
 
 Now the styling applies to any slotted element but the selector may also specify
 certain elements like an anchor or other selectors like a class name.

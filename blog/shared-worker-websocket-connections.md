@@ -66,7 +66,7 @@ The SharedWorker can handle these visibility change messages to close the
 connection when no tab is visible and reopen it when at least one tab becomes
 visible.
 
-{% example "shared-worker-websocket-connections/05-closing-the-websocket-connection-on-visibility.js", "connect" %}
+{% exampleDiff "shared-worker-websocket-connections/03-handling-client-disconnects.js", "shared-worker-websocket-connections/05-closing-the-websocket-connection-on-visibility.js", "connect" %}
 
 ## Handling dead connections that never send a disconnect
 

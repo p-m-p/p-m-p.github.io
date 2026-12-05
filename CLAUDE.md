@@ -34,9 +34,11 @@ This is an Eleventy (11ty) static site generator blog built with:
   where the optional region is the code between `#region <name>` and
   `#endregion` comments. Samples are complete files, with any code the post
   doesn't show outside the region, and a region can be split into segments that
-  share a name. ESLint lints the JavaScript and TypeScript samples and Prettier
-  formats them all. Folders with a `package.json` are pnpm workspace packages
-  that `pnpm test` type-checks and tests
+  share a name. `{% exampleDiff "<from>", "<to>", "<region>" %}` shows a sample
+  as a diff from an earlier one, for code that builds on a previous sample.
+  ESLint lints the JavaScript and TypeScript samples and Prettier formats them
+  all. Folders with a `package.json` are pnpm workspace packages that
+  `pnpm test` type-checks and tests
 - **Output**: Generated site in `/_site/` directory
 
 ### Key Files

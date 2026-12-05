@@ -120,12 +120,12 @@ To override the component styles, set the property value at the element.
 To provide a better developer experience, the format can provide the component
 with unimplemented properties with an alias as the default value.
 
-{% example "bundling-lit-design-tokens/09-applying-tokens-to-components.js" %}
+{% exampleDiff "bundling-lit-design-tokens/06-applying-tokens-to-components.js", "bundling-lit-design-tokens/09-applying-tokens-to-components.js" %}
 
 This makes it possible to override the properties at other levels, such as the
 app root.
 
-{% example "bundling-lit-design-tokens/10-applying-tokens-to-components.css" %}
+{% exampleDiff "bundling-lit-design-tokens/08-applying-tokens-to-components.css", "bundling-lit-design-tokens/10-applying-tokens-to-components.css" %}
 
 ## Using the light-dark function for colour schemes
 

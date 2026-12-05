@@ -136,7 +136,7 @@ Consider the same test with a Test ID. We have to rely solely on the test
 description and have no assurance that the previous developer implemented the
 navigation structure correctly.
 
-{% example "stop-using-test-ids/06-how-far-can-we-take-getbyrole.js", "test" %}
+{% exampleDiff "stop-using-test-ids/05-how-far-can-we-take-getbyrole.js", "stop-using-test-ids/06-how-far-can-we-take-getbyrole.js", "test" %}
 
 ### A note on accessible labels
 
@@ -167,7 +167,7 @@ introduce a Test ID.
 As an example, here we narrow the focus of the terms and conditions test by
 chaining locators starting with a Test ID.
 
-{% example "stop-using-test-ids/08-should-we-ever-use-a-test.js", "test" %}
+{% exampleDiff "stop-using-test-ids/03-clear-intention-results-in-maintainable-tests.js", "stop-using-test-ids/08-should-we-ever-use-a-test.js", "test" %}
 
 Another, more intrusive pattern, involves applying accessibility tests after
 selecting the element with a Test ID. This will help a lot with selector

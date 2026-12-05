@@ -61,7 +61,7 @@ of unstyled content, the links swapping to the button. To solve both issues I
 made the fallback work in a similar way to the share button by using a popover
 to display the links with a button as the trigger.
 
-{% example "dont-fouc-up-your-web-components/02-how-to-fix-cumulative-layout-shift.html" %}
+{% exampleDiff "dont-fouc-up-your-web-components/01-the-share-button-web-component.html", "dont-fouc-up-your-web-components/02-how-to-fix-cumulative-layout-shift.html" %}
 
 Now if for some reason the browser doesn't support the native share
 functionality or the web component isn't yet connected, clicking the button
@@ -78,7 +78,7 @@ component with a single named slot in which to place the button.
 
 Add the slot attribute to the button.
 
-{% example "dont-fouc-up-your-web-components/04-using-a-named-slot-to-share.html" %}
+{% exampleDiff "dont-fouc-up-your-web-components/02-how-to-fix-cumulative-layout-shift.html", "dont-fouc-up-your-web-components/04-using-a-named-slot-to-share.html" %}
 
 Now when the `share-button` element upgrades, clicking the button no longer
 displays the popover and only uses the native share functionality.

@@ -153,7 +153,7 @@ the port rather than the state, so it doesn't change when the state does.
 With the controller in place, `OrderEntry` no longer imports anything from the
 shell.
 
-{% example "micro-frontends/part-1/order-entry/order-entry.ts" %}
+{% exampleDiff "micro-frontends/part-1/problem/order-entry.ts", "micro-frontends/part-1/order-entry/order-entry.ts" %}
 
 ### An adapter for the shell
 

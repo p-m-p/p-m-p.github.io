@@ -76,7 +76,7 @@ with.
 
 Order entry fills in the type parameters.
 
-{% example "micro-frontends/part-2/order-entry/port.ts" %}
+{% exampleDiff "micro-frontends/part-1/order-entry/port.ts", "micro-frontends/part-2/order-entry/port.ts" %}
 
 Order entry now shows a live price for the instrument as well. The price can
 change many times a second, while the instrument and the form only change when
@@ -155,7 +155,7 @@ micro-frontend's context and a function that selects the properties of state the
 element reads, and only requests an update when one of them changes. Like the
 part 1 controller, it gives the element `state` and `actions`.
 
-{% example "micro-frontends/part-2/micro-frontend/store-controller.ts" %}
+{% exampleDiff "micro-frontends/part-1/order-entry/controller.ts", "micro-frontends/part-2/micro-frontend/store-controller.ts" %}
 
 Order entry now has two elements. `<order-entry-price>` selects the price and
 `<order-entry>` selects `isSubmitting`.
@@ -177,7 +177,7 @@ the same state, and each one only updates for the part it shows.
 With the behaviour in the micro-frontend, the shell adapter from part 1 keeps
 only the parts that are specific to the shell.
 
-{% example "micro-frontends/part-2/shell-adapter/mount-order-entry.ts" %}
+{% exampleDiff "micro-frontends/part-1/shell-adapter/mount-order-entry.ts", "micro-frontends/part-2/shell-adapter/mount-order-entry.ts" %}
 
 It turns the shell's REST API into the orders and prices services, passes on the
 shell's notifications and messages, and starts order entry on the instrument the
