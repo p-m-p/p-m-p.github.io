@@ -1,7 +1,7 @@
 ---
 title: Does TDD have relevance in an AI assisted developer workflow?
 description:
-  Can the principles of Test-Driven Development (TDD) be applied to AI code
+  Can we apply the principles of Test-Driven Development (TDD) to AI code
   generation? Let's look at the concept of Prompt-Driven Development (PDD),
   where we guide AI by applying the principles of TDD.
 date: 2025-04-27
@@ -12,7 +12,7 @@ social_card: the-relevance-of-tdd-in-an-ai-workflow.jpg
 
 With a traditional software development process like Test-Driven Development
 (TDD), instead of writing code first, we write tests that define the expected
-behavior. A common approach for TDD named [Red → Green →
+behaviour. A common approach for TDD named [Red → Green →
 Refactor][red-green-refactor] breaks the development process into an iterative
 cycle of three distinct phases:
 
@@ -94,14 +94,14 @@ principles:
 
 - **Upfront Design**: Planning the architecture and structure before
   implementation helps identify challenges early and ensures scalability.
-- **Safety Net of Tests**: Tests ensure expected behavior and catch bugs or
+- **Safety Net of Tests**: Tests ensure expected behaviour and catch bugs or
   regressions during changes.
 - **Living Documentation**: Tests serve as a reference for feature requirements
-  and expected behavior.
+  and expected behaviour.
 - **Incremental Development**: Breaking changes into small, manageable steps
   reduces errors and simplifies debugging.
 - **Refactoring for Improvement**: Enhancing code structure, readability, and
-  re-usability ensures maintainability without altering behavior.
+  re-usability ensures maintainability without altering behaviour.
 
 Like TDD, we can define the PDD process as a cycle of three stages:
 

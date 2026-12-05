@@ -1,9 +1,9 @@
 ---
 title: Generating entry points for TypeScript packages
 description:
-  Consuming NPM packages that export JavaScript Modules (ESM) with bundlers like
+  Consuming npm packages that export JavaScript Modules (ESM) with bundlers like
   Vite and Webpack is simple enough but to author a package in TypeScript with
-  ESM only exports there's a few things that need to be considered.
+  ESM only exports there are a few things to consider.
 tags:
   - posts
   - web
@@ -16,8 +16,8 @@ social_card: typescript-package-entry-points.jpg
 ## TypeScript vs JavaScript module resolution
 
 TypeScript generally has the same import syntax as [JavaScript
-modules][javascript-modules] with additional features from CommonJS that aren't
-supported in JavaScript modules.
+modules][javascript-modules] with extra features from CommonJS that JavaScript
+modules don't support.
 
 Take this basic example of a library module structure.
 
@@ -33,9 +33,9 @@ JavaScript modules require the full path and the file extension.
 {% example "typescript-package-entry-points/03-typescript-vs-javascript-module-resolution.js" %}
 
 To export JavaScript modules from the compiled TypeScript all import statements
-need to use the ESM syntax. To do this the TypeScript configuration option for
-`module` needs to be set to `nodenext` as does `moduleResolution` (see [Module
-resolution for libraries][module-resolution]).
+need to use the ESM syntax. To do this set the TypeScript configuration options
+for `module` and `moduleResolution` to `nodenext` (see [Module resolution for
+libraries][module-resolution]).
 
 You'd be easily mistaken here to think that compiling with other module settings
 work fine when consuming the library with a bundler that doesn't apply the
@@ -61,16 +61,16 @@ performance through [tree shaking][tree-shaking].
 
 ### Build options
 
-If the compiled JavaScript files are relative to package.json they could be
-imported from the file system path.
+If the compiled JavaScript files are relative to package.json you could import
+them from the file system path.
 
 {% example "typescript-package-entry-points/05-build-options.js", "import" %}
 
 It can get messy with this approach, having the compiled files strewn across the
-project during development. Some of this can be overcome with [Git
-ignore][git-ignore] rules and use of the [files configuration][npm-files] in
-package.json but it also means a key advantage of the module pattern is lost,
-[information hiding][information-hiding].
+project during development. [Git ignore][git-ignore] rules and use of the [files
+configuration][npm-files] in package.json can overcome some of this but it also
+means losing a key advantage of the module pattern, [information
+hiding][information-hiding].
 
 Node.js modules are able to provide a map of
 [package entry points](entry-points) in package.json to expose only the public
@@ -101,14 +101,14 @@ to create a package.json in that directory and publish the package from there.
 
 This Node.js script generates the entry points and writes a new package.json
 file in the `dist` directory. All public modules under the `src` directory
-contain an `index.ts` file and this is used as the entry point.
+contain an `index.ts` file that acts as the entry point.
 
 {% example "typescript-package-entry-points/08-automated-entry-point-generation.js" %}
 
-This script can be run during the build and publishing of the library.
-Everything in the `dist` directory can be ignored from source control and now
-there's no risk of forgetting to update the entry points or exposing library
-internals that may be subject to change in the future.
+You can run this script during the build and publishing of the library. Source
+control can ignore everything in the `dist` directory and now there's no risk of
+forgetting to update the entry points or exposing library internals that may be
+subject to change in the future.
 
 [javascript-modules]:
   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules

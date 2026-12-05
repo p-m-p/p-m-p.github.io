@@ -19,7 +19,7 @@ series:
 
 **TODO: summary for skimmers.** The test harness is where everything converges:
 every action, state change and request passes through a port, so the harness
-sees all of it. Make telemetry a port too and end-to-end tests can assert on the
+sees it all. Make telemetry a port too and end-to-end tests can assert on the
 same traces, metrics and error codes that production emits.
 
 ## Everything outside the micro-frontend is a port
@@ -95,7 +95,7 @@ dashboards and alerts.
 - Telemetry names and attributes become a contract. Renaming a span breaks
   tests, dashboards and alerts together, which is the point but needs managing.
 - Test data parity from part 3 applies to telemetry too. Signals asserted in
-  tier 1 have to hold in tier 2, or only be asserted in tier 1.
+  tier 1 have to hold in tier 2, or tests only assert them in tier 1.
 - Performance assertions need care to avoid flaky tests.
 
 ## Wrapping up

@@ -1,7 +1,7 @@
 ---
 title: Don't FOUC up your web components
 description:
-  A flash of unstlyed content (FOUC) doesn't just look bad, it could be hurting
+  A flash of unstyled content (FOUC) doesn't just look bad, it could be hurting
   your core web vital score. Let's look at how to use progressive enhancement in
   web components to prevent such a FOUC up.
 date: 2024-12-20
@@ -15,17 +15,17 @@ tags:
 
 ## What is FOUC and how does it apply to web components?
 
-A [flash of un-styled content][fouc] (FOUC) occurs when content on a web page is
+A [flash of unstyled content][fouc] (FOUC) occurs when content on a web page is
 visible before it has had styling applied to it. This can happen for a few
-reasons, often while loading images that are used in the site layout, using web
-fonts that either don't appear until loaded or show differently or more commonly
-with JavaScript that applies styling to content already visible in the page. Web
-components are susceptible to all of this and introduce even more opportunity to
+reasons, often while loading images used in the site layout, using web fonts
+that either don't appear until loaded or show differently or more commonly with
+JavaScript that applies styling to content already visible in the page. Web
+components are susceptible to all these and introduce even more opportunity to
 FOUC things up, especially with the use of Shadow DOM and slots.
 
-I recently built the share button for my website&mdash;up in header, feel free
-to use it&mdash;that presented me with an opportunity to think about and deal
-with a flash of un-styled content _and_ a [cumulative layout shift][cls].
+I recently built the share button for my website&mdash;up in the header, feel
+free to use it&mdash;that presented me with an opportunity to think about and
+deal with a flash of unstyled content _and_ a [cumulative layout shift][cls].
 
 Here's how I prevented both.
 
@@ -35,13 +35,13 @@ The share button is a small web component that attempts to use the [native share
 functionality][navigator-share] in the browser. At the time of writing this
 feature has good support across browsers but I wanted to also provide a fallback
 list of links as the initial content of the component. Once the share button
-element is upgraded the list of links is replaced with a single share button.
+element upgrades, a single share button replaces the list of links.
 
 {% example "dont-fouc-up-your-web-components/01-the-share-button-web-component.html" %}
 
 Even after applying some styles to the list you can probably see that the share
 button will take up less vertical space. When the button replaces the links the
-page beneath the header will shift upwards and causes a cumulative layout shift.
+page beneath the header will shift upwards and cause a cumulative layout shift.
 
 <copy-to-clipboard data-url="/img/blog/dont-fouc-up-your-web-components/cls-comparison.png" class="ctc-image">
   <figure>
@@ -57,22 +57,22 @@ page beneath the header will shift upwards and causes a cumulative layout shift.
 To avoid the layout shift entirely the list of fallback links needs to occupy
 the same amount of vertical space as the share button. I could have tried to
 display the list items inline but that wouldn't go any way to resolving a flash
-of un-styled content, the links swapping to the button. To solve both issues I
+of unstyled content, the links swapping to the button. To solve both issues I
 made the fallback work in a similar way to the share button by using a popover
 to display the links with a button as the trigger.
 
 {% example "dont-fouc-up-your-web-components/02-how-to-fix-cumulative-layout-shift.html" %}
 
-Now if for some reason the native share functionality isn't supported or the web
-component isn't yet connected the popover with the fallback list of links is
-displayed when the button is clicked. Only issue now is the button in the web
-component is duplicated in the fallback content, let's fix it.
+Now if for some reason the browser doesn't support the native share
+functionality or the web component isn't yet connected, clicking the button
+displays the popover with the fallback list of links. The only issue now is that
+the fallback content duplicates the button in the web component, let's fix it.
 
 ### Using a named slot to share the button
 
 I could have shared the CSS to style both buttons but it seemed better yet to
-share the button itself. Sharing the button is achieved by adding a Shadow Root
-to the component with a single named slot in which to place the button.
+share the button itself. To share the button I added a shadow root to the
+component with a single named slot in which to place the button.
 
 {% example "dont-fouc-up-your-web-components/03-using-a-named-slot-to-share.js", "class" %}
 
@@ -80,9 +80,8 @@ Add the slot attribute to the button.
 
 {% example "dont-fouc-up-your-web-components/04-using-a-named-slot-to-share.html" %}
 
-Now when the `share-button` element is upgraded the popover will no longer be
-displayed and only the native share functionality will be observed when the
-button is clicked.
+Now when the `share-button` element upgrades, clicking the button no longer
+displays the popover and only uses the native share functionality.
 
 I've packaged the share button into a [shared component][package] you can easily
 use in your own website.
@@ -91,10 +90,10 @@ use in your own website.
 
 The approach used to build the share button is one of [progressive
 enhancement][progressive-enhancement]. If the component does not have
-appropriate fallback or initial content then other options can be used to
-prevent the flash of un-styled content.
+appropriate fallback or initial content then other options can prevent the flash
+of unstyled content.
 
-### Hiding elements until they are defined
+### Hiding undefined elements
 
 A quick search, or prompt to your _trusted_ AI, on this subject will likely lead
 you to the `:defined` CSS selector.
@@ -109,18 +108,18 @@ cause a significant layout shift.
 ### Declarative Shadow DOM
 
 With [Declarative Shadow DOM][declarative-shadow-dom] you can render the
-component from a template that is attached to the elements shadow root when the
-component HTML is parsed. Taking the share button example, the fallback content
-and button styling could be encapsulated in the component. The component can
-then replace the button functionality with the native share API call or do
-nothing and maintain the fallback.
+component from a template that the browser attaches to the element's shadow root
+when it parses the component HTML. Taking the share button example, the
+component could encapsulate the fallback content and button styling. The
+component can then replace the button functionality with the native share API
+call or do nothing and maintain the fallback.
 
 {% example "dont-fouc-up-your-web-components/06-declarative-shadow-dom.html" %}
 
 This approach is probably more useful for content that is important for SEO as
-it can be rendered in HTML but only displayed once the component is upgraded.
-There won't be any issue with FOUC (unless the browser doesn't support
-Declarative Shadow DOM) but the potential for CLS still needs to be considered.
+you can render it in HTML but only display it once the component upgrades. There
+won't be any issue with FOUC (unless the browser doesn't support Declarative
+Shadow DOM) but you still need to consider the potential for CLS.
 
 [fouc]: https://en.wikipedia.org/wiki/Flash_of_un-styled_content
 [navigator-share]:

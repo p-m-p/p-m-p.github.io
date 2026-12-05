@@ -9,11 +9,11 @@ date: 2025-03-18
 social_card: stop-using-test-ids.jpg
 ---
 
-## Where did the test ID come from?
+## Where did the Test ID come from?
 
 Mature testing tools like [Selenium WebDriver][webdriver] provide a somewhat
 limited set of methods for selecting elements and asserting state. This
-limitation led to the rise of the test ID pattern used by developers to apply an
+limitation led to the rise of the Test ID pattern used by developers to apply an
 attribute to elements for the sole purpose of selecting them in tests. If I
 recall correctly, the birth of this pattern came from the logic of decoupling
 tests from the application state and, sure, this makes sense.
@@ -26,7 +26,7 @@ post, the industry recognised this and the tooling has adapted accordingly.
 Modern test tools like [Playwright][playwright] and [Testing
 Library][testing-library] provide an API based much more closely on usability
 with semantics that help to describe how a user interacts with an application.
-Using these tools we can avoid the test ID pattern in favour of selectors that
+Using these tools we can avoid the Test ID pattern in favour of selectors that
 assert a good user experience with a focus on accessibility.
 
 The code examples in this article show use of Playwright that can easily
@@ -165,7 +165,7 @@ and narrowing focus of selectors using locator chaining doesn't help, we _can_
 introduce a Test ID.
 
 As an example, here we narrow the focus of the terms and conditions test by
-chaining locators starting with a test ID.
+chaining locators starting with a Test ID.
 
 {% example "stop-using-test-ids/08-should-we-ever-use-a-test.js", "test" %}
 

@@ -68,7 +68,7 @@ the containing box of the tab list, outside of the content overflow.
 
 To achieve this we wrap the tab list in a relative positioned container element
 and anchor the buttons at the start and end with absolute positioning. The
-anchor also helps us to center align the buttons with the tabs.
+anchor also helps us to centre-align the buttons with the tabs.
 
 {% example "building-scrollable-tabs-with-css/04-positioning-the-scroll-buttons-with-anchor.css" %}
 

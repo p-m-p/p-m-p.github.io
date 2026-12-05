@@ -53,7 +53,7 @@ the fake shell services to Playwright.
   mocked backend. Fast and deterministic.
 - **Tier 2:** order entry inside the deployed shell, against real services.
 
-Between the tiers the services are mostly the same code. The difference is the
+Between the tiers the services share most of their code. The difference is the
 backend behind them and the shell services around them.
 
 <copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-port.png" class="ctc-image">
@@ -84,18 +84,17 @@ Two ways to keep them in step:
 - **Matching data:** mocks kept in line with the environment by hand, which
   drifts.
 
-Make the point clearly: ports make swapping adapters free, but they don't make
-the data behind each adapter consistent.
+Make the point: ports make swapping adapters free, but they don't make the data
+behind each adapter consistent.
 
 ## Applying the pattern to tests
 
-**TODO:** The direction being explored, presented honestly as work in progress.
-A test port that specs are written against:
+**TODO:** The direction we're exploring, presented honestly as work in progress.
+A test port to write specs against:
 
-- **`mount`** extends a Playwright test fixture, in a style similar to
-  Storybook's Component Story Format. Tier 1 mounts order entry in the harness;
-  tier 2 signs in to the deployed shell and drags order entry into the
-  workspace.
+- **`mount`** extends a Playwright test fixture, in a style like Storybook's
+  Component Story Format. Tier 1 mounts order entry in the harness; tier 2 signs
+  in to the deployed shell and drags order entry into the workspace.
 - **Setup functions** describe the starting state, such as
   `selectInstrument("BARC.L")`. Tier 1 publishes the message through the fake
   shell services; tier 2 selects the instrument in another micro-frontend.

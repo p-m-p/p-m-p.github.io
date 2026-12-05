@@ -2,10 +2,10 @@
 title: Bundling design tokens for Lit web components
 description:
   Building a design token pipeline that keeps component styles isolated and
-  supports light-dark color schemes requires balancing automation with developer
-  experience. This post demonstrates a Style Dictionary approach that exports
-  JavaScript tokens for Lit elements that maintains CSS as the source of truth
-  for styling.
+  supports light-dark colour schemes requires balancing automation with
+  developer experience. This post demonstrates a Style Dictionary approach that
+  exports JavaScript tokens for Lit elements that maintains CSS as the source of
+  truth for styling.
 tags:
   - posts
   - web components
@@ -22,10 +22,10 @@ The [Style Dictionary][style-dictionary] build transforms styles from design
 tokens in [JSON format][dtcg] through to code for use in [Lit][lit] web
 components. The library comes with built in formats to generate tokens for
 different platforms but there doesn't yet seem to be a standard approach for
-combining light and dark color schemes into a single set of tokens that use the
+combining light and dark colour schemes into a single set of tokens that use the
 [`light-dark`][light-dark] CSS function.
 
-It is possible to create a system that automates the build process to use this
+It's possible to create a system that automates the build process to use this
 modern CSS feature thanks to the flexible API that Style Dictionary provides.
 Here's one approach that combines CSS and JavaScript to provide CSS tokens for
 use in Lit components.
@@ -45,14 +45,14 @@ Consider the following requirements:
 
 ## Design token architecture
 
-For this example the design tokens are organized into [three
-tiers][three-tier-tokens]. The first two tiers contain primitive and semantic
-tokens, while the third tier contains component tokens. The build process
-bundles the first two layers into a root CSS file for inclusion in the app root
-and bundles component tokens separately for their respective component modules.
+For this example the design tokens fall into [three tiers][three-tier-tokens].
+The first two tiers contain primitive and semantic tokens, while the third tier
+contains component tokens. The build process bundles the first two layers into a
+root CSS file for inclusion in the app root and bundles component tokens
+separately for their respective component modules.
 
 Here's a basic example showing how the three token tiers work together to apply
-a background color to a button. In most cases the light and dark variants of a
+a background colour to a button. In most cases the light and dark variants of a
 token exist in the theme tier but they may also appear in components.
 
 {% example "bundling-lit-design-tokens/01-design-token-architecture.json" %}
@@ -87,8 +87,8 @@ achieve the best performance. Generating properties in CSS format doesn't align
 with this recommendation and lacks a strong link between the token and the
 component implementation.
 
-Generating tokens in ECMAScript module format for use with Lit require the
-[`unsafeCSS`][lit-unsafecss] function and prevents customization through CSS
+Generating tokens in ECMAScript module format for use with Lit requires the
+[`unsafeCSS`][lit-unsafecss] function and prevents customisation through CSS
 properties.
 
 {% example "bundling-lit-design-tokens/04-applying-tokens-to-components.js" %}
@@ -127,11 +127,11 @@ app root.
 
 {% example "bundling-lit-design-tokens/10-applying-tokens-to-components.css" %}
 
-## Using the light-dark function for color schemes
+## Using the light-dark function for colour schemes
 
 To create light and dark themes, each token requires two different values. A few
-approaches exist to structure tokens for different color schemes, but currently
-no standardized approach exists in the [token specification][dtcg] or Style
+approaches exist to structure tokens for different colour schemes, but currently
+no standardised approach exists in the [token specification][dtcg] or Style
 Dictionary.
 
 Exporting tokens from design tools like Figma or [Tokens Studio][tokens-studio]
@@ -154,7 +154,7 @@ sheet.
 {% example "bundling-lit-design-tokens/12-using-the-light-dark-function-for.js" %}
 
 Applying a similar approach to the ECMAScript files for each component results
-in a single set of exports that works for both color schemes.
+in a single set of exports that works for both colour schemes.
 
 ## Build failures deliver fast feedback
 

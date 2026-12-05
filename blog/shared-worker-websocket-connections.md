@@ -1,10 +1,9 @@
 ---
 title: Optimising WebSocket connections with a SharedWorker
 description:
-  With a SharedWorker we can share a WebSocket connection across multiple
-  browser tabs. Effectively managing connections to the SharedWorker can be
-  tricky but these simple strategies ensure stable and efficient connection
-  handling.
+  With a SharedWorker we can share a WebSocket connection across browser tabs.
+  Effectively managing connections to the SharedWorker can be tricky but these
+  simple strategies ensure stable and efficient connection handling.
 tags:
   - posts
   - web workers
@@ -18,12 +17,12 @@ social_card: shared-worker-websocket-connections.jpg
 ## Using a SharedWorker to share a WebSocket connection
 
 Consider an online shopping site that uses a WebSocket connection to notify
-users of events such as order updates, the amount of people viewing the same
+users of events such as order updates, the number of people viewing the same
 item or the status of promotional deals. Users may typically open a few browser
-tabs to the same site with different products they are interested in purchasing.
-Without a SharedWorker each browser tab creates a WebSocket connection to the
-server and as the number of visitors to the site increases, so does the number
-of open connections and the load on the server.
+tabs to the same site with different products they want to buy. Without a
+SharedWorker each browser tab creates a WebSocket connection to the server and
+as the number of visitors to the site increases, so does the number of open
+connections and the load on the server.
 
 Moving the WebSocket connection management to a [SharedWorker][shared-worker]
 creates a single connection shared across the user's browser tabs. Each tab
@@ -56,7 +55,7 @@ that later.
 
 When the tab becomes invisible, such as when the user switches to another
 website tab or minimises the browser, the WebSocket connection might become
-unnecessary. To optimize resource usage further, the client can notify the
+unnecessary. To optimise resource usage further, the client can notify the
 SharedWorker of visibility changes using the [Page Visibility
 API][page-visibility]. Listening for the `visibilitychange` event and sending a
 message to the worker indicating whether the document hides or shows.
@@ -64,7 +63,7 @@ message to the worker indicating whether the document hides or shows.
 {% example "shared-worker-websocket-connections/04-closing-the-websocket-connection-on-visibility.js", "visibility" %}
 
 The SharedWorker can handle these visibility change messages to close the
-connection when all tabs are hidden and reopen it when at least one tab becomes
+connection when no tab is visible and reopen it when at least one tab becomes
 visible.
 
 {% example "shared-worker-websocket-connections/05-closing-the-websocket-connection-on-visibility.js", "connect" %}

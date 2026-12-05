@@ -21,11 +21,15 @@ Micro-frontend architecture for enterprise-level web applications is an
 effective approach when many teams are building features in the same app, but it
 takes planning and discipline in the execution to get right. In this series of
 posts I'll cover how to apply hexagonal architecture (ports and adapters) to
-these micro-frontends so that they can be developed and tested in isolation.
+these micro-frontends so that teams can develop and test them in isolation.
+
+<!-- vale write-good.Passive = NO -->
 
 The core idea is that a micro-frontend is defined by what it needs, not where it
 runs. In this post I'll introduce the pattern with a single micro-frontend, from
 the problem it solves through to running it in the shell.
+
+<!-- vale write-good.Passive = YES -->
 
 ## The problem with micro-frontends that know where they live
 
@@ -43,22 +47,23 @@ shared capabilities.
 
 {% example "micro-frontends/part-1/problem/order-entry.ts" %}
 
-This is a common approach and it can be done well with the right abstractions
+This is a common approach and teams can do it well with the right abstractions
 and use of testing utilities like
 [Mock Service Worker (MSW)](https://mswjs.io/). Over time, the coupling to the
 shell across the micro-frontend tends to make it difficult to maintain, with
-changes to the shell's packages needed in multiple locations across the
-codebase.
+changes to the shell's packages needed in many locations across the codebase.
 
 To run this form you need the shell, its services and a backend. To test it you
 need to mock all three. To host it anywhere else you need to recreate them or
 rewrite the form.
 
 With an interface defined at the edges of the micro-frontends that abstracts
-state changes coming in and actions going out, they can be developed and tested
-without the shell, and run in more than one host.
+state changes coming in and actions going out, teams can develop and test them
+without the shell, and run them in more than one host.
 
 ## Hexagonal architecture in front-end terms
+
+<!-- vale write-good.Passive = NO -->
 
 Alistair Cockburn described
 [hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture),
@@ -67,9 +72,11 @@ tested in isolation from its eventual run-time devices and databases". Replace
 devices and databases with the shell and its shared modules and the same goal
 applies to a micro-frontend. The pattern has three parts:
 
+<!-- vale write-good.Passive = YES -->
+
 - **The application** is the micro-frontend's logic and state: the bid it builds
-  from the user's input, the instrument it's for and whether it's being
-  submitted. The order entry form drives it and ships with it.
+  from the user's input, the instrument it's for and whether it's in flight. The
+  order entry form drives it and ships with it.
 - **A port** is an interface that describes what the micro-frontend needs from
   the outside, in its own terms. Order entry needs to know which instrument the
   bid is for and to submit the bid.
@@ -86,11 +93,10 @@ place and the adapter behind the port changes.
 
 The important change is the direction of the dependencies. `OrderEntry` imports
 `@shell/api` and `@shell/notifications`, so the micro-frontend depends on the
-shell. With a port the dependency is inverted. The micro-frontend defines the
-interface, each adapter depends on that interface to implement it and the host
-chooses which adapter to provide when it mounts the micro-frontend. The
-micro-frontend never imports an adapter, so it doesn't know which host it's
-running in.
+shell. A port inverts the dependency. The micro-frontend defines the interface,
+each adapter depends on that interface to fulfil it and the host chooses which
+adapter to provide when it mounts the micro-frontend. The micro-frontend never
+imports an adapter, so it doesn't know which host it's running in.
 
 The port covers traffic in both directions. State changes come in, such as the
 user selecting a different instrument in another micro-frontend, and actions go
@@ -118,7 +124,7 @@ actions the user can take.
 
 There's no mention of an API, a notification or a message from another
 micro-frontend. Those are details of the host, and by the time they reach the
-port they've become state or actions described in terms of order entry.
+port they've become state or actions described in order entry's own terms.
 
 The micro-frontend isn't just the UI. It owns the shape of its state, the
 actions and the controller that connects them to the form. The values live
@@ -151,7 +157,7 @@ shell.
 
 ### An adapter for the shell
 
-The code that was removed from `OrderEntry` hasn't gone away, it's moved to the
+The code we removed from `OrderEntry` hasn't gone away, it's moved to the
 adapter for the production shell. This is the only place that knows about the
 shell's packages and the API route.
 
@@ -215,7 +221,7 @@ providing the port, subscribing to the store, reaching shell services like
 notifications and messages, and only updating an element when the state it reads
 has changed.
 
-In part 2 we'll move all of that into a base micro-frontend, with a generic port
+In part 2 we'll move all that into a base micro-frontend, with a generic port
 and a factory that builds the store and controllers from whatever an adapter
 supplies. Each micro-frontend then only has to describe its own state and
 actions, which is where the pattern starts to pay off when lots of teams are

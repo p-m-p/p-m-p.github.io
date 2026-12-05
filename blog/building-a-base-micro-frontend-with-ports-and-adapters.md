@@ -41,7 +41,7 @@ each adapter would have to repeat that behaviour. Copies drift, and a test that
 passes against the harness adapter's copy doesn't say much about the shell's.
 
 Across every micro-frontend in an app, each team would also end up writing the
-same store, context and subscription code. The base micro-frontend takes all of
+same store, context and subscription code. The base micro-frontend takes all
 that on:
 
 - A generic port that each micro-frontend fills in with its own state, actions
@@ -84,7 +84,7 @@ the user does something. That difference matters when we connect elements to the
 store.
 
 `OrderEntryServices` is the driven side of order entry's port. Order entry needs
-to submit a bid and receive prices, and the port doesn't say how either is done.
+to submit a bid and receive prices, and the port doesn't say how to do either.
 The shell adapter uses the shell's REST API, Storybook can return canned prices
 and the test harness points at a mocked backend.
 
@@ -97,12 +97,12 @@ its initial state and two functions that hold its behaviour.
 
 {% example "micro-frontends/part-2/micro-frontend/port.ts", "definition" %}
 
-Both functions are given the same `Runtime`: the store's `getState` and
-`setState`, the services and the shell services. `actions` returns the actions
-the elements can call. `connect` subscribes to anything outside the
-micro-frontend that changes its state, and returns a function to clean up.
-Neither function knows which host it's running in, only that the host has
-supplied what the port asks for.
+Both functions get the same `Runtime`: the store's `getState` and `setState`,
+the services and the shell services. `actions` returns the actions the elements
+can call. `connect` subscribes to anything outside the micro-frontend that
+changes its state, and returns a function to clean up. Neither function knows
+which host it's running in, only that the host has supplied what the port asks
+for.
 
 Here's order entry.
 
@@ -110,12 +110,12 @@ Here's order entry.
 
 `submitBid` is the code from the part 1 adapter, with the API call swapped for
 the orders service. It now takes a price and a quantity and adds the selected
-instrument itself, so the form doesn't need to know which instrument is
-selected. `connect` updates the instrument when another micro-frontend selects
-one, and only keeps prices for the selected instrument.
+instrument itself, so the form doesn't need to know the selected instrument.
+`connect` updates the instrument when another micro-frontend selects one, and
+only keeps prices for the selected instrument.
 
 This is how order entry behaves in every host, written once. It's also plain
-TypeScript, so it can be tested by calling `actions` and `connect` with fake
+TypeScript, so you can test it by calling `actions` and `connect` with fake
 services and a store, with no elements, DOM or host involved.
 
 ## Creating micro-frontends with a factory
@@ -145,10 +145,10 @@ themselves.
 
 ## Controllers that select state
 
-The part 1 controller was written for order entry. It requested an update
-whenever the store changed, which was fine while the form used every property in
-the state. With a live price in the state, the form would update on every tick
-even though it doesn't show the price.
+We wrote the part 1 controller for order entry. It requested an update whenever
+the store changed, which was fine while the form used every property in the
+state. With a live price in the state, the form would update on every tick even
+though it doesn't show the price.
 
 `StoreController` replaces it for every micro-frontend. It takes the
 micro-frontend's context and a function that selects the properties of state the
@@ -174,8 +174,8 @@ the same state, and each one only updates for the part it shows.
 
 ## The shell adapter, again
 
-With the behaviour in the micro-frontend, the shell adapter from part 1 is left
-with the parts that are specific to the shell.
+With the behaviour in the micro-frontend, the shell adapter from part 1 keeps
+only the parts that are specific to the shell.
 
 {% example "micro-frontends/part-2/shell-adapter/mount-order-entry.ts" %}
 

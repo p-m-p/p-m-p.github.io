@@ -53,8 +53,8 @@ This approach ticks the React performance checkboxes with `memo` on the
 When you toggle an item, the state in the parent shopping list changes. React
 reconciles the subtree checking every `ShoppingItem` component for prop changes.
 The DOM barely changes, but the item mapping and done state lookup happens for
-every item in the list. In this example, the time cost remains negligible, but in
-a production app with more complex components and expensive renders this
+every item in the list. In this example, the time cost remains negligible, but
+in a production app with more complex components and expensive renders this
 compounds into significant performance issues.
 
 <figure>

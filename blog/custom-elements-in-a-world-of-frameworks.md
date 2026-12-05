@@ -32,7 +32,7 @@ we provide a first class developer experience when using our elements.
 
 ### What exactly changed for custom elements in React 19?
 
-Older versions of React would apply props to custom elements by serializing the
+Older versions of React would apply props to custom elements by serialising the
 value as a string and setting it as an attribute. This prevented the use of
 elements with complex properties and often resulted in the need for a component
 wrapper around the element to deal with the properties, apply the `className`
