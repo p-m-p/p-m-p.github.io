@@ -21,4 +21,9 @@ jobs:
           --only-shell chromium
       - run: pnpm test
       - run: pnpm run lint
+      - name: Check prose with Vale
+        run: |
+          curl -sSL https://github.com/errata-ai/vale/releases/download/v3.24.0/vale_3.24.0_Linux_64-bit.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" vale
+          "$RUNNER_TEMP/vale" --minAlertLevel=error blog
       - run: pnpm run build

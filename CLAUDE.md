@@ -12,6 +12,8 @@ code in this repository.
 - `pnpm run lint` - Lint JavaScript files with ESLint
 - `pnpm run lint:fix` - Lint and auto-fix JavaScript files
 - `pnpm test` - Type-check and test the code examples in `/examples`
+- `vale --no-global --minAlertLevel=error blog` - Check prose with the
+  repository's Vale config only, as CI does. CI fails on errors only
 - `pnpm run generate:social-cards` - Generate social cards for all posts that
   don't already have one
 - `pnpm run generate:social-card` - Generate a social card for a single post

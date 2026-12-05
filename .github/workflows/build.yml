@@ -22,6 +22,11 @@ jobs:
           pnpm --filter "./examples/*" exec playwright install --with-deps
           --only-shell chromium
       - run: pnpm test
+      - name: Check prose with Vale
+        run: |
+          curl -sSL https://github.com/errata-ai/vale/releases/download/v3.24.0/vale_3.24.0_Linux_64-bit.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" vale
+          "$RUNNER_TEMP/vale" --minAlertLevel=error blog
 
       - name: Install Puppeteer browsers
         run: npx puppeteer browsers install chrome
