@@ -151,8 +151,9 @@ the state. With a live price in the state, the form would update on every tick
 even though it doesn't show the price.
 
 `StoreController` replaces it for every micro-frontend. It takes the
-micro-frontend's context and a function that selects the slice of state the
-element reads, and only requests an update when that slice changes.
+micro-frontend's context and a function that selects the properties of state the
+element reads, and only requests an update when one of them changes. Like the
+part 1 controller, it gives the element `state` and `actions`.
 
 {% example "micro-frontends/part-2/micro-frontend/store-controller.ts" %}
 

@@ -6,10 +6,12 @@ import { orderEntryContext } from "./order-entry";
 
 @customElement("order-entry-price")
 export class OrderEntryPrice extends LitElement {
-  #price = new StoreController(this, orderEntryContext, (s) => s.price);
+  #orderEntry = new StoreController(this, orderEntryContext, ({ price }) => ({
+    price,
+  }));
 
   render() {
-    return html`<output>${this.#price.value ?? "–"}</output>`;
+    return html`<output>${this.#orderEntry.state.price ?? "–"}</output>`;
   }
 }
 
@@ -18,7 +20,7 @@ export class OrderEntry extends LitElement {
   #orderEntry = new StoreController(
     this,
     orderEntryContext,
-    (s) => s.isSubmitting,
+    ({ isSubmitting }) => ({ isSubmitting }),
   );
 
   #onSubmit(event: SubmitEvent) {
@@ -42,7 +44,9 @@ export class OrderEntry extends LitElement {
           Quantity
           <input name="quantity" type="number" min="1" required />
         </label>
-        <button ?disabled=${this.#orderEntry.value}>Submit bid</button>
+        <button ?disabled=${this.#orderEntry.state.isSubmitting}>
+          Submit bid
+        </button>
       </form>
     `;
   }
