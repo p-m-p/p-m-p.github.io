@@ -1,5 +1,13 @@
 {
   "bracketSameLine": true,
   "proseWrap": "always",
-  "semi": true
+  "semi": true,
+  "overrides": [
+    {
+      "files": "examples/**/*.html",
+      "options": {
+        "htmlWhitespaceSensitivity": "ignore"
+      }
+    }
+  ]
 }
