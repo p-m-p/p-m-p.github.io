@@ -559,6 +559,32 @@ pre[class*="language-"] {
   cursor: help;
 }
 
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1305,43 +1331,106 @@ the store's <code>subscribe</code> function, the adapter or the host. The contex
 the port rather than the state, so it doesn't change when the state does.</p>
 <p>With the controller in place, <code>OrderEntry</code> no longer imports anything from the
 shell.</p>
-<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// order-entry/order-entry.ts</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> LitElement<span class="token punctuation">,</span> html <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> customElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit/decorators.js"</span><span class="token punctuation">;</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> OrderEntryController <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./controller"</span><span class="token punctuation">;</span>
+<copy-to-clipboard data-text="// order-entry/order-entry.ts
+import { LitElement, html } from &quot;lit&quot;;
+import { customElement } from &quot;lit/decorators.js&quot;;
+import { OrderEntryController } from &quot;./controller&quot;;
 
-<span class="token decorator"><span class="token at operator">@</span><span class="token function">customElement</span></span><span class="token punctuation">(</span><span class="token string">"order-entry"</span><span class="token punctuation">)</span>
-<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">OrderEntry</span> <span class="token keyword">extends</span> <span class="token class-name">LitElement</span> <span class="token punctuation">{</span>
-  #orderEntry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">OrderEntryController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+@customElement(&quot;order-entry&quot;)
+export class OrderEntry extends LitElement {
+  #orderEntry = new OrderEntryController(this);
 
-  <span class="token function">#onSubmit</span><span class="token punctuation">(</span>event<span class="token operator">:</span> SubmitEvent<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">const</span> form <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">FormData</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>target <span class="token keyword">as</span> HTMLFormElement<span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
-      instrumentId<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">.</span>instrumentId<span class="token punctuation">,</span>
-      price<span class="token operator">:</span> <span class="token function">Number</span><span class="token punctuation">(</span>form<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"price"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-      quantity<span class="token operator">:</span> <span class="token function">Number</span><span class="token punctuation">(</span>form<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"quantity"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
+  #onSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+    this.#orderEntry.submitBid({
+      instrumentId: this.#orderEntry.state.instrumentId,
+      price: Number(form.get(&quot;price&quot;)),
+      quantity: Number(form.get(&quot;quantity&quot;)),
+    });
+  }
 
-  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token keyword">return</span> html<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
-      &lt;form @submit=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>#onSubmit<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">>
-        &lt;label>
+  render() {
+    return html`
+      &lt;form @submit=${this.#onSubmit}&gt;
+        &lt;label&gt;
           Bid price
-          &lt;input name="price" type="number" min="0" step="any" required />
-        &lt;/label>
-        &lt;label>
+          &lt;input name=&quot;price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;any&quot; required /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
           Quantity
-          &lt;input name="quantity" type="number" min="1" required />
-        &lt;/label>
-        &lt;button ?disabled=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">.</span>isSubmitting<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">>
+          &lt;input name=&quot;quantity&quot; type=&quot;number&quot; min=&quot;1&quot; required /&gt;
+        &lt;/label&gt;
+        &lt;button ?disabled=${this.#orderEntry.state.isSubmitting}&gt;
           Submit bid
-        &lt;/button>
-      &lt;/form>
-    </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+        &lt;/button&gt;
+      &lt;/form&gt;
+    `;
+  }
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// order-entry/order-entry.ts</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> LitElement<span class="token punctuation">,</span> html <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> customElement<span class="token punctuation">,</span> property<span class="token punctuation">,</span> state <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit/decorators.js"</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> customElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit/decorators.js"</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> OrderEntryController <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./controller"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token comment">// Shared first-party singleton: the shell configures the endpoint and auth</span>
+<span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> api <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/api"</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>
+<span class="token prefix deleted">-</span><span class="token comment">// Shared first-party singleton: only works when the shell has loaded it and</span>
+<span class="token prefix deleted">-</span><span class="token comment">// rendered its notification UI</span>
+<span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token decorator"><span class="token at operator">@</span><span class="token function">customElement</span></span><span class="token punctuation">(</span><span class="token string">"order-entry"</span><span class="token punctuation">)</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">OrderEntry</span> <span class="token keyword">extends</span> <span class="token class-name">LitElement</span> <span class="token punctuation">{</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>  <span class="token decorator"><span class="token at operator">@</span><span class="token function">property</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span> instrumentId <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>  <span class="token decorator"><span class="token at operator">@</span><span class="token function">state</span></span><span class="token punctuation">(</span><span class="token punctuation">)</span> isSubmitting <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  #orderEntry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">OrderEntryController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>  async <span class="token function">#onSubmit</span><span class="token punctuation">(</span>event<span class="token operator">:</span> SubmitEvent<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token function">#onSubmit</span><span class="token punctuation">(</span>event<span class="token operator">:</span> SubmitEvent<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    event<span class="token punctuation">.</span><span class="token function">preventDefault</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> form <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">FormData</span><span class="token punctuation">(</span>event<span class="token punctuation">.</span>target <span class="token keyword">as</span> HTMLFormElement<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    <span class="token keyword">const</span> bid <span class="token operator">=</span> <span class="token punctuation">{</span>
+<span class="token prefix deleted">-</span>      instrumentId<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>instrumentId<span class="token punctuation">,</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>      instrumentId<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">.</span>instrumentId<span class="token punctuation">,</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>      price<span class="token operator">:</span> <span class="token function">Number</span><span class="token punctuation">(</span>form<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"price"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>      quantity<span class="token operator">:</span> <span class="token function">Number</span><span class="token punctuation">(</span>form<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"quantity"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>
+<span class="token prefix deleted">-</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>isSubmitting <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+<span class="token prefix deleted">-</span>      <span class="token comment">// The micro-frontend knows the app's API route and payload</span>
+<span class="token prefix deleted">-</span>      <span class="token keyword">await</span> api<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">"/orders/bids"</span><span class="token punctuation">,</span> bid<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>      notifications<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bid submitted at </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>bid<span class="token punctuation">.</span>price<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>    <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">{</span>
+<span class="token prefix deleted">-</span>      notifications<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">"Bid could not be submitted"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>    <span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+<span class="token prefix deleted">-</span>      <span class="token keyword">this</span><span class="token punctuation">.</span>isSubmitting <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span>    <span class="token punctuation">}</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> html`
+<span class="token prefix unchanged"> </span>      <span class="token operator">&lt;</span>form <span class="token decorator"><span class="token at operator">@</span><span class="token function">submit</span></span><span class="token operator">=</span>$<span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>#onSubmit<span class="token punctuation">}</span><span class="token operator">></span>
+<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span>label<span class="token operator">></span>
+<span class="token prefix unchanged"> </span>          Bid price
+<span class="token prefix unchanged"> </span>          <span class="token operator">&lt;</span>input name<span class="token operator">=</span><span class="token string">"price"</span> type<span class="token operator">=</span><span class="token string">"number"</span> min<span class="token operator">=</span><span class="token string">"0"</span> step<span class="token operator">=</span><span class="token string">"any"</span> required <span class="token operator">/</span><span class="token operator">></span>
+<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">></span>
+<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span>label<span class="token operator">></span>
+<span class="token prefix unchanged"> </span>          Quantity
+<span class="token prefix unchanged"> </span>          <span class="token operator">&lt;</span>input name<span class="token operator">=</span><span class="token string">"quantity"</span> type<span class="token operator">=</span><span class="token string">"number"</span> min<span class="token operator">=</span><span class="token string">"1"</span> required <span class="token operator">/</span><span class="token operator">></span>
+<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">></span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>        <span class="token operator">&lt;</span>button <span class="token operator">?</span>disabled<span class="token operator">=</span>$<span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>isSubmitting<span class="token punctuation">}</span><span class="token operator">></span>Submit bid<span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">></span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>        <span class="token operator">&lt;</span>button <span class="token operator">?</span>disabled<span class="token operator">=</span>$<span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">.</span>isSubmitting<span class="token punctuation">}</span><span class="token operator">></span>
+<span class="token prefix inserted">+</span>          Submit bid
+<span class="token prefix inserted">+</span>        <span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">></span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>      <span class="token operator">&lt;</span><span class="token operator">/</span>form<span class="token operator">></span>
+<span class="token prefix unchanged"> </span>    `<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
 <h3>An adapter for the shell</h3>
 <p>The code we removed from <code>OrderEntry</code> hasn't gone away, it's moved to the
 adapter for the production shell. This is the only place that knows about the

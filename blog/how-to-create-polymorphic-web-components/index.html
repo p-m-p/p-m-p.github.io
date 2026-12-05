@@ -559,6 +559,32 @@ pre[class*="language-"] {
   cursor: help;
 }
 
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1124,18 +1150,30 @@ component tied to a router so the tab should support this.</p>
 <h2>Layering slots</h2>
 <p>To solve the problem with polymorphism in the tab element a second, named, slot
 around the button replaces it with the provided element.</p>
-<copy-to-clipboard><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">></span></span><span class="token style"><span class="token language-css">
-    <span class="token selector">button</span> <span class="token punctuation">{</span>
-      <span class="token comment">/* button styles */</span>
-    <span class="token punctuation">}</span>
-  </span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span>
-      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
-<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">></span></span></code></pre></copy-to-clipboard>
+<copy-to-clipboard data-text="&lt;template&gt;
+  &lt;style&gt;
+    button {
+      /* button styles */
+    }
+  &lt;/style&gt;
+  &lt;slot name=&quot;button&quot;&gt;
+    &lt;button&gt;
+      &lt;slot&gt;&lt;/slot&gt;
+    &lt;/button&gt;
+  &lt;/slot&gt;
+&lt;/template&gt;"><pre class="language-diff-html"><code class="language-diff-html"><span class="token unchanged language-html"><span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">></span></span><span class="token style"><span class="token language-css">
+<span class="token prefix unchanged"> </span>    <span class="token selector">button</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>      <span class="token comment">/* button styles */</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>  </span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">></span></span>
+</span><span class="token inserted-sign inserted language-html"><span class="token prefix inserted">+</span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+</span><span class="token unchanged language-html"><span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
+</span><span class="token inserted-sign inserted language-html"><span class="token prefix inserted">+</span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
+</span><span class="token unchanged language-html"><span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">></span></span>
+</span></code></pre></copy-to-clipboard>
 <p>Layering the slots in this way allows the element to support either a label for
 the button as before or another element to replace it. This example shows a
 React component implementation of the tab navigation that uses the slot
@@ -1160,19 +1198,33 @@ attribute on a Next.js <a href="https://nextjs.org/docs/app/building-your-applic
 the anchor element. To resolve this an update to the style selector targets the
 slotted element as well as the button using the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::slotted"><code>::slotted()</code></a>
 pseudo-element selector.</p>
-<copy-to-clipboard><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">></span></span><span class="token style"><span class="token language-css">
-    <span class="token selector">button,
-    ::slotted(*)</span> <span class="token punctuation">{</span>
-      <span class="token comment">/* button styles */</span>
-    <span class="token punctuation">}</span>
-  </span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span>
-      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
-    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
-  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
-<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">></span></span></code></pre></copy-to-clipboard>
+<copy-to-clipboard data-text="&lt;template&gt;
+  &lt;style&gt;
+    button,
+    ::slotted(*) {
+      /* button styles */
+    }
+  &lt;/style&gt;
+  &lt;slot name=&quot;button&quot;&gt;
+    &lt;button&gt;
+      &lt;slot&gt;&lt;/slot&gt;
+    &lt;/button&gt;
+  &lt;/slot&gt;
+&lt;/template&gt;"><pre class="language-diff-html"><code class="language-diff-html"><span class="token unchanged language-html"><span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>style</span><span class="token punctuation">></span></span>
+</span><span class="token deleted-sign deleted language-html"><span class="token prefix deleted">-</span>    button {
+</span><span class="token inserted-sign inserted language-html"><span class="token prefix inserted">+</span>    button,
+<span class="token prefix inserted">+</span>    ::slotted(*) {
+</span><span class="token unchanged language-html"><span class="token prefix unchanged"> </span>      /* button styles */
+<span class="token prefix unchanged"> </span>    }
+<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>style</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>slot</span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>slot</span><span class="token punctuation">></span></span>
+<span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">></span></span>
+</span></code></pre></copy-to-clipboard>
 <p>Now the styling applies to any slotted element but the selector may also specify
 certain elements like an anchor or other selectors like a class name.</p>
 <copy-to-clipboard><pre class="language-css"><code class="language-css"><span class="token selector">::slotted(a)</span> <span class="token punctuation">{</span>

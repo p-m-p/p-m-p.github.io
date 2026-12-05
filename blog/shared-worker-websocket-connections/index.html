@@ -559,6 +559,32 @@ pre[class*="language-"] {
   cursor: help;
 }
 
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1165,36 +1191,66 @@ message to the worker indicating whether the document hides or shows.</p>
 <p>The SharedWorker can handle these visibility change messages to close the
 connection when no tab is visible and reopen it when at least one tab becomes
 visible.</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token comment">// Keep track of hidden connections</span>
-<span class="token keyword">let</span> hiddenCount <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<copy-to-clipboard data-text="// Keep track of hidden connections
+let hiddenCount = 0;
 
-<span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"connect"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  <span class="token keyword">const</span> port <span class="token operator">=</span> event<span class="token punctuation">.</span>ports<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-  connections<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>port<span class="token punctuation">)</span><span class="token punctuation">;</span>
+addEventListener(&quot;connect&quot;, (event) =&gt; {
+  const port = event.ports[0];
+  connections.add(port);
 
-  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>socket<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token function">connectSocket</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
+  if (!socket) {
+    connectSocket();
+  }
 
-  port<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"message"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">message</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>type <span class="token operator">===</span> <span class="token string">"disconnect"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-      connections<span class="token punctuation">.</span><span class="token function">delete</span><span class="token punctuation">(</span>port<span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>type <span class="token operator">===</span> <span class="token string">"visibilitychange"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-      <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>hidden<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-        hiddenCount<span class="token operator">++</span><span class="token punctuation">;</span>
-      <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
-        hiddenCount<span class="token operator">--</span><span class="token punctuation">;</span>
-      <span class="token punctuation">}</span>
+  port.addEventListener(&quot;message&quot;, (message) =&gt; {
+    if (message.data.type === &quot;disconnect&quot;) {
+      connections.delete(port);
+    } else if (message.data.type === &quot;visibilitychange&quot;) {
+      if (message.data.hidden) {
+        hiddenCount++;
+      } else {
+        hiddenCount--;
+      }
 
-      <span class="token keyword">if</span> <span class="token punctuation">(</span>hiddenCount <span class="token operator">===</span> connections<span class="token punctuation">.</span>size<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-        socket<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-      <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>socket <span class="token operator">||</span> socket<span class="token punctuation">.</span>readyState <span class="token operator">===</span> WebSocket<span class="token punctuation">.</span><span class="token constant">CLOSED</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-        <span class="token function">connectSocket</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-      <span class="token punctuation">}</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  port<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+      if (hiddenCount === connections.size) {
+        socket.close();
+      } else if (!socket || socket.readyState === WebSocket.CLOSED) {
+        connectSocket();
+      }
+    }
+  });
+  port.start();
+});"><pre class="language-diff-js"><code class="language-diff-js"><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span><span class="token comment">// Keep track of hidden connections</span>
+<span class="token prefix inserted">+</span><span class="token keyword">let</span> hiddenCount <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>
+</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"connect"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  <span class="token keyword">const</span> port <span class="token operator">=</span> event<span class="token punctuation">.</span>ports<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  connections<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>port<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>socket<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token function">connectSocket</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  port<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"message"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">message</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>type <span class="token operator">===</span> <span class="token string">"disconnect"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>      connections<span class="token punctuation">.</span><span class="token function">delete</span><span class="token punctuation">(</span>port<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>type <span class="token operator">===</span> <span class="token string">"visibilitychange"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">if</span> <span class="token punctuation">(</span>message<span class="token punctuation">.</span>data<span class="token punctuation">.</span>hidden<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>        hiddenCount<span class="token operator">++</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>        hiddenCount<span class="token operator">--</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token punctuation">}</span>
+<span class="token prefix inserted">+</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">if</span> <span class="token punctuation">(</span>hiddenCount <span class="token operator">===</span> connections<span class="token punctuation">.</span>size<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>        socket<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>socket <span class="token operator">||</span> socket<span class="token punctuation">.</span>readyState <span class="token operator">===</span> WebSocket<span class="token punctuation">.</span><span class="token constant">CLOSED</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>        <span class="token function">connectSocket</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token punctuation">}</span>
+</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  port<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span></code></pre></copy-to-clipboard>
 <h2>Handling dead connections that never send a disconnect</h2>
 <p>The <code>beforeunload</code> event is not a totally reliable way to detect and close the
 port connection. To ensure the cleanup of closed ports from the connections set,

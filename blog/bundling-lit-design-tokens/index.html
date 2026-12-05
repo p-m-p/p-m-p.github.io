@@ -559,6 +559,32 @@ pre[class*="language-"] {
   cursor: help;
 }
 
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1270,24 +1296,45 @@ them in the component styles implementation:</p>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <p>To provide a better developer experience, the format can provide the component
 with unimplemented properties with an alias as the default value.</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">import</span> <span class="token punctuation">{</span> css <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+<copy-to-clipboard data-text="import { css } from &quot;lit&quot;;
 
-<span class="token comment">// --button-primary-background is open for implementation</span>
-<span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+// --button-primary-background is open for implementation
+export const hostProperties = css`
   :host {
     --primary-background: var(
       --button-primary-background,
       var(--theme-color-primary-background)
     );
   }
-</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+`;
 
-<span class="token keyword">export</span> <span class="token keyword">const</span> primaryBackground <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">var(--primary-background)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+export const primaryBackground = css`var(--primary-background)`;"><pre class="language-diff-js"><code class="language-diff-js"><span class="token unchanged language-js"><span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> css <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+</span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span><span class="token comment">// The hostProperties export contains the host selector with all of the component properties</span>
+</span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span><span class="token comment">// --button-primary-background is open for implementation</span>
+</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css`
+<span class="token prefix unchanged"> </span>  <span class="token operator">:</span>host <span class="token punctuation">{</span>
+</span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token operator">--</span>button<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    <span class="token operator">--</span>primary<span class="token operator">-</span>background<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span>
+<span class="token prefix inserted">+</span>      <span class="token operator">--</span>button<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">)</span>
+<span class="token prefix inserted">+</span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>`<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+</span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span><span class="token comment">// Individual token exports</span>
+<span class="token prefix deleted">-</span><span class="token keyword">export</span> <span class="token keyword">const</span> primaryBackground <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">var(--button-primary-background)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span><span class="token keyword">export</span> <span class="token keyword">const</span> primaryBackground <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">var(--primary-background)</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+</span></code></pre></copy-to-clipboard>
 <p>This makes it possible to override the properties at other levels, such as the
 app root.</p>
-<copy-to-clipboard><pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
-  <span class="token property">--button-primary-background</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span>
-<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<copy-to-clipboard data-text=":root {
+  --button-primary-background: red;
+}"><pre class="language-diff-css"><code class="language-diff-css"><span class="token deleted-sign deleted language-css"><span class="token prefix deleted">-</span><span class="token selector">my-button</span> <span class="token punctuation">{</span>
+</span><span class="token inserted-sign inserted language-css"><span class="token prefix inserted">+</span><span class="token selector">:root</span> <span class="token punctuation">{</span>
+</span><span class="token unchanged language-css"><span class="token prefix unchanged"> </span>  <span class="token property">--button-primary-background</span><span class="token punctuation">:</span> red<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
 <h2>Using the light-dark function for colour schemes</h2>
 <p>To create light and dark themes, each token requires two different values. A few
 approaches exist to structure tokens for different colour schemes, but currently
