@@ -64,17 +64,6 @@ export default [
   },
 
   {
-    files: ["js/**/*.js"],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-      },
-      ecmaVersion: "latest",
-      sourceType: "module",
-    },
-  },
-
-  {
     // Post code samples, which import packages that aren't installed here
     files: ["examples/**/*.{js,jsx}"],
     languageOptions: {

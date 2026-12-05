@@ -186,7 +186,7 @@ have some solid patterns for adding reactivity to our component development.
   https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots
 [dataset]: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
 [code-examples]:
-  https://github.com/p-m-p/p-m-p.github.io/tree/main/js/practical-web-component-reactivity-patterns
+  https://github.com/p-m-p/p-m-p.github.io/tree/main/examples/practical-web-component-reactivity-patterns/demo
 [web-components]:
   https://developer.mozilla.org/en-US/docs/Web/API/Web_components
 [custom-event]: https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent

@@ -27,7 +27,7 @@ This is an Eleventy (11ty) static site generator blog built with:
 - **Content**: Markdown blog posts in `/blog/` directory
 - **Templates**: Nunjucks templates in `/_includes/layouts/`
 - **Data**: Global data files in `/_data/` with Zod schema validation
-- **Assets**: CSS in `/css/`, JavaScript in `/js/`, images in `/img/`
+- **Assets**: CSS in `/css/`, images in `/img/`
 - **Scripts**: Node tooling in `/scripts/` (social card generation, project
   stats)
 - **Examples**: Code samples for posts in `/examples/`, a folder per post or
@@ -36,10 +36,12 @@ This is an Eleventy (11ty) static site generator blog built with:
   `#endregion` comments. Samples are complete files, with any code the post
   doesn't show outside the region, and a region can be split into segments that
   share a name. `{% exampleDiff "<from>", "<to>", "<region>" %}` shows a sample
-  as a diff from an earlier one, for code that builds on a previous sample.
-  ESLint lints the JavaScript and TypeScript samples and Prettier formats them
-  all. Folders with a `package.json` are pnpm workspace packages that
-  `pnpm test` type-checks and tests
+  as a diff from an earlier one, for code that builds on a previous sample. Live
+  demos that a post loads with `script:` in its front matter live in a `demo`
+  folder, which `.eleventy.js` copies to `/js/<post-slug>/`. ESLint lints the
+  JavaScript and TypeScript samples and Prettier formats them all. Folders with
+  a `package.json` are pnpm workspace packages that `pnpm test` type-checks and
+  tests
 - **Output**: Generated site in `/_site/` directory
 
 ### Key Files

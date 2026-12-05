@@ -28,8 +28,11 @@ export default function eleventyConfig(eleventyConfig) {
   // tested
   eleventyConfig.addPlugin(examplesPlugin);
 
-  eleventyConfig.addPassthroughCopy("js");
-  eleventyConfig.addWatchTarget("js");
+  // Live demos that posts load with `script:` in their front matter
+  eleventyConfig.addPassthroughCopy({
+    "examples/practical-web-component-reactivity-patterns/demo":
+      "js/practical-web-component-reactivity-patterns",
+  });
 
   eleventyConfig.addFilter("htmlDateString", (dateObject) => {
     return DateTime.fromJSDate(dateObject, { zone: "utc" }).toFormat(
