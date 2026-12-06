@@ -75,8 +75,9 @@ unit test with a page around it. The tests only mock the responses, which we'll
 come to.
 
 The fake shell services are there for tests to drive and inspect. They show
-notifications as alerts in the page, as the shell does, and the page lets a test
-render order entry and publish a message as another micro-frontend would.
+notifications as alerts in a region labelled Notifications, as the shell does,
+and the page lets a test render order entry and publish a message as another
+micro-frontend would.
 
 {% example "micro-frontends/part-3/harness/main.ts" %}
 
@@ -140,8 +141,8 @@ environment's API and selects it in the instrument list, another micro-frontend.
 
 Using order entry is the same in both tiers, so the specs share a page object
 for it. The driver finds the form by its labels and roles, and the notifications
-by their role, which the harness's fake notifications match. It doesn't know
-which tier it's in.
+by the label of their region, which the harness's fake notifications share. It
+doesn't know which tier it's in.
 
 {% example "micro-frontends/part-3/e2e/order-entry-driver.ts" %}
 
@@ -153,8 +154,9 @@ tier, so it never appears in a spec.
 
 {% example "micro-frontends/part-3/e2e/fixtures.ts" %}
 
-A spec mounts order entry, sets up the state it needs and uses the driver, and
-asserts against what setup returned rather than values it knows in advance.
+The specs cover bid submission, on its success and failure paths. Each one
+mounts order entry, sets up the state it needs and uses the driver, and asserts
+against what setup returned rather than values it knows in advance.
 
 {% example "micro-frontends/part-3/e2e/order-entry.e2e.ts" %}
 
@@ -171,10 +173,11 @@ setup returning the limit, the spec doesn't depend on either value. Tier 1's
 mock data can change to cover a new case without touching the environment, and
 tier 2 reads its data from the environment as it stands.
 
-Some data never agrees. The harness sends a fixed price, so a spec could expect
-order entry to show 101, but in the shell the price keeps changing. The shared
-spec can only expect that a price appears. An assertion that only holds in tier
-1 belongs in a tier 1 spec, not a shared one.
+Some data never agrees. The harness sends a fixed price, but in the deployed app
+the price keeps changing, so a shared spec can't assert one. Showing the price
+doesn't need an end-to-end test anyway: order entry's unit tests and stories
+cover it. The end-to-end specs cover the feature that goes through the backend:
+submitting a bid.
 
 Setup moves the cost rather than removing it. Specs have to use what setup
 returns, and each tier's setup needs data to return. Tier 2 depends on the
