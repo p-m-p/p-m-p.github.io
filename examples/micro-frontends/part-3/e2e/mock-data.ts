@@ -1,4 +1,4 @@
-// harness/mock-data.ts
+// e2e/mock-data.ts
 // What the mocked backend answers with. Only tier 1 uses it, so it can change
 // without touching the deployed environment.
 export const mockData = {

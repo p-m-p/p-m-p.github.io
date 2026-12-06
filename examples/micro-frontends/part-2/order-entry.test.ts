@@ -1,7 +1,7 @@
-import { api, emit } from "@shell/api";
+import { api } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { LitElement } from "lit";
 import type { OrderEntry, OrderEntryPrice } from "./order-entry/elements";
 import "./order-entry/elements";
@@ -10,6 +10,21 @@ import { mountOrderEntry } from "./shell-adapter/mount-order-entry";
 const container = document.createElement("div");
 document.body.append(container);
 let unmount: () => void;
+
+// Stands in for the backend: bids succeed, and tests send prices with
+// `sendPrice`
+const streams = new Set<(data: unknown) => void>();
+function sendPrice(tick: { instrumentId: string; price: number }) {
+  for (const listener of streams) listener(tick);
+}
+
+beforeEach(() => {
+  vi.spyOn(api, "post").mockResolvedValue({});
+  vi.spyOn(api, "stream").mockImplementation((_url, listener) => {
+    streams.add(listener as (data: unknown) => void);
+    return () => streams.delete(listener as (data: unknown) => void);
+  });
+});
 
 afterEach(() => {
   unmount?.();
@@ -52,8 +67,8 @@ function submit(form: HTMLFormElement) {
 test("shows the price of the selected instrument", async () => {
   const { price } = await render();
 
-  emit("/prices", { instrumentId: "VOD.L", price: 101 });
-  emit("/prices", { instrumentId: "BARC.L", price: 55 });
+  sendPrice({ instrumentId: "VOD.L", price: 101 });
+  sendPrice({ instrumentId: "BARC.L", price: 55 });
 
   await expect.poll(price).toBe("101");
 });
@@ -62,8 +77,8 @@ test("only updates the price element when the price changes", async () => {
   const { orderEntry, price } = await render();
   const orderEntryUpdates = countUpdates(orderEntry);
 
-  emit("/prices", { instrumentId: "VOD.L", price: 101 });
-  emit("/prices", { instrumentId: "VOD.L", price: 102 });
+  sendPrice({ instrumentId: "VOD.L", price: 101 });
+  sendPrice({ instrumentId: "VOD.L", price: 102 });
   await expect.poll(price).toBe("102");
 
   expect(orderEntryUpdates()).toBe(0);
@@ -73,10 +88,10 @@ test("ignores prices for an instrument that's no longer selected", async () => {
   const { price } = await render();
 
   messages.publish("instrument-selected", { instrumentId: "BARC.L" });
-  emit("/prices", { instrumentId: "VOD.L", price: 101 });
+  sendPrice({ instrumentId: "VOD.L", price: 101 });
   await expect.poll(price).toBe("–");
 
-  emit("/prices", { instrumentId: "BARC.L", price: 55 });
+  sendPrice({ instrumentId: "BARC.L", price: 55 });
   await expect.poll(price).toBe("55");
 });
 
@@ -129,7 +144,7 @@ test("stops listening to the shell when unmounted", async () => {
   const output = price;
   unmount();
 
-  emit("/prices", { instrumentId: "VOD.L", price: 101 });
+  sendPrice({ instrumentId: "VOD.L", price: 101 });
   messages.publish("instrument-selected", { instrumentId: "BARC.L" });
 
   expect(container.children).toHaveLength(0);

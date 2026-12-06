@@ -1,7 +1,7 @@
 import { api } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { OrderEntry } from "./order-entry/order-entry";
 import "./order-entry/order-entry";
 import { mountOrderEntry } from "./shell-adapter/mount-order-entry";
@@ -9,6 +9,11 @@ import { mountOrderEntry } from "./shell-adapter/mount-order-entry";
 const container = document.createElement("div");
 document.body.append(container);
 let unmount: () => void;
+
+// Stands in for the backend, so bids succeed unless a test says otherwise
+beforeEach(() => {
+  vi.spyOn(api, "post").mockResolvedValue({});
+});
 
 afterEach(() => {
   unmount?.();

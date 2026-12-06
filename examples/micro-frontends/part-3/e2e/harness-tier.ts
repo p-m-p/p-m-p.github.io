@@ -1,12 +1,14 @@
 // e2e/harness-tier.ts
 import type { Page } from "@playwright/test";
-import { mockData } from "../harness/mock-data";
+import { mockBackend } from "./mock-backend";
+import { mockData } from "./mock-data";
 import type { Tier } from "./tier";
 
 // Tier 1: order entry in the test harness, with the harness adapter and a
 // mocked backend
 export const harnessTier = (page: Page): Tier => ({
   async mount() {
+    await mockBackend(page);
     await page.goto("/");
     await page.evaluate(() => globalThis.harness.mount());
   },

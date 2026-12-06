@@ -1,25 +1,28 @@
-// A fake of the shell's REST API client. Tests replace `post` with a spy and
-// push data to streams with `emit`.
-const streams = new Map<string, Set<(data: unknown) => void>>();
-
+// A stand-in for the shell's REST client. Requests go over HTTP and streams
+// over WebSockets, like the real client, so tests mock the backend rather than
+// the client.
 export const api = {
-  async post(_url: string, _body: unknown): Promise<unknown> {
-    return {};
+  async post(url: string, body: unknown): Promise<unknown> {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error(`POST ${url} responded with ${response.status}`);
+    }
+    return response.json();
   },
 
   stream<T>(url: string, listener: (data: T) => void) {
-    const listeners = streams.get(url) ?? new Set();
-    listeners.add(listener as (data: unknown) => void);
-    streams.set(url, listeners);
-    return () => {
-      listeners.delete(listener as (data: unknown) => void);
-    };
+    const socketUrl = new URL(url, location.href);
+    socketUrl.protocol = socketUrl.protocol.replace("http", "ws");
+    const socket = new WebSocket(socketUrl);
+    socket.addEventListener("message", (event: MessageEvent<string>) =>
+      listener(JSON.parse(event.data) as T),
+    );
+    return () => socket.close();
   },
 };
 
 export type Api = typeof api;
-
-export function emit(url: string, data: unknown) {
-  const listeners = streams.get(url) ?? [];
-  for (const listener of listeners) listener(data);
-}

@@ -24,10 +24,10 @@ The shell adapter turns the shell's REST API into those services. Storybook and
 the test harness can supply their own.
 
 In this post we'll write those two adapters. Storybook gets services that never
-touch a network, and the test harness gets the shell's services pointed at a
-mocked backend. Then we'll write end-to-end specs that run against both the
-harness and the deployed app, with setup functions that let each tier use its
-own test data, and look at what that costs.
+touch a network, and the test harness runs the app's services against a mocked
+backend. Then we'll write end-to-end specs that run against both the harness and
+the deployed app, with setup functions that let each tier use its own test data,
+and look at what that costs.
 
 ## Storybook without a backend
 
@@ -55,41 +55,24 @@ useful when working on the price element in isolation.
 A story can't drift from the real behaviour, because it doesn't have a copy of
 it. If `submitBid` changes, the stories change with it.
 
-## Sharing services between hosts
+## The test harness
 
-The test harness should exercise as much of the real code as it can, including
-the services that call the backend. In part 2 those services lived in the shell
-adapter, so the first step is to move them into a module of their own.
-
-{% exampleDiff "micro-frontends/part-2/shell-adapter/mount-order-entry.ts", "micro-frontends/part-3/shell-adapter/mount-order-entry.ts" %}
-
-The services take the REST client as an argument, so a host can give them a
-client for whichever backend it uses.
+The harness is a page that runs order entry on its own, with the same services
+as the app. These are the services the shell adapter defined inline in part 2,
+moved into a module of their own so the harness runs the same code rather than a
+copy.
 
 {% example "micro-frontends/part-3/services/order-entry-services.ts" %}
 
-## The test harness
-
-The harness is a page that runs order entry on its own, with a mocked backend
-and fake shell services. The mocked backend is a REST client with the same
-interface as the shell's, and it answers from mock data that only the harness
-uses.
-
-{% example "micro-frontends/part-3/harness/mock-data.ts" %}
-
-It sends each instrument's price on a steady tick and rejects a bid over the
-instrument's quantity limit with a 422, like the real orders service.
-
-{% example "micro-frontends/part-3/harness/backend.ts" %}
-
-The harness adapter is the shell adapter with the backend and the shell services
-swapped.
+The harness adapter is then the shell adapter with the shell services swapped.
 
 {% exampleDiff "micro-frontends/part-3/shell-adapter/mount-order-entry.ts", "micro-frontends/part-3/harness/mount-order-entry.ts" %}
 
-The services between the two adapters are the same code, so a test against the
-harness exercises the code that the shell runs. The difference is the backend
-behind them and the shell services around them.
+Everything apart from the shell services is the app's code: order entry, its
+services and the shell's REST client, which makes real requests over the
+network. A test against the harness runs the same code as the app, so it isn't a
+unit test with a page around it. The tests only mock the responses, which we'll
+come to.
 
 The fake shell services are there for tests to drive and inspect. They show
 notifications as alerts in the page, as the shell does, and the page lets a test
@@ -108,11 +91,20 @@ two tiers:
   It's slower and depends on an environment, so it runs after a deployment.
 
 Both tiers test the same behaviour, so they should share the same specs. Tier 1
-runs order entry with the harness adapter, and tier 2 runs the deployed app as
-it is, with nothing swapped in. The tiers only differ in how they get order
-entry on screen and how they set up the state a spec starts from, and each tier
-provides those two things. `mount` renders order entry in the harness or
-navigates to it in the app, and setup functions prepare the state.
+runs order entry with the harness adapter, and tier 2 runs the deployed app with
+nothing swapped in. The tiers only differ in how they get order entry on screen
+and how they set up the state a spec starts from, and each tier provides those
+two things. `mount` renders order entry in the harness or navigates to it in the
+app, and setup functions prepare the state.
+
+<copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" class="ctc-image">
+  <figure>
+    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with mount and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services">
+    <figcaption>
+      One spec, two tiers: each tier mounts order entry and sets up its own data
+    </figcaption>
+  </figure>
+</copy-to-clipboard>
 
 {% example "micro-frontends/part-3/e2e/tier.ts" %}
 
@@ -122,11 +114,23 @@ returns what the spec needs to know about it, such as the instrument and its
 quantity limit. The tiers don't have to share data, as long as each one can say
 what data it used.
 
-In the harness, mounting renders order entry on the harness page. The instrument
-comes from the mock data, and selecting it publishes the message through the
-fake shell services.
+In the harness, mounting mocks the backend and renders order entry on the
+harness page. The instrument comes from the mock data, and selecting it
+publishes the message through the fake shell services.
 
 {% example "micro-frontends/part-3/e2e/harness-tier.ts" %}
+
+The mocked backend answers the harness's requests at the network, with
+Playwright's routing, so the requests leave the page as they do in the app. It
+answers from mock data that only tier 1 uses.
+
+{% example "micro-frontends/part-3/e2e/mock-data.ts" %}
+
+It returns proper responses, a 201 for a bid or a 422 with an error code over
+the quantity limit, like the real orders service, and streams each instrument's
+price on a steady tick.
+
+{% example "micro-frontends/part-3/e2e/mock-backend.ts" %}
 
 In the shell, mounting navigates to the page that order entry is on. Setup picks
 an instrument the environment has, gets its quantity limit from the
@@ -141,14 +145,15 @@ which tier it's in.
 
 {% example "micro-frontends/part-3/e2e/order-entry-driver.ts" %}
 
-Playwright fixtures give each spec the tier and the driver. Each tier is a
-Playwright project that sets the `tierName` option and the URL to test against,
-so the harness project runs on every change and the shell project runs against a
-deployed environment.
+Playwright fixtures give each spec `mount` and `setup` for the tier it's running
+in, and the driver. Each tier is a Playwright project that sets the `tierName`
+option and the URL to test against, so the harness project runs on every change
+and the shell project runs against a deployed environment. The fixtures pick the
+tier, so it never appears in a spec.
 
 {% example "micro-frontends/part-3/e2e/fixtures.ts" %}
 
-A spec mounts order entry and sets up the tier, then uses the driver, and
+A spec mounts order entry, sets up the state it needs and uses the driver, and
 asserts against what setup returned rather than values it knows in advance.
 
 {% example "micro-frontends/part-3/e2e/order-entry.e2e.ts" %}
@@ -156,8 +161,8 @@ asserts against what setup returned rather than values it knows in advance.
 ## Test data in each tier
 
 The same specs run in both tiers, so their assertions have to hold against the
-mocked backend and the real one. Ports make it free to swap the backend behind
-order entry, but they don't make the data behind each backend agree.
+mocked backend and the real one. Swapping the backend behind order entry is
+free, but it doesn't make the data behind each backend agree.
 
 Setup is what makes that work. A spec that submitted a bid over a quantity limit
 of 1,000 would pass in tier 1 and fail in tier 2 the day the environment's limit
