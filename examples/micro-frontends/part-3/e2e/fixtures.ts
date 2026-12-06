@@ -1,18 +1,26 @@
 // e2e/fixtures.ts
 import { test as base } from "@playwright/test";
-import { harnessDriver } from "./harness-driver";
-import type { OrderEntryDriver } from "./port";
-import { shellDriver } from "./shell-driver";
+import { harnessTier } from "./harness-tier";
+import { orderEntryDriver } from "./order-entry-driver";
+import type { Tier } from "./tier";
+import { shellTier } from "./shell-tier";
 
-export type Tier = "harness" | "shell";
+export type TierName = "harness" | "shell";
 
-const drivers = { harness: harnessDriver, shell: shellDriver };
+const tiers = { harness: harnessTier, shell: shellTier };
 
-export const test = base.extend<{ tier: Tier; orderEntry: OrderEntryDriver }>({
+export const test = base.extend<{
+  tierName: TierName;
+  tier: Tier;
+  orderEntry: ReturnType<typeof orderEntryDriver>;
+}>({
   // Each Playwright project sets the tier its specs run in
-  tier: ["harness", { option: true }],
-  orderEntry: async ({ page, tier }, use) => {
-    await use(drivers[tier](page));
+  tierName: ["harness", { option: true }],
+  tier: async ({ page, tierName }, use) => {
+    await use(tiers[tierName](page));
+  },
+  orderEntry: async ({ page }, use) => {
+    await use(orderEntryDriver(page));
   },
 });
 

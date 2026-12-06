@@ -2,8 +2,8 @@
 title: Developing and testing micro-frontends in isolation
 description:
   With order entry defined once, Storybook and a test harness only need adapters
-  of their own, and a test port runs the same end-to-end specs against the
-  harness and the deployed shell, as long as the test data behind them agrees.
+  of their own, and the same end-to-end specs run against the harness and the
+  deployed app, with setup functions that let each tier use its own data.
 date: 2026-11-11
 draft: true
 tags:
@@ -25,10 +25,9 @@ the test harness can supply their own.
 
 In this post we'll write those two adapters. Storybook gets services that never
 touch a network, and the test harness gets the shell's services pointed at a
-mocked backend. Then we'll apply the same pattern to end-to-end tests, with a
-test port that lets one set of specs run against the harness and the deployed
-shell, and look at the cost that comes with it: keeping the test data behind
-each tier in step.
+mocked backend. Then we'll write end-to-end specs that run against both the
+harness and the deployed app, with setup functions that let each tier use its
+own test data, and look at what that costs.
 
 ## Storybook without a backend
 
@@ -73,9 +72,13 @@ client for whichever backend it uses.
 
 The harness is a page that runs order entry on its own, with a mocked backend
 and fake shell services. The mocked backend is a REST client with the same
-interface as the shell's, and it answers from a set of test data. It sends a
-price for each instrument and rejects a bid over the quantity limit with a 422,
-like the real orders service.
+interface as the shell's, and it answers from mock data that only the harness
+uses.
+
+{% example "micro-frontends/part-3/harness/mock-data.ts" %}
+
+It sends each instrument's price on a steady tick and rejects a bid over the
+instrument's quantity limit with a 422, like the real orders service.
 
 {% example "micro-frontends/part-3/harness/backend.ts" %}
 
@@ -88,9 +91,9 @@ The services between the two adapters are the same code, so a test against the
 harness exercises the code that the shell runs. The difference is the backend
 behind them and the shell services around them.
 
-The fake shell services are there for tests to drive and inspect. They add
-notifications to a list in the page, where a test can find them, and the page
-lets a test publish a message as another micro-frontend would.
+The fake shell services are there for tests to drive and inspect. They show
+notifications as alerts in the page, as the shell does, and the page lets a test
+render order entry and publish a message as another micro-frontend would.
 
 {% example "micro-frontends/part-3/harness/main.ts" %}
 
@@ -104,80 +107,81 @@ two tiers:
 - **Tier 2:** order entry inside the deployed shell, against the real services.
   It's slower and depends on an environment, so it runs after a deployment.
 
-Both tiers test the same behaviour, so they should share the same specs. That's
-the same problem order entry had with its hosts, and it has the same solution: a
-port for the specs to use, with an adapter for each tier.
+Both tiers test the same behaviour, so they should share the same specs. Tier 1
+runs order entry with the harness adapter, and tier 2 runs the deployed app as
+it is, with nothing swapped in. The tiers only differ in how they get order
+entry on screen and how they set up the state a spec starts from, and each tier
+provides those two things. `mount` renders order entry in the harness or
+navigates to it in the app, and setup functions prepare the state.
 
-<copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-port.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-port.png" alt="Diagram showing one end-to-end spec using a test port with mount and setup functions, fulfilled by a tier 1 harness adapter with seeded mocks and a tier 2 shell adapter using the deployed shell">
-    <figcaption>
-      One spec, two tiers: each tier is an adapter behind the test port
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+{% example "micro-frontends/part-3/e2e/tier.ts" %}
 
-The test port describes what a spec needs from order entry. It mounts order
-entry, sets up the state a spec starts from and finds the notifications the user
-sees.
+The setup functions are what let the specs run in both tiers. Each one does
+whatever the tier needs to reach a state, such as selecting an instrument, and
+returns what the spec needs to know about it, such as the instrument and its
+quantity limit. The tiers don't have to share data, as long as each one can say
+what data it used.
 
-{% example "micro-frontends/part-3/e2e/port.ts" %}
+In the harness, mounting renders order entry on the harness page. The instrument
+comes from the mock data, and selecting it publishes the message through the
+fake shell services.
 
-A spec uses the port through a Playwright fixture, and finds order entry's form
-by its labels and roles, which are the same in both tiers.
+{% example "micro-frontends/part-3/e2e/harness-tier.ts" %}
 
-{% example "micro-frontends/part-3/e2e/order-entry.e2e.ts" %}
+In the shell, mounting navigates to the page that order entry is on. Setup picks
+an instrument the environment has, gets its quantity limit from the
+environment's API and selects it in the instrument list, another micro-frontend.
 
-Each tier has a driver that implements the port. In the harness, mounting opens
-the harness page, and selecting an instrument publishes the message through the
-fake shell services. In the shell, mounting drags order entry into the
-workspace, and selecting an instrument clicks it in the instrument list, another
-micro-frontend.
+{% example "micro-frontends/part-3/e2e/shell-tier.ts" %}
 
-{% example "micro-frontends/part-3/e2e/harness-driver.ts" %}
+Using order entry is the same in both tiers, so the specs share a page object
+for it. The driver finds the form by its labels and roles, and the notifications
+by their role, which the harness's fake notifications match. It doesn't know
+which tier it's in.
 
-{% example "micro-frontends/part-3/e2e/shell-driver.ts" %}
+{% example "micro-frontends/part-3/e2e/order-entry-driver.ts" %}
 
-The fixture picks the driver for the tier. Each tier is a Playwright project
-that sets the `tier` option and the URL to test against, so the harness project
-runs on every change and the shell project runs against a deployed environment.
+Playwright fixtures give each spec the tier and the driver. Each tier is a
+Playwright project that sets the `tierName` option and the URL to test against,
+so the harness project runs on every change and the shell project runs against a
+deployed environment.
 
 {% example "micro-frontends/part-3/e2e/fixtures.ts" %}
 
-## Keeping test data in step
+A spec mounts order entry and sets up the tier, then uses the driver, and
+asserts against what setup returned rather than values it knows in advance.
+
+{% example "micro-frontends/part-3/e2e/order-entry.e2e.ts" %}
+
+## Test data in each tier
 
 The same specs run in both tiers, so their assertions have to hold against the
 mocked backend and the real one. Ports make it free to swap the backend behind
 order entry, but they don't make the data behind each backend agree.
 
-Prices show the problem. The harness streams a fixed price, so a spec could
-expect order entry to show 101. In the shell the price keeps changing, so the
-shared spec can only expect that a price appears. An assertion that only holds
-in tier 1 belongs in a tier 1 spec, not a shared one.
+Setup is what makes that work. A spec that submitted a bid over a quantity limit
+of 1,000 would pass in tier 1 and fail in tier 2 the day the environment's limit
+changed, and keeping mocks in line with an environment by hand drifts. With
+setup returning the limit, the spec doesn't depend on either value. Tier 1's
+mock data can change to cover a new case without touching the environment, and
+tier 2 reads its data from the environment as it stands.
 
-Rules are harder, because both tiers have to agree on them. A bid over the
-quantity limit gets a 422 from the orders service. If the limit in the mocked
-backend is different from the environment's, the same spec passes in one tier
-and fails in the other. Mocks kept in line with an environment by hand drift as
-soon as someone changes either one.
+Some data never agrees. The harness sends a fixed price, so a spec could expect
+order entry to show 101, but in the shell the price keeps changing. The shared
+spec can only expect that a price appears. An assertion that only holds in tier
+1 belongs in a tier 1 spec, not a shared one.
 
-Instead, define the test data once.
-
-{% example "micro-frontends/part-3/test-data.ts" %}
-
-The mocked backend reads its prices and quantity limit from it, the deployment
-sets up the environment from it, and the spec reads the limit from it to submit
-a bid just over it. A change to the limit is one change, and it applies to the
-mocks, the environment and the assertion together. The test data becomes a
-contract between the tiers, so changing the environment outside of it breaks
-tier 2, which is what you want to find out.
+Setup moves the cost rather than removing it. Specs have to use what setup
+returns, and each tier's setup needs data to return. Tier 2 depends on the
+environment having an instrument it can use and an API that reports its limits,
+and a spec that needs a new kind of state needs a setup function in every tier.
 
 ## What's next
 
 Order entry now runs in three hosts with an adapter for each, and its end-to-end
-specs run in two tiers with a driver for each. The trade-off is more
-indirection: a port and an adapter for every host, a driver for every tier, and
-test data that both tiers depend on.
+specs run in two tiers through one driver. The trade-off is more indirection: a
+port and an adapter for every host, and a mount and setup functions for every
+tier.
 
 The test harness is also where everything converges. Every action, state change
 and request goes through a port, so the harness sees everything. In part 4 we'll

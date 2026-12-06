@@ -1,0 +1,15 @@
+// e2e/tier.ts
+// How the specs reach order entry in a tier
+export interface Tier {
+  // Gets order entry on screen: rendering it in the harness, or navigating to
+  // it in the deployed app
+  mount: () => Promise<void>;
+  // Prepare the tier for a spec and return what the spec needs to know, so
+  // each tier can use its own data
+  setup: {
+    instrumentSelected: () => Promise<{
+      instrumentId: string;
+      maxQuantity: number;
+    }>;
+  };
+}

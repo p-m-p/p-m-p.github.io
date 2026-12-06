@@ -3,11 +3,12 @@ import type { ShellServices } from "../micro-frontend/port";
 
 const topics = new Map<string, Set<(message: unknown) => void>>();
 
-// Shows notifications in the page, where tests can find them
+// Shows notifications as alerts in the page, as the shell does
 function notify(message: string) {
-  const item = document.createElement("li");
-  item.textContent = message;
-  document.querySelector("#notifications")!.append(item);
+  const alert = document.createElement("p");
+  alert.role = "alert";
+  alert.textContent = message;
+  document.body.append(alert);
 }
 
 // Fake shell services that tests drive and inspect through the page

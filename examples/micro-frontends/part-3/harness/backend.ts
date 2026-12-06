@@ -1,22 +1,35 @@
 // harness/backend.ts
 import type { Api } from "@shell/api";
 import type { Bid } from "../order-entry/port";
-import { testData } from "../test-data";
+import { mockData } from "./mock-data";
 
-// A REST client for a mocked backend that answers from the test data
+const findInstrument = (instrumentId: string) =>
+  mockData.instruments.find(
+    (instrument) => instrument.instrumentId === instrumentId,
+  );
+
+// A REST client for a mocked backend that answers from the mock data
 export const backend: Api = {
   async post(url: string, body: unknown) {
-    const { quantity } = body as Bid;
-    if (url === "/orders/bids" && quantity > testData.limits.maxQuantity) {
+    const { instrumentId, quantity } = body as Bid;
+    const instrument = findInstrument(instrumentId);
+    if (
+      url === "/orders/bids" &&
+      (!instrument || quantity > instrument.maxQuantity)
+    ) {
       throw new Error("422 Unprocessable Content");
     }
     return {};
   },
 
   stream<T>(url: string, listener: (data: T) => void) {
-    if (url === "/prices") {
-      for (const tick of testData.prices) listener(tick as T);
-    }
-    return () => {};
+    if (url !== "/prices") return () => {};
+    // Sends every instrument's price on a steady tick, like a live stream
+    const timer = setInterval(() => {
+      for (const { instrumentId, price } of mockData.instruments) {
+        listener({ instrumentId, price } as T);
+      }
+    }, 100);
+    return () => clearInterval(timer);
   },
 };
