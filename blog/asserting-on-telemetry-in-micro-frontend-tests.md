@@ -23,10 +23,12 @@ each. Its end-to-end specs ran in two tiers: the harness against a mocked
 backend, and the deployed app against the real one.
 
 One thing outside order entry still isn't behind the port: telemetry. In this
-post we'll add it. In the deployed app, order entry's spans join the app's
-traces, so load testing shows slow rendering in order entry as part of a full
-trace. In the harness, the same spans stay in the page, and the specs assert
-them against performance budgets and error codes.
+post we'll add it. In the deployed app, order entry's spans go to the collector
+with the rest of the app's: a bid's trace runs from order entry to the backend,
+with the renders it caused linked to it, so load testing shows slow rendering in
+order entry next to the rest of the request. In the harness, the same spans stay
+in the page, and the specs assert them against performance budgets and error
+codes.
 
 ## Everything outside the micro-frontend is a port
 
@@ -63,11 +65,11 @@ in flight at once don't share a span.
 {% example "micro-frontends/part-4/micro-frontend/create.ts", "trace-actions" %}
 
 `StoreController` from part 2 already only updates an element when its slice of
-the state changes, so it starts a span for that update and ends it when the
-update completes. The render span is linked to the span that caused the change
-rather than being its child: Lit batches changes into one update, so one render
-can have several causes, and a render can outlast the action that caused it. A
-price tick has no span behind it, so its render span has no links.
+the state changes, so it starts a span when it requests an update and ends it
+once the element has rendered. The render span is linked to the span that caused
+the change rather than being its child: Lit batches changes into one update, so
+one render can have several causes, and a render can outlast the action that
+caused it. A price tick has no span behind it, so its render span has no links.
 
 {% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
 
@@ -88,12 +90,12 @@ shell exports it to the collector with the rest of the app's.
 
 {% exampleDiff "micro-frontends/part-3/shell-adapter/mount-order-entry.ts", "micro-frontends/part-4/shell-adapter/mount-order-entry.ts" %}
 
-The action's span is active while the action runs, so the shell's REST client
-sends the trace context with its requests, and the spans from the backend join
-the same trace. In tier 2 a bid is one trace from the click, through order
-entry's render spans, to the orders service. Under load testing, a slow render
-shows up in that trace next to the time spent in the backend, as part of order
-entry.
+The action's span is active when the action makes its request, so the shell's
+REST client sends the trace context with it, and the spans from the backend join
+the same trace. In tier 2 a bid is one trace from order entry's action to the
+orders service, and the renders it caused are linked to it. Under load testing,
+a slow render is one link away from the bid that caused it, next to the time
+spent in the backend.
 
 The harness keeps the telemetry in the page instead, for the specs to read.
 
@@ -142,8 +144,8 @@ the backend is mocked, so the budgets aren't a measure of how fast order entry
 is for a user. They catch the change that makes a render ten times slower, not
 ten per cent slower.
 
-Render spans can also be counted, which is exact and never flaky. A price tick
-should update the price element and not the form.
+Render spans can also be counted, which is exact, so it isn't flaky the way
+timings are. A price tick should update the price element and not the form.
 
 {% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "performance" %}
 

@@ -32,13 +32,8 @@ export class StoreController<
       if (cause) this.#render.addLink(cause);
       return;
     }
-    const render = telemetry.startSpan(`${this.host.localName}.render`, {
+    this.#render = telemetry.startSpan(`${this.host.localName}.render`, {
       links: cause ? [cause] : [],
-    });
-    this.#render = render;
-    void this.host.updateComplete.then(() => {
-      render.end();
-      this.#render = undefined;
     });
   }
 
@@ -58,6 +53,12 @@ export class StoreController<
       this.#traceRender(telemetry, cause);
       this.host.requestUpdate();
     });
+  }
+
+  // Ends the span once the element has rendered
+  hostUpdated() {
+    this.#render?.end();
+    this.#render = undefined;
   }
 
   hostDisconnected() {

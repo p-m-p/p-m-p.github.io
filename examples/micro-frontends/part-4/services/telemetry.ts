@@ -2,6 +2,7 @@
 import {
   context,
   propagation,
+  ROOT_CONTEXT,
   SpanStatusCode,
   trace,
   type Counter,
@@ -50,10 +51,12 @@ export function createTelemetry({
 
   return {
     startSpan(name, { attributes, links = [] } = {}) {
-      const otelSpan = tracer.startSpan(name, {
-        attributes,
-        links: links.map((span) => link(span)),
-      });
+      // The port relates spans with links, never as parent and child
+      const otelSpan = tracer.startSpan(
+        name,
+        { attributes, links: links.map((span) => link(span)) },
+        ROOT_CONTEXT,
+      );
       const span: Span = {
         setAttribute: (key, value) => otelSpan.setAttribute(key, value),
         addLink: (cause) => otelSpan.addLink(link(cause)),

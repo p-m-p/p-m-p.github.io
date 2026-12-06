@@ -11,8 +11,9 @@ Telemetry is the last thing outside order entry to go behind the port. Once it
 does:
 
 - **Tier 2 (deployed app):** the shell's adapter exports spans to the collector
-  as usual. A trace runs from order entry's spans through the backend, so load
-  testing surfaces slow rendering in order entry as part of the full trace.
+  as usual. A bid's trace runs from order entry's action through the backend,
+  with the renders it caused linked to it, so load testing surfaces slow
+  rendering in order entry next to the rest of the request.
 - **Tier 1 (harness):** the same spans are collected in the page, and specs
   assert them against budgets to catch major performance regressions before
   anything is deployed.
@@ -86,12 +87,13 @@ error code) with the smallest addition.
   awaiting asynchronous actions and recording an error on a throw.
 - An action's `setState` carries its span. The store passes the span that caused
   a change to its listeners.
-- `StoreController` starts a render span (`order-entry.render`, with the element's
-  tag as an attribute) when its slice changes, and ends it at `updateComplete`.
-  A render span is linked to the spans that caused it rather than being their
-  child: Lit batches changes into one update, so one render can have several
-  causes, and a render can outlast the action that caused it. A price tick from
-  `connect` has no causing span, so its render span has no links.
+- `StoreController` starts a render span (`order-entry.render`, with the
+  element's tag as an attribute) when its slice changes, and ends it at
+  `updateComplete`. A render span is linked to the spans that caused it rather
+  than being their child: Lit batches changes into one update, so one render can
+  have several causes, and a render can outlast the action that caused it. A
+  price tick from `connect` has no causing span, so its render span has no
+  links.
 - Order entry's own code can call `startSpan` directly; the post doesn't need an
   example beyond mentioning it.
 
@@ -112,8 +114,8 @@ error code) with the smallest addition.
 - Telemetry specs run in the harness project only. A `spans` fixture reads
   `harness.spans()`. The part 3 bid submission specs stay tier-agnostic.
 - **Traces:** submitting a bid produces `order-entry.submitBid` with the
-  instrument attribute, OK status, a render span linked to it, and a request to the
-  mocked backend carrying the same trace ID.
+  instrument attribute, OK status, a render span linked to it, and a request to
+  the mocked backend carrying the same trace ID.
 - **Performance:** budgets in one object keyed by span name, generous (for
   example 500 ms for `submitBid` with the mocked backend, 50 ms per render).
   Render counts next to them: a price tick produces a render span for

@@ -79,3 +79,15 @@ test("counts with attributes", async () => {
     value: 2,
   });
 });
+
+test("doesn't parent a span to the span that's running", async () => {
+  const { telemetry, spanExporter } = inMemoryTelemetry();
+
+  const action = telemetry.startSpan("action");
+  action.run(() => telemetry.startSpan("render", { links: [action] }).end());
+  action.end();
+  await telemetry.flush();
+
+  const [render] = spanExporter.getFinishedSpans();
+  expect(render.parentSpanContext).toBeUndefined();
+});

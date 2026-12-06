@@ -17,9 +17,13 @@ const context = createContext<MicroFrontendPort<State, Actions>>(
   Symbol("test"),
 );
 
+// Runs whenever <test-a> renders
+let onRenderA: (() => void) | undefined;
+
 class TestA extends LitElement {
   store = new StoreController(this, context, ({ a }) => ({ a }));
   render() {
+    onRenderA?.();
     return html`${this.store.state.a}`;
   }
 }
@@ -65,6 +69,7 @@ let unmount: (() => void) | undefined;
 
 afterEach(() => {
   unmount?.();
+  onRenderA = undefined;
 });
 
 async function render() {
@@ -181,4 +186,18 @@ test("starts a render span with no links for a change from connect", async () =>
 
   const [render_] = renderSpans(telemetry.spans);
   expect(render_).toMatchObject({ name: "test-b.render", links: [] });
+});
+
+test("keeps a render span open until the element has rendered", async () => {
+  const { telemetry, actions, a } = await render();
+  let openWhileRendering: boolean | undefined;
+  onRenderA = () => {
+    openWhileRendering = !renderSpans(telemetry.spans).at(-1)?.ended;
+  };
+
+  actions.setA(1);
+  await a.updateComplete;
+
+  expect(openWhileRendering).toBe(true);
+  expect(renderSpans(telemetry.spans).at(-1)?.ended).toBe(true);
 });
