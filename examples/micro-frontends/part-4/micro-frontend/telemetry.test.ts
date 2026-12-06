@@ -87,7 +87,7 @@ async function render() {
   return { telemetry, actions: a.store.actions, a, b };
 }
 
-const renderSpans = (spans: { name: string }[]) =>
+const renderSpans = <T extends { name: string }>(spans: T[]) =>
   spans.filter(({ name }) => name.endsWith(".render"));
 
 test("wraps each action in a span that ends when it resolves", async () => {
@@ -106,7 +106,7 @@ test("wraps each action in a span that ends when it resolves", async () => {
 test("ends an action's span with an error when it rejects", async () => {
   const { telemetry, actions } = await render();
 
-  await actions.fail().catch(() => {});
+  await expect(actions.fail()).rejects.toThrow();
 
   expect(telemetry.spans[0]).toMatchObject({
     name: "test-root.fail",

@@ -9,6 +9,12 @@
   },
   "dependencies": {
     "@lit/context": "^1.1.6",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/core": "^3.1.2",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "lit": "^3.3.3"
   },
   "devDependencies": {

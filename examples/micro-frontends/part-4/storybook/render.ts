@@ -14,6 +14,19 @@ export const shell: ShellServices = {
     error: action("notifications.error"),
   },
   messages: { subscribe: () => () => {} },
+  telemetry: {
+    startSpan(name) {
+      action("telemetry.span")(name);
+      return {
+        setAttribute: () => {},
+        addLink: () => {},
+        error: action(`telemetry.span ${name} error`),
+        end: () => {},
+        run: (callback) => callback(),
+      };
+    },
+    count: action("telemetry.count"),
+  },
 };
 
 let unmount: (() => void) | undefined;

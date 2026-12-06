@@ -37,7 +37,7 @@ export function recordingTelemetry() {
         end: () => {
           record.ended = true;
         },
-        run: (fn) => fn(),
+        run: (callback) => callback(),
       };
       recorded.set(span, record);
       return span;

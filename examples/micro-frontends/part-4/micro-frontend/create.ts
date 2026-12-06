@@ -38,8 +38,6 @@ export function createMicroFrontend<TState extends object, TActions, TServices>(
   };
 }
 
-type Action = (...args: unknown[]) => unknown;
-
 // Wraps every action in a span. Each call gets its own runtime, so the changes
 // it makes carry its span, even when calls overlap.
 function traceActions<TState extends object, TActions, TServices>(
@@ -53,31 +51,21 @@ function traceActions<TState extends object, TActions, TServices>(
   );
 
   const traced = names.map((name) => {
-    const action = (...args: unknown[]) => {
+    const action = async (...inputs: unknown[]) => {
       const span = telemetry.startSpan(`${definition.tagName}.${name}`);
       const actions = definition.actions({
         ...runtime,
         span,
         setState: (changes) => runtime.setState(changes, span),
-      }) as Record<string, Action>;
-      const fail = (error: unknown) => {
-        span.error("UNKNOWN");
-        span.end();
-        throw error;
-      };
+      }) as Record<string, (...inputs: unknown[]) => unknown>;
 
       try {
-        const result = span.run(() => actions[name](...args));
-        if (result instanceof Promise) {
-          return result.then((value: unknown) => {
-            span.end();
-            return value;
-          }, fail);
-        }
-        span.end();
-        return result;
+        return await span.run(() => actions[name](...inputs));
       } catch (error) {
-        return fail(error);
+        span.error("UNKNOWN");
+        throw error;
+      } finally {
+        span.end();
       }
     };
     return [name, action];

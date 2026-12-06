@@ -10,7 +10,8 @@ export const harnessTier = (page: Page): Tier => ({
   async mount() {
     await mockBackend(page);
     await page.goto("/");
-    await page.evaluate(() => globalThis.harness.mount());
+    // eslint-disable-next-line unicorn/prefer-global-this
+    await page.evaluate(() => window.harness.mount());
   },
   setup: {
     async instrumentSelected() {
@@ -18,7 +19,8 @@ export const harnessTier = (page: Page): Tier => ({
       // Select the instrument as another micro-frontend would
       await page.evaluate(
         (instrumentId) =>
-          globalThis.harness.publish("instrument-selected", { instrumentId }),
+          // eslint-disable-next-line unicorn/prefer-global-this
+          window.harness.publish("instrument-selected", { instrumentId }),
         instrumentId,
       );
       return { instrumentId, maxQuantity };

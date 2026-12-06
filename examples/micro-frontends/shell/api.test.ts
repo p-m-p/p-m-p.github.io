@@ -13,10 +13,13 @@ test("throws an ApiError with the status and error code", async () => {
     ),
   );
 
-  const error: unknown = await api.post("/orders/bids", {}).catch((e) => e);
+  const request = api.post("/orders/bids", {});
 
-  expect(error).toBeInstanceOf(ApiError);
-  expect(error).toMatchObject({ status: 422, code: "QUANTITY_LIMIT_EXCEEDED" });
+  await expect(request).rejects.toBeInstanceOf(ApiError);
+  await expect(request).rejects.toMatchObject({
+    status: 422,
+    code: "QUANTITY_LIMIT_EXCEEDED",
+  });
 });
 
 test("throws an ApiError without a code for a body that isn't JSON", async () => {
@@ -25,8 +28,8 @@ test("throws an ApiError without a code for a body that isn't JSON", async () =>
     vi.fn(async () => new Response("Service Unavailable", { status: 503 })),
   );
 
-  const error: unknown = await api.post("/orders/bids", {}).catch((e) => e);
+  const request = api.post("/orders/bids", {});
 
-  expect(error).toBeInstanceOf(ApiError);
-  expect(error).toMatchObject({ status: 503, code: undefined });
+  await expect(request).rejects.toBeInstanceOf(ApiError);
+  await expect(request).rejects.toMatchObject({ status: 503, code: undefined });
 });

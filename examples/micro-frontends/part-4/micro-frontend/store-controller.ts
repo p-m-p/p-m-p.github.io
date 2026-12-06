@@ -25,6 +25,23 @@ export class StoreController<
     host.addController(this);
   }
 
+  // Spans the element's update, linked to every change it renders. Changes
+  // that arrive before the update are batched into it, so they join its span.
+  #traceRender(telemetry: Telemetry, cause?: Span) {
+    if (this.#render) {
+      if (cause) this.#render.addLink(cause);
+      return;
+    }
+    const render = telemetry.startSpan(`${this.host.localName}.render`, {
+      links: cause ? [cause] : [],
+    });
+    this.#render = render;
+    void this.host.updateComplete.then(() => {
+      render.end();
+      this.#render = undefined;
+    });
+  }
+
   get actions() {
     return this.#port.value!.actions;
   }
@@ -40,23 +57,6 @@ export class StoreController<
       this.state = state;
       this.#traceRender(telemetry, cause);
       this.host.requestUpdate();
-    });
-  }
-
-  // Spans the element's update, linked to every change it renders. Changes
-  // that arrive before the update are batched into it, so they join its span.
-  #traceRender(telemetry: Telemetry, cause?: Span) {
-    if (this.#render) {
-      if (cause) this.#render.addLink(cause);
-      return;
-    }
-    const render = telemetry.startSpan(`${this.host.localName}.render`, {
-      links: cause ? [cause] : [],
-    });
-    this.#render = render;
-    void this.host.updateComplete.then(() => {
-      render.end();
-      this.#render = undefined;
     });
   }
 

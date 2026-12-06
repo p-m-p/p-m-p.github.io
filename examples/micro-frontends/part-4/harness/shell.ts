@@ -1,5 +1,11 @@
 // harness/shell.ts
+import {
+  AggregationTemporality,
+  InMemoryMetricExporter,
+} from "@opentelemetry/sdk-metrics";
+import { InMemorySpanExporter } from "@opentelemetry/sdk-trace";
 import type { ShellServices } from "../micro-frontend/port";
+import { createTelemetry } from "../services/telemetry";
 
 const topics = new Map<string, Set<(message: unknown) => void>>();
 
@@ -10,6 +16,14 @@ function notify(message: string) {
   alert.textContent = message;
   document.querySelector("#notifications")!.append(alert);
 }
+
+// Keeps telemetry in the page for tests to read, rather than sending it to a
+// collector
+export const spanExporter = new InMemorySpanExporter();
+export const metricExporter = new InMemoryMetricExporter(
+  AggregationTemporality.CUMULATIVE,
+);
+export const telemetry = createTelemetry({ spanExporter, metricExporter });
 
 // Fake shell services that tests drive and inspect through the page
 export const shell: ShellServices = {
@@ -22,6 +36,7 @@ export const shell: ShellServices = {
       return () => listeners.delete(listener as (message: unknown) => void);
     },
   },
+  telemetry,
 };
 
 // Publishes a message as another micro-frontend would

@@ -23,7 +23,7 @@ export interface Span {
   error: (code: string) => void;
   end: () => void;
   // Runs fn with this span active, so a host's requests join its trace
-  run: <T>(fn: () => T) => T;
+  run: <T>(callback: () => T) => T;
 }
 
 export interface Telemetry {

@@ -1,6 +1,7 @@
 // A stand-in for the shell's REST client. Requests go over HTTP and streams
 // over WebSockets, like the real client, so tests mock the backend rather than
 // the client.
+import { context, propagation } from "@opentelemetry/api";
 
 // A failed request, with the error code from the response body if it has one
 export class ApiError extends Error {
@@ -18,15 +19,21 @@ async function errorCode(response: Response) {
     const { code } = (await response.json()) as { code?: string };
     return code;
   } catch {
-    return undefined;
+    // The body isn't JSON, so there's no code
+    return;
   }
 }
 
 export const api = {
   async post(url: string, body: unknown): Promise<unknown> {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    // Joins the request to the active trace, if the host has one
+    propagation.inject(context.active(), headers);
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(body),
     });
     if (!response.ok) {
