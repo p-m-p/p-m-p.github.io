@@ -31,10 +31,11 @@ and look at what that costs.
 
 ## Storybook without a backend
 
-A story renders order entry with `createMicroFrontend` from part 2, the same
-factory the shell adapter uses. A small helper supplies the shell services,
-which log to Storybook's actions panel, and takes the services and initial state
-from the story.
+In part 1 a story could only fix order entry's state. Now it can supply services
+instead, so order entry's own logic runs. A story renders order entry with
+`createMicroFrontend` from part 2, the same factory the shell adapter uses. A
+small helper supplies the shell services, which log to Storybook's actions
+panel, and takes the services and initial state from the story.
 
 {% example "micro-frontends/part-3/storybook/render.ts" %}
 
@@ -59,8 +60,9 @@ it. If `submitBid` changes, the stories change with it.
 
 The harness is a page that runs order entry on its own, with the same services
 as the app. These are the services the shell adapter defined inline in part 2,
-moved into a module of their own so the harness runs the same code rather than a
-copy.
+moved into a module of their own so the harness runs them rather than a copy.
+The module is still host code: order entry never imports it, so only the hosts
+know about the shell's API.
 
 {% example "micro-frontends/part-3/services/order-entry-services.ts" %}
 
@@ -88,7 +90,7 @@ two tiers:
 
 - **Tier 1:** order entry in the test harness, with the mocked backend. It's
   fast and deterministic, so it runs on every change.
-- **Tier 2:** order entry inside the deployed shell, against the real services.
+- **Tier 2:** order entry inside the deployed app, against the real services.
   It's slower and depends on an environment, so it runs after a deployment.
 
 Both tiers test the same behaviour, so they should share the same specs. Tier 1
@@ -162,16 +164,18 @@ against what setup returned rather than values it knows in advance.
 
 ## Test data in each tier
 
-The same specs run in both tiers, so their assertions have to hold against the
+Part 2 ended on the cost of keeping the test data in step between the tiers. The
+same specs run in both tiers, so their assertions have to hold against the
 mocked backend and the real one. Swapping the backend behind order entry is
 free, but it doesn't make the data behind each backend agree.
 
-Setup is what makes that work. A spec that submitted a bid over a quantity limit
-of 1,000 would pass in tier 1 and fail in tier 2 the day the environment's limit
-changed, and keeping mocks in line with an environment by hand drifts. With
-setup returning the limit, the spec doesn't depend on either value. Tier 1's
-mock data can change to cover a new case without touching the environment, and
-tier 2 reads its data from the environment as it stands.
+With setup, the tiers don't have to keep their data in step. A spec that
+submitted a bid over a quantity limit of 1,000 would pass in tier 1 and fail in
+tier 2 the day the environment's limit changed, and keeping mocks in line with
+an environment by hand drifts. With setup returning the limit, the spec doesn't
+depend on either value. Tier 1's mock data can change to cover a new case
+without touching the environment, and tier 2 reads its data from the environment
+as it stands.
 
 Some data never agrees. The harness sends a fixed price, but in the deployed app
 the price keeps changing, so a shared spec can't assert one. Showing the price

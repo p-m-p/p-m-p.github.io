@@ -182,8 +182,9 @@ only the parts that are specific to the shell.
 It turns the shell's REST API into the orders and prices services, passes on the
 shell's notifications and messages, and starts order entry on the instrument the
 shell opened it with. There's no store, no context and no `isSubmitting`, and
-nothing in it describes how order entry behaves. Storybook and the test harness
-supply their own services in the same way.
+nothing in it describes how order entry behaves. Storybook supplies its own
+services in the same way, and the test harness uses these ones against a mocked
+backend.
 
 ## What's next
 

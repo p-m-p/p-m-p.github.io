@@ -8,10 +8,10 @@ import { mockData } from "./mock-data";
 export async function mockBackend(page: Page) {
   await page.route("**/orders/bids", async (route) => {
     const { instrumentId, quantity } = route.request().postDataJSON() as Bid;
-    const instrument = mockData.instruments.find(
+    const { maxQuantity } = mockData.instruments.find(
       (instrument) => instrument.instrumentId === instrumentId,
-    );
-    if (!instrument || quantity > instrument.maxQuantity) {
+    )!;
+    if (quantity > maxQuantity) {
       await route.fulfill({
         status: 422,
         json: { code: "QUANTITY_LIMIT_EXCEEDED" },

@@ -5,7 +5,7 @@ import { orderEntry } from "../order-entry/order-entry";
 import type { OrderEntryServices, OrderEntryState } from "../order-entry/port";
 import { renderMicroFrontend } from "./render";
 
-export type StoryInputs = {
+type StoryInputs = {
   services: OrderEntryServices;
   initialState: Partial<OrderEntryState>;
 };

@@ -1,12 +1,5 @@
 // e2e/fixtures.ts
-import {
-  test as playwrightTest,
-  type PlaywrightTestArgs,
-  type PlaywrightTestOptions,
-  type PlaywrightWorkerArgs,
-  type PlaywrightWorkerOptions,
-  type TestType,
-} from "@playwright/test";
+import { baseTest } from "./base-test";
 import { harnessTier } from "./harness-tier";
 import { orderEntryDriver } from "./order-entry-driver";
 import { shellTier } from "./shell-tier";
@@ -16,15 +9,9 @@ export type TierName = "harness" | "shell";
 
 const tiers = { harness: harnessTier, shell: shellTier };
 
-// Playwright's own `mount` renders stories, and the tiers replace it
-const base = playwrightTest as TestType<
-  Omit<PlaywrightTestArgs, "mount"> & PlaywrightTestOptions,
-  PlaywrightWorkerArgs & PlaywrightWorkerOptions
->;
-
 // Specs get `mount` and `setup` for whichever tier they run in, so they never
 // refer to a tier themselves
-export const test = base.extend<{
+export const test = baseTest.extend<{
   tierName: TierName;
   mount: Tier["mount"];
   setup: Tier["setup"];

@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { OrderEntry, OrderEntryPrice } from "../order-entry/elements";
 import meta, * as stories from "./order-entry.stories";
-import type { StoryInputs } from "./order-entry.stories";
 import { shell } from "./render";
 
 afterEach(() => {
@@ -11,7 +10,9 @@ afterEach(() => {
 
 // Renders a story the way Storybook does, with its args over the defaults
 async function render(story: { args?: object }) {
-  const inputs = { ...meta.args, ...story.args } as StoryInputs;
+  const inputs = { ...meta.args, ...story.args } as Parameters<
+    NonNullable<typeof meta.render>
+  >[0];
   const container = meta.render!(inputs, {} as never) as HTMLElement;
   document.body.append(container);
   const orderEntry = container.querySelector<OrderEntry>("order-entry")!;
