@@ -4,8 +4,7 @@ description:
   With order entry defined once, Storybook and a test harness only need adapters
   of their own, and the same end-to-end specs run against the harness and the
   deployed app, with setup functions that let each tier use its own data.
-date: 2026-11-11
-draft: true
+date: 2026-12-06
 tags:
   - posts
   - web components
