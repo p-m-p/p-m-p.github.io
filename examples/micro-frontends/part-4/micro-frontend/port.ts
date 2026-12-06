@@ -15,25 +15,6 @@ export interface MicroFrontendPort<TState, TActions> {
   telemetry: Telemetry;
 }
 
-export type Attributes = Record<string, string | number>;
-
-export interface Span {
-  setAttribute: (key: string, value: string | number) => void;
-  addLink: (span: Span) => void;
-  error: (code: string) => void;
-  end: () => void;
-  // Runs fn with this span active, so a host's requests join its trace
-  run: <T>(callback: () => T) => T;
-}
-
-export interface Telemetry {
-  startSpan: (
-    name: string,
-    options?: { attributes?: Attributes; links?: Span[] },
-  ) => Span;
-  count: (name: string, attributes?: Attributes) => void;
-}
-
 // Driven side: services every host provides, whatever the micro-frontend
 export interface ShellServices {
   notifications: {
@@ -51,6 +32,30 @@ export interface Adapter<TState, TServices> {
   services: TServices;
   shell: ShellServices;
   initialState?: Partial<TState>;
+}
+// #endregion
+
+// #region telemetry
+// micro-frontend/port.ts (continued)
+
+// What a micro-frontend reports, whatever the host does with it
+export type Attributes = Record<string, string | number>;
+
+export interface Span {
+  setAttribute: (key: string, value: string | number) => void;
+  addLink: (span: Span) => void;
+  error: (code: string) => void;
+  end: () => void;
+  // Runs the callback with this span active, so requests join its trace
+  run: <T>(callback: () => T) => T;
+}
+
+export interface Telemetry {
+  startSpan: (
+    name: string,
+    options?: { attributes?: Attributes; links?: Span[] },
+  ) => Span;
+  count: (name: string, attributes?: Attributes) => void;
 }
 // #endregion
 

@@ -17,6 +17,9 @@ function notify(message: string) {
   document.querySelector("#notifications")!.append(alert);
 }
 
+// #region telemetry
+// harness/shell.ts (continued)
+
 // Keeps telemetry in the page for tests to read, rather than sending it to a
 // collector
 export const spanExporter = new InMemorySpanExporter();
@@ -24,6 +27,7 @@ export const metricExporter = new InMemoryMetricExporter(
   AggregationTemporality.CUMULATIVE,
 );
 export const telemetry = createTelemetry({ spanExporter, metricExporter });
+// #endregion
 
 // Fake shell services that tests drive and inspect through the page
 export const shell: ShellServices = {

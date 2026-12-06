@@ -38,6 +38,9 @@ export function createMicroFrontend<TState extends object, TActions, TServices>(
   };
 }
 
+// #region trace-actions
+// micro-frontend/create.ts (continued)
+
 // Wraps every action in a span. Each call gets its own runtime, so the changes
 // it makes carry its span, even when calls overlap.
 function traceActions<TState extends object, TActions, TServices>(
@@ -73,3 +76,4 @@ function traceActions<TState extends object, TActions, TServices>(
 
   return Object.fromEntries(traced) as TActions;
 }
+// #endregion

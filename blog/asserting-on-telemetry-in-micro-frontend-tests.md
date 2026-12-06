@@ -1,10 +1,10 @@
 ---
 title: Asserting on telemetry in micro-frontend tests
 description:
-  TODO — one or two sentences. Telemetry is just another port, so the test
-  harness can capture the traces, metrics and errors a micro-frontend emits and
-  assert on them in Playwright to catch regressions before they ship.
-date: 2026-12-01
+  Put telemetry behind the micro-frontend's port, and the same spans that trace
+  it in production can be asserted in the test harness, against performance
+  budgets and error codes.
+date: 2026-12-06
 draft: true
 tags:
   - posts
@@ -17,89 +17,182 @@ series:
   part: 4
 ---
 
-**TODO: summary for skimmers.** The test harness is where everything converges:
-every action, state change and request passes through a port, so the harness
-sees it all. Make telemetry a port too and end-to-end tests can assert on the
-same traces, metrics and error codes that production emits.
+In [part 3](/blog/developing-and-testing-micro-frontends-in-isolation/) order
+entry ran in Storybook, a test harness and the deployed app, with an adapter for
+each. Its end-to-end specs ran in two tiers: the harness against a mocked
+backend, and the deployed app against the real one.
+
+One thing outside order entry still isn't behind the port: telemetry. In this
+post we'll add it. In the deployed app, order entry's spans join the app's
+traces, so load testing shows slow rendering in order entry as part of a full
+trace. In the harness, the same spans stay in the page, and the specs assert
+them against performance budgets and error codes.
 
 ## Everything outside the micro-frontend is a port
 
-**TODO:** State the rule the series has been building to. The API, notifications
-and messages from other micro-frontends are already behind the port.
-Observability is no different: the micro-frontend shouldn't import an
-OpenTelemetry SDK any more than it imports the shell's API client.
+Order entry already reaches the API, notifications and the other micro-frontends
+through its port. Telemetry is no different. Order entry shouldn't import an
+OpenTelemetry SDK any more than it imports the shell's REST client.
 
-Explain the trap this avoids. If the harness adapter emits the telemetry, the
-tests assert on signals that only exist in the harness. The micro-frontend has
-to report through a port so that every host receives the same signals and only
-decides where they go.
+It also mustn't leave telemetry to the hosts. If the harness adapter recorded
+spans of its own, the specs would assert on signals that only exist in the
+harness. Order entry reports what it does through the port, and each host only
+decides where that goes.
 
 ## A telemetry port
 
-**TODO:** What the micro-frontend reports, in its own terms:
+Telemetry joins the shell services every host supplies. Order entry's elements
+also get it through the port, and the store tells its subscribers which span
+caused each change.
 
-- **Spans** around actions, such as `submitBid`, with attributes like the
-  instrument.
-- **Render signals:** which elements updated and how often.
-- **Metrics:** counters and histograms, such as bids submitted and their
-  latency.
-- **Errors** with codes, rather than free-text messages.
+{% exampleDiff "micro-frontends/part-3/micro-frontend/port.ts", "micro-frontends/part-4/micro-frontend/port.ts", "port" %}
 
-Telemetry is another entry in part 2's `ShellServices`, so every host has to
-supply it. Tie back to part 2: `createMicroFrontend` wraps every action in a
-span, including asynchronous actions such as `submitBid`, so concrete
-micro-frontends get tracing without writing any. `StoreController` already only
-requests an update when its slice changes, so it can report each update as a
-render signal.
+The port describes telemetry in order entry's terms: spans with attributes, an
+error code and links to other spans, and counts.
 
-Code sample: `telemetry` added to `ShellServices`, the factory wrapping actions,
-and the controller reporting updates.
+{% example "micro-frontends/part-4/micro-frontend/port.ts", "telemetry" %}
 
-## Two adapters for telemetry
+Spans are separate from actions, because not everything worth timing is an
+action. A price tick isn't one, but rendering it is worth a span. Order entry
+gets the two kinds of span it needs most without writing any tracing itself.
 
-**TODO:** The same port fulfilled twice:
+`createMicroFrontend` wraps every action in a span. Each call gets its own
+runtime, with a `setState` that passes the call's span to the store, so two bids
+in flight at once don't share a span.
 
-- **Production shell:** the OpenTelemetry SDK, exporting to the app's collector.
-- **Test harness:** an in-memory exporter that Playwright can read from the
-  page.
+{% example "micro-frontends/part-4/micro-frontend/create.ts", "trace-actions" %}
 
-Code sample: the harness adapter and a Playwright fixture that exposes the
-recorded telemetry to tests.
+`StoreController` from part 2 already only updates an element when its slice of
+the state changes, so it starts a span for that update and ends it when the
+update completes. The render span is linked to the span that caused the change
+rather than being its child: Lit batches changes into one update, so one render
+can have several causes, and a render can outlast the action that caused it. A
+price tick has no span behind it, so its render span has no links.
+
+{% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
+
+Order entry only adds what it knows. `submitBid` records the instrument, counts
+bids, and records the orders service's error code when a bid is rejected.
+
+{% exampleDiff "micro-frontends/part-3/order-entry/order-entry.ts", "micro-frontends/part-4/order-entry/order-entry.ts" %}
+
+The error code comes from order entry's own `OrderError`, which order entry's
+services throw when the API responds with one. Like the services, the conversion
+is host code, so order entry still knows nothing about the shell's API.
+
+## Adapters for telemetry
+
+The shell and the harness both run the port on OpenTelemetry, through a host
+module like part 3's services, and only differ in where the telemetry goes. The
+shell exports it to the collector with the rest of the app's.
+
+{% exampleDiff "micro-frontends/part-3/shell-adapter/mount-order-entry.ts", "micro-frontends/part-4/shell-adapter/mount-order-entry.ts" %}
+
+The action's span is active while the action runs, so the shell's REST client
+sends the trace context with its requests, and the spans from the backend join
+the same trace. In tier 2 a bid is one trace from the click, through order
+entry's render spans, to the orders service. Under load testing, a slow render
+shows up in that trace next to the time spent in the backend, as part of order
+entry.
+
+The harness keeps the telemetry in the page instead, for the specs to read.
+
+{% example "micro-frontends/part-4/harness/shell.ts", "telemetry" %}
+
+Storybook logs spans and counts to the actions panel. It doesn't need
+OpenTelemetry at all.
+
+<copy-to-clipboard data-url="/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png" class="ctc-image">
+  <figure>
+    <img src="/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png" alt="Diagram showing order entry reporting spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for Playwright specs to assert traces, budgets and error codes. Storybook logs it to the actions panel">
+    <figcaption>
+      One telemetry port, three hosts: each decides where order entry's telemetry goes
+    </figcaption>
+  </figure>
+</copy-to-clipboard>
+
+The telemetry specs run in the harness only. Their fixtures give them the
+harness's setup and a `telemetry` fixture that reads the spans and counts from
+the page. In tier 2 the telemetry goes to the collector, and the place to read
+it is the tracing backend.
+
+{% example "micro-frontends/part-4/e2e/telemetry-fixtures.ts" %}
 
 ## Asserting on traces
 
-**TODO:** A spec that submits a bid and asserts the spans it produced: names,
-attributes, status and the parent and child structure. A trace that changes
-shape is a regression, even when the UI looks the same.
+A spec can now check the shape of the trace a bid produces, as well as what the
+user sees. The `submitBid` span has the instrument from setup and no error, the
+form's render span is linked to it, and the request to the mocked backend
+carries the same trace.
 
-## Catching rendering regressions
+{% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "tracing" %}
 
-**TODO:** Assert on render counts rather than milliseconds, which are noisy in
-CI. For example, a price tick or selecting an instrument should update
-`<order-entry-price>` once and not update `<order-entry>` at all. Where timings
-matter, use generous budgets or compare against a baseline.
+A trace that changes shape is a regression, even when the page looks the same.
+If a refactor stops a request joining the trace, the trace in the deployed app
+breaks in two, and this spec fails first.
+
+## Catching performance regressions
+
+With the spans in the page, a spec can assert their durations against budgets.
+
+{% example "micro-frontends/part-4/e2e/budgets.ts" %}
+
+The budgets are generous on purpose. Durations in CI vary from run to run, and
+the backend is mocked, so the budgets aren't a measure of how fast order entry
+is for a user. They catch the change that makes a render ten times slower, not
+ten per cent slower.
+
+Render spans can also be counted, which is exact and never flaky. A price tick
+should update the price element and not the form.
+
+{% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "performance" %}
+
+Budgets catch a slow render, and counts catch a render that shouldn't happen at
+all. Neither replaces load testing the deployed app: they make sure a major
+regression fails the build before it gets there.
 
 ## Metrics and error codes
 
-**TODO:** The mocked backend returns a 422 or a 503 and the spec asserts the
-whole chain. Order entry's `submitBid` changes from `catch {}` to
-`catch (error)` so it can record the error code from the orders service. The
-chain: the error code on the span, the error metric and its labels, and what the
-user sees. Validating error codes in the harness keeps them stable for
-dashboards and alerts.
+The mocked backend returns a 422 for a bid over the quantity limit, as in part
+3, and now a 503 for an instrument whose orders service is unavailable.
+
+{% exampleDiff "micro-frontends/part-3/e2e/mock-backend.ts", "micro-frontends/part-4/e2e/mock-backend.ts" %}
+
+The specs assert the whole chain: the error code on the span, the count with its
+code, and the notification the user sees.
+
+{% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "error-codes" %}
+
+Dashboards and alerts are built on these codes. Asserting them in the harness
+keeps them stable, so a change to order entry's error handling can't quietly
+break an alert.
 
 ## The cost
 
-**TODO:** Be honest about what this adds:
+Telemetry behind a port isn't free:
 
-- Telemetry names and attributes become a contract. Renaming a span breaks
-  tests, dashboards and alerts together, which is the point but needs managing.
-- Test data parity from part 3 applies to telemetry too. Signals asserted in
-  tier 1 have to hold in tier 2, or tests only assert them in tier 1.
-- Performance assertions need care to avoid flaky tests.
+- **Names become a contract.** Span names, attributes, counts and error codes
+  are what dashboards and alerts are built on. Renaming one breaks the tests,
+  the dashboards and the alerts together. That's the point, but it needs
+  managing like any other API.
+- **The telemetry is only asserted in tier 1.** The specs run against a mocked
+  backend, so they say nothing about the deployed app's speed. In tier 2 the
+  telemetry is read in the tracing backend rather than asserted.
+- **Timing assertions need care.** Budgets that are too tight make flaky tests,
+  and budgets that are too loose catch nothing. Counts are the more reliable
+  check, where they apply.
 
 ## Wrapping up
 
-**TODO:** Summarise the series: a micro-frontend defined by what it needs,
-everything outside it behind a port, a base micro-frontend and factory that do
-the wiring, and adapters for every host and test tier. Restate the trade-offs.
+Over four parts, order entry went from a component that imported the shell to a
+micro-frontend defined by what it needs. Everything outside it is behind a port:
+the API, the shell's notifications and messages, and now telemetry. A base
+micro-frontend and a factory do the wiring, so order entry only supplies its
+state, actions and elements. Each host supplies an adapter: the shell, the test
+harness and Storybook.
+
+The trade-off throughout has been indirection. Every host needs an adapter,
+every tier needs mount and setup functions, and telemetry names become a
+contract. In return, order entry runs the same code in every host, its stories
+and tests can't drift from its behaviour, and the harness sees everything it
+does, down to the spans it reports in production.

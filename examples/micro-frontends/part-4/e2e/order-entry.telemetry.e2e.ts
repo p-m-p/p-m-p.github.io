@@ -1,3 +1,4 @@
+// #region tracing
 // e2e/order-entry.telemetry.e2e.ts
 import { budgets } from "./budgets";
 import { expect, test } from "./telemetry-fixtures";
@@ -38,7 +39,9 @@ test.describe("tracing", () => {
     expect(traceparent).toContain(bid.traceId);
   });
 });
+// #endregion
 
+// #region performance
 test.describe("performance", () => {
   test("submits a bid within budget", async ({ setup, driver, telemetry }) => {
     const { maxQuantity } = await setup.instrumentSelected();
@@ -69,7 +72,9 @@ test.describe("performance", () => {
     expect(await renders("order-entry.render")).toBe(0);
   });
 });
+// #endregion
 
+// #region error-codes
 test.describe("error codes", () => {
   test("records the error code for a bid over the limit", async ({
     setup,
@@ -122,3 +127,4 @@ test.describe("error codes", () => {
     });
   });
 });
+// #endregion
