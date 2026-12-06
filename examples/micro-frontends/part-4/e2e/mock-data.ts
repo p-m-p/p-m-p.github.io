@@ -5,5 +5,7 @@ export const mockData = {
   instruments: [
     { instrumentId: "VOD.L", price: 101, maxQuantity: 1000 },
     { instrumentId: "BARC.L", price: 55, maxQuantity: 500 },
+    // The orders service is unavailable for this one
+    { instrumentId: "GLEN.L", price: 420, maxQuantity: 800, unavailable: true },
   ],
 };

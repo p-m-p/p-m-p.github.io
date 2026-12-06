@@ -81,3 +81,11 @@ test("counts a submitted bid", async () => {
     attributes: undefined,
   });
 });
+
+test("records the instrument on the bid's span", async () => {
+  vi.spyOn(api, "post").mockResolvedValue({});
+
+  const { span } = await submitBid();
+
+  expect(span.attributes).toEqual({ instrumentId: "VOD.L" });
+});

@@ -29,6 +29,7 @@ export const orderEntry: MicroFrontendDefinition<
       setState({ isSubmitting: true });
       try {
         const { instrumentId } = getState();
+        span.setAttribute("instrumentId", instrumentId);
         await services.orders.submitBid({ instrumentId, price, quantity });
         shell.notifications.success(`Bid submitted at ${price}`);
         shell.telemetry.count("order-entry.bids-submitted");
