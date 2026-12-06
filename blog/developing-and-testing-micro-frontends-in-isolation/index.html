@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Developing and testing micro-frontends in isolation</title>
+  <meta name="description" content="With order entry defined once, Storybook and a test harness only need adapters of their own, and the same end-to-end specs run against the harness and the deployed app, with setup functions that let each tier use its own data.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/">
+  <meta property="og:title" content="Developing and testing micro-frontends in isolation">
+  <meta property="og:description" content="With order entry defined once, Storybook and a test harness only need adapters of their own, and the same end-to-end specs run against the harness and the deployed app, with setup functions that let each tier use its own data.">
+  <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/developing-and-testing-micro-frontends-in-isolation.jpg">
+
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/">
+  <meta property="twitter:title" content="Developing and testing micro-frontends in isolation">
+  <meta property="twitter:description" content="With order entry defined once, Storybook and a test harness only need adapters of their own, and the same end-to-end specs run against the harness and the deployed app, with setup functions that let each tier use its own data.">
+  <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/developing-and-testing-micro-frontends-in-isolation.jpg">
+
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="Phil Parsons">
+  <style>.ctc-image {
+  @media (hover: hover) {
+    &::part(button) {
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    &:hover::part(button) {
+      opacity: 1;
+    }
+  }
+}
+
+copy-to-clipboard {
+  /* Keep these raw color values here until there is a light theme for code blocks */
+  --ctc-button-color: var(--color-white);
+  --ctc-button-background: var(--color-neutral-700);
+}
+
+back-to-top {
+  --btt-button-background: var(--color-bg-action);
+  --btt-button-background-hover: var(--color-bg-action-hover);
+  --btt-button-color: var(--color-text-primary);
+}
+
+figcaption {
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.post {
+  max-width: 100%;
+  overflow: clip;
+}
+
+.post-header {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--color-border-glass);
+  border-bottom: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md) 0 0;
+}
+
+.post-title {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.post-meta {
+  align-items: baseline;
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: right;
+  padding: var(--spacing-md) 0 var(--spacing-xs);
+}
+
+.post-date {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.post-content {
+  color: var(--color-text-secondary);
+
+  blockquote {
+    border-left: solid 4px var(--color-border-primary);
+    font-style: italic;
+    padding: var(--spacing-xs) var(--spacing-md);
+    margin: 0 0 var(--spacing-md);
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+
+  p,
+  ol,
+  ul {
+    margin: 0 0 var(--spacing-md);
+    text-wrap: pretty;
+  }
+
+  ol,
+  ul {
+    padding: 0 0 0 var(--spacing-xl);
+  }
+
+  li {
+    margin: 0 0 var(--spacing-sm);
+  }
+
+  p code {
+    font-size: 0.875rem;
+  }
+
+  h2,
+  h3,
+  h4 {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    margin: var(--spacing-2xl) 0 var(--spacing-md);
+    text-wrap: pretty;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  h4 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  pre {
+    font-size: 0.875rem;
+    margin: 0 0 var(--spacing-xl);
+    overflow: auto;
+    padding: var(--spacing-sm);
+  }
+
+  img {
+    background: var(--color-bg-secondary);
+    height: auto;
+    margin: 0 auto;
+    max-width: 100%;
+    padding: var(--spacing-md);
+  }
+}
+
+figure {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  border-radius: 0.5rem;
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md);
+  text-align: center;
+}
+
+.post-content figure img {
+  background: transparent;
+  padding: 0;
+}
+
+.post-description {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.post-series {
+  background: var(--color-bg-glass);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 0.75rem;
+  margin: var(--spacing-md) 0 var(--spacing-lg);
+  padding: var(--spacing-md);
+}
+
+.post-series-label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.post-series-list {
+  margin: 0;
+  padding-inline-start: 1.5em;
+
+  li {
+    margin: var(--spacing-xs) 0 0;
+  }
+
+  [aria-current="page"] {
+    font-weight: 600;
+  }
+}
+
+.post-series-upcoming {
+  color: var(--color-text-secondary);
+}
+
+.post-series-upcoming-label {
+  font-size: 0.875em;
+  font-style: italic;
+}
+
+#share-fallback {
+  background: black;
+  border: none;
+  border-radius: 1rem;
+  left: 50%;
+  min-width: 280px;
+  padding: var(--spacing-3xl);
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+}
+
+.share-fallback-title {
+  font-size: 1.25rem;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.share-fallback-links {
+  display: flex;
+  flex-flow: column;
+  gap: var(--spacing-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a,
+  a:visited,
+  a:hover {
+    color: white;
+    text-decoration: none;
+  }
+}
+
+.share-btn {
+  align-items: center;
+  background: var(--color-primary-500);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-black);
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 600;
+  font-size: 0.875rem;
+  gap: var(--spacing-xs);
+  line-height: 1;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  transition:
+    background 200ms,
+    color 200ms;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-primary-600);
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    color: white;
+  }
+}
+
+@media (width >= 600px) {
+  .post-header {
+    padding: var(--spacing-xl) 0 0;
+    margin: 0 0 var(--spacing-xl);
+  }
+}
+
+@media (width >= 1024px) {
+  .post-header {
+    padding: var(--spacing-2xl) 0 0;
+    margin: 0 0 var(--spacing-2xl);
+  }
+
+  .post-content {
+    font-size: 1.125rem;
+
+    p,
+    ol,
+    ul {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    p {
+      code {
+        font-size: 1rem;
+      }
+    }
+
+    h2,
+    h3,
+    h4 {
+      margin-top: var(--spacing-3xl);
+    }
+
+    pre {
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-2xl);
+    }
+
+    h2 {
+      font-size: 2rem;
+    }
+  }
+
+  .post-title {
+    font-size: 4rem;
+  }
+
+  .post-description {
+    font-size: 1.5rem;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .post-content pre {
+    animation: fade-in-up 1s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+.post-read-next {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--color-border-glass);
+  border-bottom: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  margin: var(--spacing-2xl) 0 0;
+  padding: var(--spacing-md) 0;
+}
+
+.post-read-next-label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--spacing-sm);
+}
+
+.post-read-next-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border-glass);
+  padding: var(--spacing-md);
+}
+
+.post-read-next-title {
+  color: var(--color-text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 var(--spacing-xs);
+
+  a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+
+    &:visited {
+      color: var(--color-text-primary);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-link-hover);
+        text-decoration: underline;
+        text-underline-offset: 0.25rem;
+      }
+    }
+  }
+}
+
+.post-read-next-description {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (width >= 600px) {
+  .post-read-next {
+    padding: var(--spacing-xl) 0;
+  }
+}
+
+@media (width >= 1024px) {
+  .post-read-next {
+    padding: var(--spacing-2xl) 0;
+  }
+
+  .post-read-next-title {
+    font-size: 1.5rem;
+  }
+
+  .post-read-next-description {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-content pre,
+  .post-header {
+    animation: none;
+  }
+}
+
+@keyframes zoom-title {
+  to {
+    transform: rotate(-10deg) scale(1.5);
+    opacity: 0.5;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .post-header {
+    animation: zoom-title linear both;
+    animation-timeline: scroll();
+    animation-range: 0 500px;
+  }
+}
+/**
+ * a11y-dark theme for JavaScript, CSS, and HTML
+ * Based on the okaidia theme: https://github.com/PrismJS/prism/blob/gh-pages/themes/prism-okaidia.css
+ * @author ericwbailey
+ */
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: #f8f8f2;
+  background: none;
+  font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  word-wrap: normal;
+  line-height: 1.5;
+
+  tab-size: 4;
+  hyphens: none;
+}
+
+:not(pre) > code[class*="language-"],
+pre[class*="language-"] {
+  background: var(--codeblock-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Inline code */
+:not(pre) > code[class*="language-"] {
+  padding: 0.1em;
+  border-radius: 0.3em;
+  white-space: normal;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #d4d0ab;
+}
+
+.token.punctuation {
+  color: #fefefe;
+}
+
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #ffa07a;
+}
+
+.token.boolean,
+.token.number {
+  color: #00e0e0;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #abe338;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string,
+.token.variable {
+  color: #00e0e0;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.function {
+  color: #ffd700;
+}
+
+.token.keyword {
+  color: #00e0e0;
+}
+
+.token.regex,
+.token.important {
+  color: #ffd700;
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
+@media (forced-colors: active) {
+  code[class*="language-"],
+  pre[class*="language-"] {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  :not(pre) > code[class*="language-"],
+  pre[class*="language-"] {
+    background: Canvas;
+  }
+
+  .token.important {
+    background: Highlight;
+    color: Canvas;
+    font-weight: normal;
+  }
+
+  .token.atrule,
+  .token.attr-value,
+  .token.function,
+  .token.keyword,
+  .token.operator,
+  .token.selector {
+    font-weight: bold;
+  }
+
+  .token.attr-value,
+  .token.comment,
+  .token.doctype,
+  .token.function,
+  .token.keyword,
+  .token.operator,
+  .token.property,
+  .token.string {
+    color: Highlight;
+  }
+
+  .token.attr-value,
+  .token.url {
+    font-weight: normal;
+  }
+}
+:root {
+  color-scheme: dark;
+
+  --color-neutral: lch(50% 5 80);
+  --color-accent: lch(65% 55 165);
+
+  --color-white: lch(98% 1 80);
+  --color-black: lch(8% 3 80);
+
+  --color-primary-50: lch(from var(--color-accent) 97% 15 h);
+  --color-primary-100: lch(from var(--color-accent) 94% 25 h);
+  --color-primary-200: lch(from var(--color-accent) 88% 35 h);
+  --color-primary-300: lch(from var(--color-accent) 78% 45 h);
+  --color-primary-400: lch(from var(--color-accent) 70% c h);
+  --color-primary-500: lch(from var(--color-accent) l c h);
+  --color-primary-600: lch(from var(--color-accent) 55% c h);
+  --color-primary-700: lch(from var(--color-accent) 45% c h);
+  --color-primary-800: lch(from var(--color-accent) 35% c h);
+  --color-primary-900: lch(from var(--color-accent) 25% 40 h);
+  --color-primary-950: lch(from var(--color-accent) 15% 25 h);
+
+  --color-neutral-50: lch(from var(--color-neutral) 97% 2 h);
+  --color-neutral-100: lch(from var(--color-neutral) 94% 3 h);
+  --color-neutral-200: lch(from var(--color-neutral) 88% 4 h);
+  --color-neutral-300: lch(from var(--color-neutral) 78% 5 h);
+  --color-neutral-400: lch(from var(--color-neutral) 65% c h);
+  --color-neutral-500: lch(from var(--color-neutral) l c h);
+  --color-neutral-600: lch(from var(--color-neutral) 40% c h);
+  --color-neutral-700: lch(from var(--color-neutral) 30% 6 h);
+  --color-neutral-800: lch(from var(--color-neutral) 20% 6 h);
+  --color-neutral-900: lch(from var(--color-neutral) 14% 5 h);
+  --color-neutral-950: lch(from var(--color-neutral) 10% 4 h);
+
+  --size-0: 0;
+  --size-0-5: 0.125rem;
+  --size-1: 0.25rem;
+  --size-2: 0.5rem;
+  --size-3: 0.75rem;
+  --size-4: 1rem;
+  --size-5: 1.25rem;
+  --size-6: 1.5rem;
+  --size-7: 1.75rem;
+  --size-8: 2rem;
+  --size-9: 2.25rem;
+  --size-10: 2.5rem;
+  --size-11: 2.75rem;
+  --size-12: 3rem;
+
+  --color-border-primary: lch(from var(--color-accent) 40% 20 h / 0.3);
+  --color-border-glass: rgba(255, 255, 255, 0.1);
+
+  --color-bg-primary: var(--color-black);
+  --color-bg-secondary: lch(from var(--color-neutral) 12% 4 h);
+  --color-bg-glass: rgba(255, 255, 255, 0.05);
+  --glass-blur: blur(12px);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --color-bg-action: var(--color-neutral-800);
+  --color-bg-action-hover: var(--color-primary-800);
+
+  --color-link: var(--color-primary-400);
+  --color-link-hover: var(--color-primary-300);
+  --color-link-underline: var(--color-primary-600);
+  --color-link-hover-underline: var(--color-primary-400);
+  --color-link-visited: var(--color-primary-500);
+  --color-link-visited-underline: var(--color-primary-700);
+  --color-link-focus: var(--color-link-hover);
+  --color-link-focus-underline: var(--color-link-hover);
+
+  --color-icon: var(--color-primary-400);
+  --color-icon-hover: var(--color-primary-300);
+
+  --color-text-primary: var(--color-white);
+  --color-text-secondary: var(--color-neutral-300);
+
+  --spacing-2xs: var(--size-1);
+  --spacing-xs: var(--size-2);
+  --spacing-sm: var(--size-3);
+  --spacing-md: var(--size-4);
+  --spacing-lg: var(--size-5);
+  --spacing-xl: var(--size-6);
+  --spacing-2xl: var(--size-7);
+  --spacing-3xl: var(--size-8);
+
+  --codeblock-bg: var(--color-bg-glass);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 70% 20%,
+      lch(from var(--color-accent) 30% 40 h / 0.3) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      lch(from var(--color-neutral) 20% 10 h / 0.5) 0%,
+      transparent 40%
+    ),
+    linear-gradient(160deg, lch(12% 5 80) 0%, lch(6% 3 80) 100%);
+  background-attachment: fixed;
+  color: var(--color-text-primary);
+  font-family: "Noto Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-size: 16px;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+  font-weight: 400;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-link);
+  font-weight: 500;
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  text-decoration-color: var(--color-link-underline);
+  transition:
+    text-decoration-color 200ms,
+    color 200ms;
+
+  &:visited {
+    color: var(--color-link-visited);
+    text-decoration-color: var(--color-link-visited-underline);
+    font-weight: 400;
+  }
+
+  &:focus-visible {
+    color: var(--color-link-focus);
+    text-decoration-color: var(--color-link-focus-underline);
+  }
+
+  &:active {
+    top: 0.125rem;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-color: var(--color-link-hover-underline);
+    }
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Utility Classes */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.glass {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+
+.site-header {
+  padding: var(--spacing-md) 0;
+
+  .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+  }
+}
+
+.site-header-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  text-decoration: none;
+  color: var(--color-text-primary);
+
+  &:visited {
+    color: var(--color-text-primary);
+  }
+
+  &:hover {
+    color: var(--color-primary-400);
+  }
+}
+
+.site-header-headshot {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 1px;
+}
+
+.site-header-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: none;
+
+  @media (min-width: 480px) {
+    display: block;
+  }
+}
+
+.site-header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+
+  @media (min-width: 480px) {
+    gap: var(--spacing-md);
+  }
+
+  > a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:visited {
+      color: var(--color-text-secondary);
+    }
+
+    &:hover {
+      color: var(--color-primary-400);
+    }
+  }
+}
+
+.site-header-social {
+  display: flex;
+  gap: var(--spacing-xs);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-bg-glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--color-border-glass);
+    color: var(--color-icon);
+    transition:
+      transform 0.2s,
+      background 0.2s,
+      color 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+      background: var(--color-primary-500);
+      color: white;
+    }
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.site-footer {
+  padding: var(--spacing-2xl) 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--color-border-glass);
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  span[aria-hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    font-weight: 400;
+  }
+
+  @media (min-width: 600px) {
+    .container {
+      flex-direction: row;
+      gap: var(--spacing-md);
+    }
+
+    span[aria-hidden] {
+      display: inline;
+    }
+  }
+}
+
+/* Light Theme */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --color-accent: lch(50% 45 185);
+
+    --color-primary-50: lch(from var(--color-accent) 97% 15 h);
+    --color-primary-100: lch(from var(--color-accent) 94% 25 h);
+    --color-primary-200: lch(from var(--color-accent) 88% 35 h);
+    --color-primary-300: lch(from var(--color-accent) 78% 45 h);
+    --color-primary-400: lch(from var(--color-accent) 45% c h);
+    --color-primary-500: lch(from var(--color-accent) l c h);
+    --color-primary-600: lch(from var(--color-accent) 40% c h);
+    --color-primary-700: lch(from var(--color-accent) 35% c h);
+    --color-primary-800: lch(from var(--color-accent) 28% c h);
+    --color-primary-900: lch(from var(--color-accent) 22% 40 h);
+    --color-primary-950: lch(from var(--color-accent) 15% 25 h);
+
+    --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
+    --color-border-glass: rgba(0, 0, 0, 0.1);
+
+    --color-bg-primary: lch(98% 1 80);
+    --color-bg-secondary: lch(95% 2 80);
+    --color-bg-glass: rgba(255, 255, 255, 0.25);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    --color-bg-action: var(--color-neutral-200);
+    --color-bg-action-hover: var(--color-primary-200);
+
+    --color-link: var(--color-primary-600);
+    --color-link-hover: var(--color-primary-700);
+    --color-link-underline: var(--color-primary-400);
+    --color-link-hover-underline: var(--color-primary-500);
+    --color-link-visited: var(--color-primary-700);
+    --color-link-visited-underline: var(--color-primary-400);
+    --color-link-focus: var(--color-link-hover);
+    --color-link-focus-underline: var(--color-link-hover);
+
+    --color-icon: var(--color-primary-600);
+    --color-icon-hover: var(--color-primary-700);
+
+    --color-text-primary: var(--color-black);
+    --color-text-secondary: var(--color-neutral-600);
+
+    --codeblock-bg: rgba(20, 20, 25, 0.9);
+  }
+
+  body {
+    background:
+      radial-gradient(
+        ellipse at 70% 20%,
+        lch(90% 25 185 / 0.4) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at 20% 80%,
+        lch(92% 20 185 / 0.35) 0%,
+        transparent 40%
+      ),
+      linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
+  }
+}</style>
+  <script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "86e36e0634bb461e84a1b6a61f287b46"}'></script>
+
+  <title>Developing and testing micro-frontends in isolation</title>
+</head>
+
+<body>
+  
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="site-header-link">
+      <picture><source type="image/webp" srcset="/img/vI_4A5wr5c-36.webp"><img loading="lazy" decoding="async" src="/img/vI_4A5wr5c-36.jpeg" alt="" class="site-header-headshot" width="36" height="36"></picture>
+      <span class="site-header-name">Phil Parsons</span>
+    </a>
+    <nav class="site-header-nav">
+      <a href="/blog/">Blog</a>
+      <ul class="site-header-social">
+        <li><a href="https://github.com/p-m-p" aria-label="GitHub">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+        </a></li>
+        <li><a href="https://linkedin.com/in/phil-parsons-webdev" aria-label="LinkedIn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        </a></li>
+        <li><a href="/feed/feed.xml" aria-label="RSS Feed">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+        </a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+
+<article class="post">
+  <header class="post-header">
+    <div class="container">
+      <h1 class="post-title" style="view-transition-name: developing-and-testing-micro-frontends-in-isolation">Developing and testing micro-frontends in isolation</h1>
+
+      <div class="post-meta">
+        <div class="post-date"><time datetime="2026-12-06">06 December 2026</time></div>
+
+        <share-button>
+          <button class="share-btn" slot="button" popovertarget="share-fallback">
+            Share
+            <span class="share-btn-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"></polyline><path d="M4 18v-2a4 4 0 0 1 4-4h12"></path></svg>
+            </span>
+          </button>
+
+          <div popover="" id="share-fallback">
+            <h2 class="share-fallback-title">Share this post</h2>
+            <ul class="share-fallback-links">
+              <li>
+                <a href="https://bsky.app/intent/compose?text=Developing%20and%20testing%20micro-frontends%20in%20isolation%20https://philparsons.co.uk//blog/developing-and-testing-micro-frontends-in-isolation/">🦋 Share on Bluesky</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/shareArticle?url=https://philparsons.co.uk//blog/developing-and-testing-micro-frontends-in-isolation/&title=Developing%20and%20testing%20micro-frontends%20in%20isolation">🏢 Share on LinkedIn</a>
+              </li>
+              <li>
+                <a href="https://x.com/intent/post?url=https://philparsons.co.uk//blog/developing-and-testing-micro-frontends-in-isolation/&text=Developing%20and%20testing%20micro-frontends%20in%20isolation&via=phil_parsons">
+                  💩 Share on X
+                </a>
+              </li>
+            </ul>
+          </div>
+        </share-button>
+      </div>
+    </div>
+  </header>
+
+  <main class="post-content container">
+    <p class="post-description">With order entry defined once, Storybook and a test harness only need adapters of their own, and the same end-to-end specs run against the harness and the deployed app, with setup functions that let each tier use its own data.</p>
+    
+<nav class="post-series" aria-label="Series: Hexagonal architecture for micro-frontends">
+  <p class="post-series-label">Part 3 of 4 · Hexagonal architecture for micro-frontends</p>
+  <ol class="post-series-list">
+    <li value="1">
+      <a href="/blog/ports-and-adapters-for-micro-frontends/">Ports and adapters for micro-frontends</a>
+    </li>
+    <li value="2">
+      <a href="/blog/building-a-base-micro-frontend-with-ports-and-adapters/">Building a base micro-frontend with ports and adapters</a>
+    </li>
+    <li value="3">
+      <span aria-current="page">Developing and testing micro-frontends in isolation</span>
+    </li>
+    <li value="4">
+      <span class="post-series-upcoming">Asserting on telemetry in micro-frontend tests <span class="post-series-upcoming-label">(coming soon)</span></span>
+    </li>
+  </ol>
+</nav>
+
+    <p>In <a href="/blog/building-a-base-micro-frontend-with-ports-and-adapters/">part 2</a> we
+moved order entry's behaviour out of the shell adapter and into the
+micro-frontend, so an adapter only has to supply the services order entry needs.
+The shell adapter turns the shell's REST API into those services. Storybook and
+the test harness can supply their own.</p>
+<p>In this post we'll write those two adapters. Storybook gets services that never
+touch a network, and the test harness runs the app's services against a mocked
+backend. Then we'll write end-to-end specs that run against both the harness and
+the deployed app, with setup functions that let each tier use its own test data,
+and look at what that costs.</p>
+<h2>Storybook without a backend</h2>
+<p>In part 1 a story could only fix order entry's state. Now it can supply services
+instead, so order entry's own logic runs. A story renders order entry with
+<code>createMicroFrontend</code> from part 2, the same factory the shell adapter uses. A
+small helper supplies the shell services, which log to Storybook's actions
+panel, and takes the services and initial state from the story.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// storybook/render.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> action <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"storybook/actions"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span>
+  Adapter<span class="token punctuation">,</span>
+  MicroFrontendDefinition<span class="token punctuation">,</span>
+  ShellServices<span class="token punctuation">,</span>
+<span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/port"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Shell services that log to the actions panel instead of a shell</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> shell<span class="token operator">:</span> ShellServices <span class="token operator">=</span> <span class="token punctuation">{</span>
+  notifications<span class="token operator">:</span> <span class="token punctuation">{</span>
+    success<span class="token operator">:</span> <span class="token function">action</span><span class="token punctuation">(</span><span class="token string">"notifications.success"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    error<span class="token operator">:</span> <span class="token function">action</span><span class="token punctuation">(</span><span class="token string">"notifications.error"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  messages<span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token function-variable function">subscribe</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">let</span> unmount<span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">|</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Renders a micro-frontend with the services a story supplies</span>
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token generic-function"><span class="token function">renderMicroFrontend</span><span class="token generic class-name"><span class="token operator">&lt;</span>TState <span class="token keyword">extends</span> object<span class="token punctuation">,</span> TActions<span class="token punctuation">,</span> TServices<span class="token operator">></span></span></span><span class="token punctuation">(</span>
+  definition<span class="token operator">:</span> MicroFrontendDefinition<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span> services<span class="token punctuation">,</span> initialState <span class="token punctuation">}</span><span class="token operator">:</span> Omit<span class="token operator">&lt;</span>Adapter<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">,</span> <span class="token string">"shell"</span><span class="token operator">></span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Clean up the previous story's subscriptions</span>
+  unmount<span class="token operator">?.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> container <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span><span class="token string">"div"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  unmount <span class="token operator">=</span> <span class="token function">createMicroFrontend</span><span class="token punctuation">(</span>definition<span class="token punctuation">,</span> container<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    services<span class="token punctuation">,</span>
+    shell<span class="token punctuation">,</span>
+    initialState<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> container<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>Storybook removes the previous story's element when it renders the next one, but
+it can't stop that story's subscriptions, so the helper cleans them up first.</p>
+<p>Each story then supplies the services for the state it shows.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// storybook/order-entry.stories.ts</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Meta<span class="token punctuation">,</span> StoryObj <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@storybook/web-components-vite"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> OrderEntryServices<span class="token punctuation">,</span> OrderEntryState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/port"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> renderMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./render"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">type</span> <span class="token class-name">StoryInputs</span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+  services<span class="token operator">:</span> OrderEntryServices<span class="token punctuation">;</span>
+  initialState<span class="token operator">:</span> Partial<span class="token operator">&lt;</span>OrderEntryState<span class="token operator">></span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> services<span class="token operator">:</span> OrderEntryServices <span class="token operator">=</span> <span class="token punctuation">{</span>
+  orders<span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token function-variable function">submitBid</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  prices<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function">subscribe</span><span class="token punctuation">(</span>listener<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token function">listener</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"VOD.L"</span><span class="token punctuation">,</span> price<span class="token operator">:</span> <span class="token number">101</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> meta<span class="token operator">:</span> Meta<span class="token operator">&lt;</span>StoryInputs<span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+  title<span class="token operator">:</span> <span class="token string">"Order entry"</span><span class="token punctuation">,</span>
+  args<span class="token operator">:</span> <span class="token punctuation">{</span> services<span class="token punctuation">,</span> initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"VOD.L"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token function-variable function">render</span><span class="token operator">:</span> <span class="token punctuation">(</span>inputs<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">renderMicroFrontend</span><span class="token punctuation">(</span>orderEntry<span class="token punctuation">,</span> inputs<span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> meta<span class="token punctuation">;</span>
+<span class="token keyword">type</span> <span class="token class-name">Story</span> <span class="token operator">=</span> StoryObj<span class="token operator">&lt;</span>StoryInputs<span class="token operator">></span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> Default<span class="token operator">:</span> Story <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> Submitting<span class="token operator">:</span> Story <span class="token operator">=</span> <span class="token punctuation">{</span>
+  args<span class="token operator">:</span> <span class="token punctuation">{</span> initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"VOD.L"</span><span class="token punctuation">,</span> isSubmitting<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> RejectedBid<span class="token operator">:</span> Story <span class="token operator">=</span> <span class="token punctuation">{</span>
+  args<span class="token operator">:</span> <span class="token punctuation">{</span>
+    services<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token operator">...</span>services<span class="token punctuation">,</span>
+      orders<span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token function-variable function">submitBid</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token punctuation">.</span><span class="token function">reject</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token string">"422"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">const</span> TickingPrice<span class="token operator">:</span> Story <span class="token operator">=</span> <span class="token punctuation">{</span>
+  args<span class="token operator">:</span> <span class="token punctuation">{</span>
+    services<span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token operator">...</span>services<span class="token punctuation">,</span>
+      prices<span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token function">subscribe</span><span class="token punctuation">(</span>listener<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+          <span class="token keyword">let</span> price <span class="token operator">=</span> <span class="token number">101</span><span class="token punctuation">;</span>
+          <span class="token keyword">const</span> timer <span class="token operator">=</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+            price <span class="token operator">+=</span> Math<span class="token punctuation">.</span><span class="token function">round</span><span class="token punctuation">(</span><span class="token punctuation">(</span>Math<span class="token punctuation">.</span><span class="token function">random</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token number">100</span><span class="token punctuation">;</span>
+            <span class="token function">listener</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"VOD.L"</span><span class="token punctuation">,</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+          <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+          <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">clearInterval</span><span class="token punctuation">(</span>timer<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>There's no API, shell or network involved, but order entry's own logic still
+runs. <code>Submitting</code> starts order entry with a bid in flight, so the submit button
+is disabled. In <code>RejectedBid</code> the orders service rejects every bid, and order
+entry's own error handling sends the error notification, which shows up in the
+actions panel. <code>TickingPrice</code> streams a new price every half a second, which is
+useful when working on the price element in isolation.</p>
+<p>A story can't drift from the real behaviour, because it doesn't have a copy of
+it. If <code>submitBid</code> changes, the stories change with it.</p>
+<h2>The test harness</h2>
+<p>The harness is a page that runs order entry on its own, with the same services
+as the app. These are the services the shell adapter defined inline in part 2,
+moved into a module of their own so the harness runs them rather than a copy.
+The module is still host code: order entry never imports it, so only the hosts
+know about the shell's API.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// services/order-entry-services.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> api <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/api"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> OrderEntryServices <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/port"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Order entry's services on the shell's REST client, for every host that</span>
+<span class="token comment">// talks to a backend</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> orderEntryServices<span class="token operator">:</span> OrderEntryServices <span class="token operator">=</span> <span class="token punctuation">{</span>
+  orders<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function-variable function">submitBid</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span>bid<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span> <span class="token punctuation">(</span><span class="token keyword">await</span> api<span class="token punctuation">.</span><span class="token function">post</span><span class="token punctuation">(</span><span class="token string">"/orders/bids"</span><span class="token punctuation">,</span> bid<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  prices<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function-variable function">subscribe</span><span class="token operator">:</span> <span class="token punctuation">(</span>listener<span class="token punctuation">)</span> <span class="token operator">=></span> api<span class="token punctuation">.</span><span class="token function">stream</span><span class="token punctuation">(</span><span class="token string">"/prices"</span><span class="token punctuation">,</span> listener<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>The harness adapter is then the shell adapter with the shell services swapped.</p>
+<copy-to-clipboard data-text="// harness/mount-order-entry.ts
+import { createMicroFrontend } from &quot;../micro-frontend/create&quot;;
+import { orderEntry } from &quot;../order-entry/order-entry&quot;;
+import { orderEntryServices } from &quot;../services/order-entry-services&quot;;
+import { shell } from &quot;./shell&quot;;
+
+export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
+  return createMicroFrontend(orderEntry, container, {
+    services: orderEntryServices,
+    shell,
+    initialState: { instrumentId },
+  });
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// harness/mount-order-entry.ts</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryServices <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/order-entry-services"</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> shell <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">,</span> instrumentId<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  <span class="token keyword">return</span> <span class="token function">createMicroFrontend</span><span class="token punctuation">(</span>orderEntry<span class="token punctuation">,</span> container<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    services<span class="token operator">:</span> orderEntryServices<span class="token punctuation">,</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    shell<span class="token operator">:</span> <span class="token punctuation">{</span> notifications<span class="token punctuation">,</span> messages <span class="token punctuation">}</span><span class="token punctuation">,</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    shell<span class="token punctuation">,</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
+<p>Everything apart from the shell services is the app's code: order entry, its
+services and the shell's REST client, which makes real requests over the
+network. A test against the harness runs the same code as the app, so it isn't a
+unit test with a page around it. The tests only mock the responses, which we'll
+come to.</p>
+<p>The fake shell services are there for tests to drive and inspect. They show
+notifications as alerts in a region labelled Notifications, as the shell does,
+and the page lets a test render order entry and publish a message as another
+micro-frontend would.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// harness/main.ts</span>
+<span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> mountOrderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mount-order-entry"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> publish <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> harness <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Renders order entry without an instrument, for setup to select one</span>
+  <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>document<span class="token punctuation">.</span><span class="token function">querySelector</span><span class="token punctuation">(</span><span class="token string">"main"</span><span class="token punctuation">)</span><span class="token operator">!</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  publish<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Lets tests render order entry and drive the fake shell services</span>
+globalThis<span class="token punctuation">.</span>harness <span class="token operator">=</span> harness<span class="token punctuation">;</span>
+
+<span class="token keyword">declare</span> global <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> harness<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function-variable function">mount</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+    publish<span class="token operator">:</span> <span class="token keyword">typeof</span> publish<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<h2>Two tiers of end-to-end tests</h2>
+<p>With a harness and a shell to run order entry in, end-to-end tests can run in
+two tiers:</p>
+<ul>
+<li><strong>Tier 1:</strong> order entry in the test harness, with the mocked backend. It's
+fast and deterministic, so it runs on every change.</li>
+<li><strong>Tier 2:</strong> order entry inside the deployed app, against the real services.
+It's slower and depends on an environment, so it runs after a deployment.</li>
+</ul>
+<p>Both tiers test the same behaviour, so they should share the same specs. Tier 1
+runs order entry with the harness adapter, and tier 2 runs the deployed app with
+nothing swapped in. The tiers only differ in how they get order entry on screen
+and how they set up the state a spec starts from, and each tier provides those
+two things. <code>mount</code> renders order entry in the harness or navigates to it in the
+app, and setup functions prepare the state.</p>
+<copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" class="ctc-image">
+  <figure>
+    <picture><source type="image/webp" srcset="/img/KCQsbHaUKH-1976.webp"><img loading="lazy" decoding="async" src="/img/KCQsbHaUKH-1976.jpeg" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with mount and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services" width="1976" height="1266"></picture>
+    <figcaption>
+      One spec, two tiers: each tier mounts order entry and sets up its own data
+    </figcaption>
+  </figure>
+</copy-to-clipboard>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/tier.ts</span>
+<span class="token comment">// How the specs reach order entry in a tier</span>
+<span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Tier</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Gets order entry on screen: rendering it in the harness, or navigating to</span>
+  <span class="token comment">// it in the deployed app</span>
+  <span class="token function-variable function">mount</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">;</span>
+  <span class="token comment">// Prepares the tier for a spec and returns what the spec needs to know, so</span>
+  <span class="token comment">// each tier can use its own data</span>
+  setup<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function-variable function">instrumentSelected</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token punctuation">{</span>
+      instrumentId<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+      maxQuantity<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token operator">></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>The setup functions are what let the specs run in both tiers. Each one does
+whatever the tier needs to reach a state, such as selecting an instrument, and
+returns what the spec needs to know about it, such as the instrument and its
+quantity limit. The tiers don't have to share data, as long as each one can say
+what data it used.</p>
+<p>In the harness, mounting mocks the backend and renders order entry on the
+harness page. The instrument comes from the mock data, and selecting it
+publishes the message through the fake shell services.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/harness-tier.ts</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Page <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> mockBackend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mock-backend"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> mockData <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mock-data"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Tier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./tier"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Tier 1: order entry in the test harness, with the harness adapter and a</span>
+<span class="token comment">// mocked backend</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> harnessTier <span class="token operator">=</span> <span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span><span class="token operator">:</span> Tier <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">mockBackend</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">"/"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">evaluate</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> globalThis<span class="token punctuation">.</span>harness<span class="token punctuation">.</span><span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  setup<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token keyword">async</span> <span class="token function">instrumentSelected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> <span class="token punctuation">[</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> maxQuantity <span class="token punctuation">}</span><span class="token punctuation">]</span> <span class="token operator">=</span> mockData<span class="token punctuation">.</span>instruments<span class="token punctuation">;</span>
+      <span class="token comment">// Select the instrument as another micro-frontend would</span>
+      <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">evaluate</span><span class="token punctuation">(</span>
+        <span class="token punctuation">(</span>instrumentId<span class="token punctuation">)</span> <span class="token operator">=></span>
+          globalThis<span class="token punctuation">.</span>harness<span class="token punctuation">.</span><span class="token function">publish</span><span class="token punctuation">(</span><span class="token string">"instrument-selected"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        instrumentId<span class="token punctuation">,</span>
+      <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span> <span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> maxQuantity <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>The mocked backend answers the harness's requests at the network, with
+Playwright's routing, so the requests leave the page as they do in the app. It
+answers from mock data that only tier 1 uses.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/mock-data.ts</span>
+<span class="token comment">// What the mocked backend answers with. Only tier 1 uses it, so it can change</span>
+<span class="token comment">// without touching the deployed environment.</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> mockData <span class="token operator">=</span> <span class="token punctuation">{</span>
+  instruments<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"VOD.L"</span><span class="token punctuation">,</span> price<span class="token operator">:</span> <span class="token number">101</span><span class="token punctuation">,</span> maxQuantity<span class="token operator">:</span> <span class="token number">1000</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">"BARC.L"</span><span class="token punctuation">,</span> price<span class="token operator">:</span> <span class="token number">55</span><span class="token punctuation">,</span> maxQuantity<span class="token operator">:</span> <span class="token number">500</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>It returns proper responses, a 201 for a bid or a 422 with an error code over
+the quantity limit, like the real orders service, and streams each instrument's
+price on a steady tick.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/mock-backend.ts</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Page <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Bid <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/port"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> mockData <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mock-data"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Answers the harness's requests from the mock data, at the network, so the</span>
+<span class="token comment">// shell's REST client and order entry's services run as they do in the app</span>
+<span class="token keyword">export</span> <span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">mockBackend</span><span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">route</span><span class="token punctuation">(</span><span class="token string">"**/orders/bids"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span>route<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> quantity <span class="token punctuation">}</span> <span class="token operator">=</span> route<span class="token punctuation">.</span><span class="token function">request</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">postDataJSON</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">as</span> Bid<span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> maxQuantity <span class="token punctuation">}</span> <span class="token operator">=</span> mockData<span class="token punctuation">.</span>instruments<span class="token punctuation">.</span><span class="token function">find</span><span class="token punctuation">(</span>
+      <span class="token punctuation">(</span>instrument<span class="token punctuation">)</span> <span class="token operator">=></span> instrument<span class="token punctuation">.</span>instrumentId <span class="token operator">===</span> instrumentId<span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token operator">!</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>quantity <span class="token operator">></span> maxQuantity<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">await</span> route<span class="token punctuation">.</span><span class="token function">fulfill</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        status<span class="token operator">:</span> <span class="token number">422</span><span class="token punctuation">,</span>
+        json<span class="token operator">:</span> <span class="token punctuation">{</span> code<span class="token operator">:</span> <span class="token string">"QUANTITY_LIMIT_EXCEEDED"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">await</span> route<span class="token punctuation">.</span><span class="token function">fulfill</span><span class="token punctuation">(</span><span class="token punctuation">{</span> status<span class="token operator">:</span> <span class="token number">201</span><span class="token punctuation">,</span> json<span class="token operator">:</span> <span class="token punctuation">{</span> orderId<span class="token operator">:</span> <span class="token string">"order-1"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">routeWebSocket</span><span class="token punctuation">(</span><span class="token string">"**/prices"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span>socket<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token comment">// Send every instrument's price on a steady tick, like the live stream</span>
+    <span class="token keyword">const</span> timer <span class="token operator">=</span> <span class="token function">setInterval</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+      <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price <span class="token punctuation">}</span> <span class="token keyword">of</span> mockData<span class="token punctuation">.</span>instruments<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        socket<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span><span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    socket<span class="token punctuation">.</span><span class="token function">onClose</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">clearInterval</span><span class="token punctuation">(</span>timer<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>In the shell, mounting navigates to the page that order entry is on. Setup picks
+an instrument the environment has, gets its quantity limit from the
+environment's API and selects it in the instrument list, another micro-frontend.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/shell-tier.ts</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Page <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Tier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./tier"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Tier 2: the deployed app, with order entry as the shell runs it</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> shellTier <span class="token operator">=</span> <span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span><span class="token operator">:</span> Tier <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">"/trading"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  setup<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token keyword">async</span> <span class="token function">instrumentSelected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token comment">// An instrument every environment has, with its limit from the</span>
+      <span class="token comment">// environment itself</span>
+      <span class="token keyword">const</span> instrumentId <span class="token operator">=</span> <span class="token string">"VOD.L"</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> page<span class="token punctuation">.</span>request<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>
+        <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/api/instruments/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>instrumentId<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      <span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> <span class="token punctuation">{</span> maxQuantity <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token keyword">await</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">as</span> <span class="token punctuation">{</span>
+        maxQuantity<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+      <span class="token comment">// Select it in the instrument list, another micro-frontend</span>
+      <span class="token keyword">await</span> page
+        <span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"grid"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> name<span class="token operator">:</span> <span class="token string">"Instruments"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"row"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> name<span class="token operator">:</span> instrumentId <span class="token punctuation">}</span><span class="token punctuation">)</span>
+        <span class="token punctuation">.</span><span class="token function">click</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span> <span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> maxQuantity <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>Using order entry is the same in both tiers, so the specs share a page object
+for it. The driver finds the form by its labels and roles, and the notifications
+by the label of their region, which the harness's fake notifications share. It
+doesn't know which tier it's in.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/order-entry-driver.ts</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Page <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
+
+<span class="token comment">// A page object for order entry, the same in every tier</span>
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">orderEntryDriver</span><span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> orderEntry <span class="token operator">=</span> page<span class="token punctuation">.</span><span class="token function">locator</span><span class="token punctuation">(</span><span class="token string">"order-entry"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    <span class="token keyword">async</span> <span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> price<span class="token punctuation">,</span> quantity <span class="token punctuation">}</span><span class="token operator">:</span> <span class="token punctuation">{</span> price<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">;</span> quantity<span class="token operator">:</span> <span class="token builtin">number</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">await</span> orderEntry<span class="token punctuation">.</span><span class="token function">getByLabel</span><span class="token punctuation">(</span><span class="token string">"Bid price"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">fill</span><span class="token punctuation">(</span><span class="token function">String</span><span class="token punctuation">(</span>price<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">await</span> orderEntry<span class="token punctuation">.</span><span class="token function">getByLabel</span><span class="token punctuation">(</span><span class="token string">"Quantity"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">fill</span><span class="token punctuation">(</span><span class="token function">String</span><span class="token punctuation">(</span>quantity<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">await</span> orderEntry<span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"button"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> name<span class="token operator">:</span> <span class="token string">"Submit bid"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">click</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token comment">// What order entry tells the user through the shell's notifications</span>
+    <span class="token function-variable function">notifications</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span>
+      page<span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"region"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> name<span class="token operator">:</span> <span class="token string">"Notifications"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"alert"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>Playwright fixtures give each spec <code>mount</code> and <code>setup</code> for the tier it's running
+in, and the driver. Each tier is a Playwright project that sets the <code>tierName</code>
+option and the URL to test against, so the harness project runs on every change
+and the shell project runs against a deployed environment. The fixtures pick the
+tier, so it never appears in a spec.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/fixtures.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> baseTest <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./base-test"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> harnessTier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./harness-tier"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryDriver <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./order-entry-driver"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> shellTier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell-tier"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Tier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./tier"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">type</span> <span class="token class-name">TierName</span> <span class="token operator">=</span> <span class="token string">"harness"</span> <span class="token operator">|</span> <span class="token string">"shell"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> tiers <span class="token operator">=</span> <span class="token punctuation">{</span> harness<span class="token operator">:</span> harnessTier<span class="token punctuation">,</span> shell<span class="token operator">:</span> shellTier <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// Specs get `mount` and `setup` for whichever tier they run in, so they never</span>
+<span class="token comment">// refer to a tier themselves</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> test <span class="token operator">=</span> baseTest<span class="token punctuation">.</span><span class="token generic-function"><span class="token function">extend</span><span class="token generic class-name"><span class="token operator">&lt;</span><span class="token punctuation">{</span>
+  tierName<span class="token operator">:</span> TierName<span class="token punctuation">;</span>
+  mount<span class="token operator">:</span> Tier<span class="token punctuation">[</span><span class="token string">"mount"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  setup<span class="token operator">:</span> Tier<span class="token punctuation">[</span><span class="token string">"setup"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  driver<span class="token operator">:</span> ReturnType<span class="token operator">&lt;</span><span class="token keyword">typeof</span> orderEntryDriver<span class="token operator">></span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token comment">// Each Playwright project sets the tier its specs run in</span>
+  tierName<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"harness"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> option<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  <span class="token function-variable function">mount</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page<span class="token punctuation">,</span> tierName <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span>tiers<span class="token punctuation">[</span>tierName<span class="token punctuation">]</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span>mount<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token function-variable function">setup</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page<span class="token punctuation">,</span> tierName <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span>tiers<span class="token punctuation">[</span>tierName<span class="token punctuation">]</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span>setup<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token function-variable function">driver</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span><span class="token function">orderEntryDriver</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token punctuation">{</span> expect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>The specs cover bid submission, on its success and failure paths. Each one
+mounts order entry, sets up the state it needs and uses the driver, and asserts
+against what setup returned rather than values it knows in advance.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/order-entry.e2e.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> expect<span class="token punctuation">,</span> test <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./fixtures"</span><span class="token punctuation">;</span>
+
+test<span class="token punctuation">.</span><span class="token function">describe</span><span class="token punctuation">(</span><span class="token string">"bid submission"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  test<span class="token punctuation">.</span><span class="token function">beforeEach</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> mount <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"submits a bid up to the instrument's quantity limit"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+    setup<span class="token punctuation">,</span>
+    driver<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> maxQuantity <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> setup<span class="token punctuation">.</span><span class="token function">instrumentSelected</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> driver<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> price<span class="token operator">:</span> <span class="token number">55</span><span class="token punctuation">,</span> quantity<span class="token operator">:</span> maxQuantity <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>driver<span class="token punctuation">.</span><span class="token function">notifications</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">last</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveText</span><span class="token punctuation">(</span>
+      <span class="token string">"Bid submitted at 55"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"rejects a bid over the instrument's quantity limit"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+    setup<span class="token punctuation">,</span>
+    driver<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token punctuation">{</span> maxQuantity <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> setup<span class="token punctuation">.</span><span class="token function">instrumentSelected</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> driver<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> price<span class="token operator">:</span> <span class="token number">55</span><span class="token punctuation">,</span> quantity<span class="token operator">:</span> maxQuantity <span class="token operator">+</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>driver<span class="token punctuation">.</span><span class="token function">notifications</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">last</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveText</span><span class="token punctuation">(</span>
+      <span class="token string">"Bid could not be submitted"</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<h2>Test data in each tier</h2>
+<p>Part 2 ended on the cost of keeping the test data in step between the tiers. The
+same specs run in both tiers, so their assertions have to hold against the
+mocked backend and the real one. Swapping the backend behind order entry is
+free, but it doesn't make the data behind each backend agree.</p>
+<p>With setup, the tiers don't have to keep their data in step. A spec that
+submitted a bid over a quantity limit of 1,000 would pass in tier 1 and fail in
+tier 2 the day the environment's limit changed, and keeping mocks in line with
+an environment by hand drifts. With setup returning the limit, the spec doesn't
+depend on either value. Tier 1's mock data can change to cover a new case
+without touching the environment, and tier 2 reads its data from the environment
+as it stands.</p>
+<p>Some data never agrees. The harness sends a fixed price, but in the deployed app
+the price keeps changing, so a shared spec can't assert one. Showing the price
+doesn't need an end-to-end test anyway: order entry's unit tests and stories
+cover it. The end-to-end specs cover the feature that goes through the backend:
+submitting a bid.</p>
+<p>Setup moves the cost rather than removing it. Specs have to use what setup
+returns, and each tier's setup needs data to return. Tier 2 depends on the
+environment having an instrument it can use and an API that reports its limits,
+and a spec that needs a new kind of state needs a setup function in every tier.</p>
+<h2>What's next</h2>
+<p>Order entry now runs in three hosts with an adapter for each, and its end-to-end
+specs run in two tiers through one driver. The trade-off is more indirection: a
+port and an adapter for every host, and a mount and setup functions for every
+tier.</p>
+<p>The test harness is also where everything converges. Every action, state change
+and request goes through a port, so the harness sees everything. In part 4 we'll
+put telemetry behind a port too, so the tests can assert on the same traces,
+metrics and error codes that production emits.</p>
+
+  </main>
+  <aside class="post-read-next">
+    <div class="container">
+      <h2 class="post-read-next-label">Read next</h2>
+      <div class="post-read-next-card">
+        <h3 class="post-read-next-title"><a href="/blog/custom-elements-in-a-world-of-frameworks/">A place for custom elements in a world of JavaScript frameworks</a></h3>
+        <p class="post-read-next-description">Last year, React 19 shipped with full support for custom HTML elements. Being the most popular of the JavaScript frameworks this release provides us with an opportunity to adopt web components in areas like design system component libraries. In this post I take a look at how to provide a good developer experience to aid adoption in this area.</p>
+      </div>
+    </div>
+  </aside>
+
+</article>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; Phil Parsons</p>
+    <span aria-hidden="true">&middot;</span>
+    <p xmlns:cc="http://creativecommons.org/ns#">Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a></p>
+  </div>
+</footer>
+
+
+<back-to-top data-scroll-behavior="smooth"></back-to-top>
+
+
+  
+
+<script src="https://cdn.jsdelivr.net/npm/@parsonic/all@1.1.3/min.js" defer=""></script>
+
+</body>
+
+</html>
