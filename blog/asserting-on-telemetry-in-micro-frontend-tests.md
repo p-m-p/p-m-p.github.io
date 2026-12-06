@@ -55,8 +55,9 @@ error code and links to other spans, and counts.
 {% example "micro-frontends/part-4/micro-frontend/port.ts", "telemetry" %}
 
 Spans are separate from actions, because not everything worth timing is an
-action. A price tick isn't one, but rendering it is worth a span. Order entry
-gets the two kinds of span it needs most without writing any tracing itself.
+action. Another micro-frontend, like a trade grid, showing the new order isn't
+one, but it's worth a span. Order entry gets the two kinds of span it needs most
+without writing any tracing itself.
 
 `createMicroFrontend` wraps every action in a span. Each call gets its own
 runtime, with a `setState` that passes the call's span to the store, so two bids
@@ -65,11 +66,13 @@ in flight at once don't share a span.
 {% example "micro-frontends/part-4/micro-frontend/create.ts", "trace-actions" %}
 
 `StoreController` from part 2 already only updates an element when its slice of
-the state changes, so it starts a span when it requests an update and ends it
-once the element has rendered. The render span is linked to the span that caused
-the change rather than being its child: Lit batches changes into one update, so
-one render can have several causes, and a render can outlast the action that
-caused it. A price tick has no span behind it, so its render span has no links.
+the state changes. When the change has a span behind it, the controller starts a
+render span when it requests an update and ends it once the element has
+rendered. The render span is linked to the span that caused the change rather
+than being its child: Lit batches changes into one update, so one render can
+have several causes, and a render can outlast the action that caused it. A price
+tick has no span behind it, so it isn't traced: a span for every tick would cost
+far more to record than it tells us.
 
 {% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
 
@@ -145,7 +148,8 @@ is for a user. They catch the change that makes a render ten times slower, not
 ten per cent slower.
 
 Render spans can also be counted, which is exact, so it isn't flaky the way
-timings are. A price tick should update the price element and not the form.
+timings are. A bid should render the form, and not the price element, even while
+prices tick.
 
 {% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "performance" %}
 

@@ -178,14 +178,13 @@ test("doesn't start a render span when the element's slice is unchanged", async 
   ]);
 });
 
-test("starts a render span with no links for a change from connect", async () => {
+test("doesn't start a render span for a change from connect", async () => {
   const { telemetry, b } = await render();
 
   setFromOutside({ b: 1 });
   await b.updateComplete;
 
-  const [render_] = renderSpans(telemetry.spans);
-  expect(render_).toMatchObject({ name: "test-b.render", links: [] });
+  expect(renderSpans(telemetry.spans)).toEqual([]);
 });
 
 test("keeps a render span open until the element has rendered", async () => {

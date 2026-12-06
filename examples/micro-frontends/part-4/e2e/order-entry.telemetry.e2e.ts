@@ -58,18 +58,25 @@ test.describe("performance", () => {
     }
   });
 
-  test("renders a price in the price element only", async ({
+  test("renders the form and not the price for a bid", async ({
+    page,
     setup,
+    driver,
     telemetry,
   }) => {
-    await setup.instrumentSelected();
+    const { maxQuantity } = await setup.instrumentSelected();
+    // Wait for a price to tick, which shouldn't be traced
+    await expect(page.locator("order-entry-price")).not.toHaveText("–");
 
-    const renders = async (name: string) => {
-      const spans = await telemetry.spans();
-      return spans.filter((span) => span.name === name).length;
-    };
-    await expect.poll(() => renders("order-entry-price.render")).toBe(1);
-    expect(await renders("order-entry.render")).toBe(0);
+    await driver.submitBid({ price: 55, quantity: maxQuantity });
+    await expect(driver.notifications().last()).toHaveText(
+      "Bid submitted at 55",
+    );
+
+    const spans = await telemetry.spans();
+    const names = spans.map(({ name }) => name);
+    expect(names).toContain("order-entry.render");
+    expect(names).not.toContain("order-entry-price.render");
   });
 });
 // #endregion

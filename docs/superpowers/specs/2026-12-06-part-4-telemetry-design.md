@@ -22,8 +22,9 @@ does:
 
 - Order entry reports spans through a telemetry interface on the port and never
   imports OpenTelemetry.
-- Spans aren't tied to actions: rendering a price tick, or anything else, can
-  have a span.
+- Spans aren't tied to actions: another micro-frontend, like a trade grid,
+  showing the new order can have a span. Price ticks aren't traced, as a span
+  per tick costs more to record than it's worth.
 - The harness runs the same telemetry machinery as the app, as part 3's harness
   runs the same services, and only the export differs.
 - Keep the skeleton's structure, with performance as one section: the port, the
@@ -87,13 +88,13 @@ error code) with the smallest addition.
   awaiting asynchronous actions and recording an error on a throw.
 - An action's `setState` carries its span. The store passes the span that caused
   a change to its listeners.
-- `StoreController` starts a render span (`order-entry.render`, with the
-  element's tag as an attribute) when its slice changes, and ends it at
-  `updateComplete`. A render span is linked to the spans that caused it rather
-  than being their child: Lit batches changes into one update, so one render can
-  have several causes, and a render can outlast the action that caused it. A
-  price tick from `connect` has no causing span, so its render span has no
-  links.
+- `StoreController` starts a render span, for changes that have a causing span,
+  (`order-entry.render`, with the element's tag as an attribute) when its slice
+  changes, and ends it at `updateComplete`. A render span is linked to the spans
+  that caused it rather than being their child: Lit batches changes into one
+  update, so one render can have several causes, and a render can outlast the
+  action that caused it. A price tick from `connect` has no causing span, so it
+  isn't traced.
 - Order entry's own code can call `startSpan` directly; the post doesn't need an
   example beyond mentioning it.
 
@@ -118,8 +119,8 @@ error code) with the smallest addition.
   the mocked backend carrying the same trace ID.
 - **Performance:** budgets in one object keyed by span name, generous (for
   example 500 ms for `submitBid` with the mocked backend, 50 ms per render).
-  Render counts next to them: a price tick produces a render span for
-  `<order-entry-price>` and none for `<order-entry>`.
+  Render counts next to them: a bid produces a render span for `<order-entry>`
+  and none for `<order-entry-price>`, even while prices tick.
 - **Metrics and error codes:** the mocked backend's 422 and a 503 (from an
   instrument in the mock data that the backend treats as unavailable). The spec
   asserts the error code on the span, the count with its code, and the

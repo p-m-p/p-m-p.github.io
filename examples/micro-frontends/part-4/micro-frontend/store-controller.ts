@@ -25,15 +25,18 @@ export class StoreController<
     host.addController(this);
   }
 
-  // Spans the element's update, linked to every change it renders. Changes
-  // that arrive before the update are batched into it, so they join its span.
+  // Spans the element's update when something with a span changed the state,
+  // such as an action, linked to every change batched into the update. A
+  // change with no span, like a price tick, isn't traced, as rendering every
+  // tick would record far more spans than it's worth.
   #traceRender(telemetry: Telemetry, cause?: Span) {
+    if (!cause) return;
     if (this.#render) {
-      if (cause) this.#render.addLink(cause);
+      this.#render.addLink(cause);
       return;
     }
     this.#render = telemetry.startSpan(`${this.host.localName}.render`, {
-      links: cause ? [cause] : [],
+      links: [cause],
     });
   }
 
