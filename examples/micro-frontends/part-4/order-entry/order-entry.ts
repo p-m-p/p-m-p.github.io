@@ -4,10 +4,11 @@ import type {
   MicroFrontendDefinition,
   MicroFrontendPort,
 } from "../micro-frontend/port";
-import type {
-  OrderEntryActions,
-  OrderEntryServices,
-  OrderEntryState,
+import {
+  OrderError,
+  type OrderEntryActions,
+  type OrderEntryServices,
+  type OrderEntryState,
 } from "./port";
 
 export const orderEntryContext = createContext<
@@ -23,14 +24,18 @@ export const orderEntry: MicroFrontendDefinition<
   context: orderEntryContext,
   initialState: { instrumentId: "", isSubmitting: false },
 
-  actions: ({ getState, setState, services, shell }) => ({
+  actions: ({ getState, setState, services, shell, span }) => ({
     async submitBid(price, quantity) {
       setState({ isSubmitting: true });
       try {
         const { instrumentId } = getState();
         await services.orders.submitBid({ instrumentId, price, quantity });
         shell.notifications.success(`Bid submitted at ${price}`);
-      } catch {
+        shell.telemetry.count("order-entry.bids-submitted");
+      } catch (error) {
+        const code = error instanceof OrderError ? error.code : "UNKNOWN";
+        span.error(code);
+        shell.telemetry.count("order-entry.bids-rejected", { code });
         shell.notifications.error("Bid could not be submitted");
       } finally {
         setState({ isSubmitting: false });
