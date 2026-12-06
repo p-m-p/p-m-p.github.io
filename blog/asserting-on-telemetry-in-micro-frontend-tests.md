@@ -169,18 +169,22 @@ code, and the notification the user sees.
 
 {% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "error-codes" %}
 
-Dashboards and alerts are built on these codes. Asserting them in the harness
-keeps them stable, so a change to order entry's error handling can't quietly
-break an alert.
+Dashboards and alerts are built on these codes, and so is support. When a user
+reports a bid that failed, the trace shows where it went from order entry to the
+orders service, and the error code says why, without anyone reproducing it. That
+makes it quick for an AI agent to diagnose too: it can query the traces for a
+code and follow the trace to the service that returned it. Asserting the codes
+in the harness keeps them stable, so a change to order entry's error handling
+can't quietly break an alert or a diagnosis.
 
 ## The cost
 
 Telemetry behind a port isn't free:
 
 - **Names become a contract.** Span names, attributes, counts and error codes
-  are what dashboards and alerts are built on. Renaming one breaks the tests,
-  the dashboards and the alerts together. That's the point, but it needs
-  managing like any other API.
+  are what dashboards, alerts and support are built on. Renaming one breaks the
+  tests, the dashboards, the alerts and the support processes together. That's
+  the point, but it needs managing like any other API.
 - **The telemetry is only asserted in tier 1.** The specs run against a mocked
   backend, so they say nothing about the deployed app's speed. In tier 2 the
   telemetry is read in the tracing backend rather than asserted.
