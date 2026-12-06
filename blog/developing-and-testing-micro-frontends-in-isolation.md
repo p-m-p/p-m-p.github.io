@@ -14,6 +14,7 @@ tags:
 series:
   name: Hexagonal architecture for micro-frontends
   part: 3
+social_card: developing-and-testing-micro-frontends-in-isolation.jpg
 ---
 
 In [part 2](/blog/building-a-base-micro-frontend-with-ports-and-adapters/) we
