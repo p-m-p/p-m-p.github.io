@@ -630,6 +630,10 @@ pre[class*="language-diff-"] .token.prefix {
 }
 :root {
   color-scheme: dark;
+  /* Stop mobile browsers enlarging text in blocks wider than the screen, such
+     as diffs in code blocks */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 
   --color-neutral: lch(50% 5 80);
   --color-accent: lch(65% 55 165);

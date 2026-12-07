@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asserting on telemetry in micro-frontend tests</title>
+  <meta name="description" content="Put telemetry behind the micro-frontend&#39;s port, and the same spans that trace it in production can be checked against performance budgets in the test harness, after every spec.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/">
+  <meta property="og:title" content="Asserting on telemetry in micro-frontend tests">
+  <meta property="og:description" content="Put telemetry behind the micro-frontend&#39;s port, and the same spans that trace it in production can be checked against performance budgets in the test harness, after every spec.">
+  <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/asserting-on-telemetry-in-micro-frontend-tests.jpg">
+
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/">
+  <meta property="twitter:title" content="Asserting on telemetry in micro-frontend tests">
+  <meta property="twitter:description" content="Put telemetry behind the micro-frontend&#39;s port, and the same spans that trace it in production can be checked against performance budgets in the test harness, after every spec.">
+  <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/asserting-on-telemetry-in-micro-frontend-tests.jpg">
+
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="Phil Parsons">
+  <style>.ctc-image {
+  @media (hover: hover) {
+    &::part(button) {
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    &:hover::part(button) {
+      opacity: 1;
+    }
+  }
+}
+
+copy-to-clipboard {
+  /* Keep these raw color values here until there is a light theme for code blocks */
+  --ctc-button-color: var(--color-white);
+  --ctc-button-background: var(--color-neutral-700);
+}
+
+back-to-top {
+  --btt-button-background: var(--color-bg-action);
+  --btt-button-background-hover: var(--color-bg-action-hover);
+  --btt-button-color: var(--color-text-primary);
+}
+
+figcaption {
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.post {
+  max-width: 100%;
+  overflow: clip;
+}
+
+.post-header {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--color-border-glass);
+  border-bottom: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md) 0 0;
+}
+
+.post-title {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.post-meta {
+  align-items: baseline;
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: right;
+  padding: var(--spacing-md) 0 var(--spacing-xs);
+}
+
+.post-date {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.post-content {
+  color: var(--color-text-secondary);
+
+  blockquote {
+    border-left: solid 4px var(--color-border-primary);
+    font-style: italic;
+    padding: var(--spacing-xs) var(--spacing-md);
+    margin: 0 0 var(--spacing-md);
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+
+  p,
+  ol,
+  ul {
+    margin: 0 0 var(--spacing-md);
+    text-wrap: pretty;
+  }
+
+  ol,
+  ul {
+    padding: 0 0 0 var(--spacing-xl);
+  }
+
+  li {
+    margin: 0 0 var(--spacing-sm);
+  }
+
+  p code {
+    font-size: 0.875rem;
+  }
+
+  h2,
+  h3,
+  h4 {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    margin: var(--spacing-2xl) 0 var(--spacing-md);
+    text-wrap: pretty;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  h4 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  pre {
+    font-size: 0.875rem;
+    margin: 0 0 var(--spacing-xl);
+    overflow: auto;
+    padding: var(--spacing-sm);
+  }
+
+  img {
+    background: var(--color-bg-secondary);
+    height: auto;
+    margin: 0 auto;
+    max-width: 100%;
+    padding: var(--spacing-md);
+  }
+}
+
+figure {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  border-radius: 0.5rem;
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md);
+  text-align: center;
+}
+
+.post-content figure img {
+  background: transparent;
+  padding: 0;
+}
+
+.post-description {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.post-series {
+  background: var(--color-bg-glass);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 0.75rem;
+  margin: var(--spacing-md) 0 var(--spacing-lg);
+  padding: var(--spacing-md);
+}
+
+.post-series-label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.post-series-list {
+  margin: 0;
+  padding-inline-start: 1.5em;
+
+  li {
+    margin: var(--spacing-xs) 0 0;
+  }
+
+  [aria-current="page"] {
+    font-weight: 600;
+  }
+}
+
+.post-series-upcoming {
+  color: var(--color-text-secondary);
+}
+
+.post-series-upcoming-label {
+  font-size: 0.875em;
+  font-style: italic;
+}
+
+#share-fallback {
+  background: black;
+  border: none;
+  border-radius: 1rem;
+  left: 50%;
+  min-width: 280px;
+  padding: var(--spacing-3xl);
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+}
+
+.share-fallback-title {
+  font-size: 1.25rem;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.share-fallback-links {
+  display: flex;
+  flex-flow: column;
+  gap: var(--spacing-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a,
+  a:visited,
+  a:hover {
+    color: white;
+    text-decoration: none;
+  }
+}
+
+.share-btn {
+  align-items: center;
+  background: var(--color-primary-500);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-black);
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 600;
+  font-size: 0.875rem;
+  gap: var(--spacing-xs);
+  line-height: 1;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  transition:
+    background 200ms,
+    color 200ms;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-primary-600);
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    color: white;
+  }
+}
+
+@media (width >= 600px) {
+  .post-header {
+    padding: var(--spacing-xl) 0 0;
+    margin: 0 0 var(--spacing-xl);
+  }
+}
+
+@media (width >= 1024px) {
+  .post-header {
+    padding: var(--spacing-2xl) 0 0;
+    margin: 0 0 var(--spacing-2xl);
+  }
+
+  .post-content {
+    font-size: 1.125rem;
+
+    p,
+    ol,
+    ul {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    p {
+      code {
+        font-size: 1rem;
+      }
+    }
+
+    h2,
+    h3,
+    h4 {
+      margin-top: var(--spacing-3xl);
+    }
+
+    pre {
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-2xl);
+    }
+
+    h2 {
+      font-size: 2rem;
+    }
+  }
+
+  .post-title {
+    font-size: 4rem;
+  }
+
+  .post-description {
+    font-size: 1.5rem;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .post-content pre {
+    animation: fade-in-up 1s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+.post-read-next {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--color-border-glass);
+  border-bottom: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+  margin: var(--spacing-2xl) 0 0;
+  padding: var(--spacing-md) 0;
+}
+
+.post-read-next-label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--spacing-sm);
+}
+
+.post-read-next-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border-glass);
+  padding: var(--spacing-md);
+}
+
+.post-read-next-title {
+  color: var(--color-text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 var(--spacing-xs);
+
+  a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+
+    &:visited {
+      color: var(--color-text-primary);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-link-hover);
+        text-decoration: underline;
+        text-underline-offset: 0.25rem;
+      }
+    }
+  }
+}
+
+.post-read-next-description {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (width >= 600px) {
+  .post-read-next {
+    padding: var(--spacing-xl) 0;
+  }
+}
+
+@media (width >= 1024px) {
+  .post-read-next {
+    padding: var(--spacing-2xl) 0;
+  }
+
+  .post-read-next-title {
+    font-size: 1.5rem;
+  }
+
+  .post-read-next-description {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-content pre,
+  .post-header {
+    animation: none;
+  }
+}
+
+@keyframes zoom-title {
+  to {
+    transform: rotate(-10deg) scale(1.5);
+    opacity: 0.5;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .post-header {
+    animation: zoom-title linear both;
+    animation-timeline: scroll();
+    animation-range: 0 500px;
+  }
+}
+/**
+ * a11y-dark theme for JavaScript, CSS, and HTML
+ * Based on the okaidia theme: https://github.com/PrismJS/prism/blob/gh-pages/themes/prism-okaidia.css
+ * @author ericwbailey
+ */
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: #f8f8f2;
+  background: none;
+  font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  word-wrap: normal;
+  line-height: 1.5;
+
+  tab-size: 4;
+  hyphens: none;
+}
+
+:not(pre) > code[class*="language-"],
+pre[class*="language-"] {
+  background: var(--codeblock-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Inline code */
+:not(pre) > code[class*="language-"] {
+  padding: 0.1em;
+  border-radius: 0.3em;
+  white-space: normal;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #d4d0ab;
+}
+
+.token.punctuation {
+  color: #fefefe;
+}
+
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #ffa07a;
+}
+
+.token.boolean,
+.token.number {
+  color: #00e0e0;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #abe338;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string,
+.token.variable {
+  color: #00e0e0;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.function {
+  color: #ffd700;
+}
+
+.token.keyword {
+  color: #00e0e0;
+}
+
+.token.regex,
+.token.important {
+  color: #ffd700;
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+/* Diffs: whole-line backgrounds, like a code review */
+pre[class*="language-diff-"] > code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+}
+
+pre[class*="language-diff-"] .token.unchanged:not(.prefix),
+pre[class*="language-diff-"] .token.inserted-sign,
+pre[class*="language-diff-"] .token.deleted-sign {
+  color: inherit;
+  display: block;
+}
+
+pre[class*="language-diff-"] .token.inserted-sign {
+  background: rgb(171 227 56 / 15%);
+}
+
+pre[class*="language-diff-"] .token.deleted-sign {
+  background: rgb(255 160 122 / 15%);
+}
+
+pre[class*="language-diff-"] .token.prefix {
+  user-select: none;
+}
+
+@media (forced-colors: active) {
+  code[class*="language-"],
+  pre[class*="language-"] {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  :not(pre) > code[class*="language-"],
+  pre[class*="language-"] {
+    background: Canvas;
+  }
+
+  .token.important {
+    background: Highlight;
+    color: Canvas;
+    font-weight: normal;
+  }
+
+  .token.atrule,
+  .token.attr-value,
+  .token.function,
+  .token.keyword,
+  .token.operator,
+  .token.selector {
+    font-weight: bold;
+  }
+
+  .token.attr-value,
+  .token.comment,
+  .token.doctype,
+  .token.function,
+  .token.keyword,
+  .token.operator,
+  .token.property,
+  .token.string {
+    color: Highlight;
+  }
+
+  .token.attr-value,
+  .token.url {
+    font-weight: normal;
+  }
+}
+:root {
+  color-scheme: dark;
+  /* Stop mobile browsers enlarging text in blocks wider than the screen, such
+     as diffs in code blocks */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  --color-neutral: lch(50% 5 80);
+  --color-accent: lch(65% 55 165);
+
+  --color-white: lch(98% 1 80);
+  --color-black: lch(8% 3 80);
+
+  --color-primary-50: lch(from var(--color-accent) 97% 15 h);
+  --color-primary-100: lch(from var(--color-accent) 94% 25 h);
+  --color-primary-200: lch(from var(--color-accent) 88% 35 h);
+  --color-primary-300: lch(from var(--color-accent) 78% 45 h);
+  --color-primary-400: lch(from var(--color-accent) 70% c h);
+  --color-primary-500: lch(from var(--color-accent) l c h);
+  --color-primary-600: lch(from var(--color-accent) 55% c h);
+  --color-primary-700: lch(from var(--color-accent) 45% c h);
+  --color-primary-800: lch(from var(--color-accent) 35% c h);
+  --color-primary-900: lch(from var(--color-accent) 25% 40 h);
+  --color-primary-950: lch(from var(--color-accent) 15% 25 h);
+
+  --color-neutral-50: lch(from var(--color-neutral) 97% 2 h);
+  --color-neutral-100: lch(from var(--color-neutral) 94% 3 h);
+  --color-neutral-200: lch(from var(--color-neutral) 88% 4 h);
+  --color-neutral-300: lch(from var(--color-neutral) 78% 5 h);
+  --color-neutral-400: lch(from var(--color-neutral) 65% c h);
+  --color-neutral-500: lch(from var(--color-neutral) l c h);
+  --color-neutral-600: lch(from var(--color-neutral) 40% c h);
+  --color-neutral-700: lch(from var(--color-neutral) 30% 6 h);
+  --color-neutral-800: lch(from var(--color-neutral) 20% 6 h);
+  --color-neutral-900: lch(from var(--color-neutral) 14% 5 h);
+  --color-neutral-950: lch(from var(--color-neutral) 10% 4 h);
+
+  --size-0: 0;
+  --size-0-5: 0.125rem;
+  --size-1: 0.25rem;
+  --size-2: 0.5rem;
+  --size-3: 0.75rem;
+  --size-4: 1rem;
+  --size-5: 1.25rem;
+  --size-6: 1.5rem;
+  --size-7: 1.75rem;
+  --size-8: 2rem;
+  --size-9: 2.25rem;
+  --size-10: 2.5rem;
+  --size-11: 2.75rem;
+  --size-12: 3rem;
+
+  --color-border-primary: lch(from var(--color-accent) 40% 20 h / 0.3);
+  --color-border-glass: rgba(255, 255, 255, 0.1);
+
+  --color-bg-primary: var(--color-black);
+  --color-bg-secondary: lch(from var(--color-neutral) 12% 4 h);
+  --color-bg-glass: rgba(255, 255, 255, 0.05);
+  --glass-blur: blur(12px);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --color-bg-action: var(--color-neutral-800);
+  --color-bg-action-hover: var(--color-primary-800);
+
+  --color-link: var(--color-primary-400);
+  --color-link-hover: var(--color-primary-300);
+  --color-link-underline: var(--color-primary-600);
+  --color-link-hover-underline: var(--color-primary-400);
+  --color-link-visited: var(--color-primary-500);
+  --color-link-visited-underline: var(--color-primary-700);
+  --color-link-focus: var(--color-link-hover);
+  --color-link-focus-underline: var(--color-link-hover);
+
+  --color-icon: var(--color-primary-400);
+  --color-icon-hover: var(--color-primary-300);
+
+  --color-text-primary: var(--color-white);
+  --color-text-secondary: var(--color-neutral-300);
+
+  --spacing-2xs: var(--size-1);
+  --spacing-xs: var(--size-2);
+  --spacing-sm: var(--size-3);
+  --spacing-md: var(--size-4);
+  --spacing-lg: var(--size-5);
+  --spacing-xl: var(--size-6);
+  --spacing-2xl: var(--size-7);
+  --spacing-3xl: var(--size-8);
+
+  --codeblock-bg: var(--color-bg-glass);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 70% 20%,
+      lch(from var(--color-accent) 30% 40 h / 0.3) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      lch(from var(--color-neutral) 20% 10 h / 0.5) 0%,
+      transparent 40%
+    ),
+    linear-gradient(160deg, lch(12% 5 80) 0%, lch(6% 3 80) 100%);
+  background-attachment: fixed;
+  color: var(--color-text-primary);
+  font-family: "Noto Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-size: 16px;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+  font-weight: 400;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-link);
+  font-weight: 500;
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  text-decoration-color: var(--color-link-underline);
+  transition:
+    text-decoration-color 200ms,
+    color 200ms;
+
+  &:visited {
+    color: var(--color-link-visited);
+    text-decoration-color: var(--color-link-visited-underline);
+    font-weight: 400;
+  }
+
+  &:focus-visible {
+    color: var(--color-link-focus);
+    text-decoration-color: var(--color-link-focus-underline);
+  }
+
+  &:active {
+    top: 0.125rem;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-color: var(--color-link-hover-underline);
+    }
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Utility Classes */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.glass {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+
+.site-header {
+  padding: var(--spacing-md) 0;
+
+  .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+  }
+}
+
+.site-header-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  text-decoration: none;
+  color: var(--color-text-primary);
+
+  &:visited {
+    color: var(--color-text-primary);
+  }
+
+  &:hover {
+    color: var(--color-primary-400);
+  }
+}
+
+.site-header-headshot {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 1px;
+}
+
+.site-header-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: none;
+
+  @media (min-width: 480px) {
+    display: block;
+  }
+}
+
+.site-header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+
+  @media (min-width: 480px) {
+    gap: var(--spacing-md);
+  }
+
+  > a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:visited {
+      color: var(--color-text-secondary);
+    }
+
+    &:hover {
+      color: var(--color-primary-400);
+    }
+  }
+}
+
+.site-header-social {
+  display: flex;
+  gap: var(--spacing-xs);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-bg-glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--color-border-glass);
+    color: var(--color-icon);
+    transition:
+      transform 0.2s,
+      background 0.2s,
+      color 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+      background: var(--color-primary-500);
+      color: white;
+    }
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.site-footer {
+  padding: var(--spacing-2xl) 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--color-border-glass);
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  span[aria-hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    font-weight: 400;
+  }
+
+  @media (min-width: 600px) {
+    .container {
+      flex-direction: row;
+      gap: var(--spacing-md);
+    }
+
+    span[aria-hidden] {
+      display: inline;
+    }
+  }
+}
+
+/* Light Theme */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --color-accent: lch(50% 45 185);
+
+    --color-primary-50: lch(from var(--color-accent) 97% 15 h);
+    --color-primary-100: lch(from var(--color-accent) 94% 25 h);
+    --color-primary-200: lch(from var(--color-accent) 88% 35 h);
+    --color-primary-300: lch(from var(--color-accent) 78% 45 h);
+    --color-primary-400: lch(from var(--color-accent) 45% c h);
+    --color-primary-500: lch(from var(--color-accent) l c h);
+    --color-primary-600: lch(from var(--color-accent) 40% c h);
+    --color-primary-700: lch(from var(--color-accent) 35% c h);
+    --color-primary-800: lch(from var(--color-accent) 28% c h);
+    --color-primary-900: lch(from var(--color-accent) 22% 40 h);
+    --color-primary-950: lch(from var(--color-accent) 15% 25 h);
+
+    --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
+    --color-border-glass: rgba(0, 0, 0, 0.1);
+
+    --color-bg-primary: lch(98% 1 80);
+    --color-bg-secondary: lch(95% 2 80);
+    --color-bg-glass: rgba(255, 255, 255, 0.25);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    --color-bg-action: var(--color-neutral-200);
+    --color-bg-action-hover: var(--color-primary-200);
+
+    --color-link: var(--color-primary-600);
+    --color-link-hover: var(--color-primary-700);
+    --color-link-underline: var(--color-primary-400);
+    --color-link-hover-underline: var(--color-primary-500);
+    --color-link-visited: var(--color-primary-700);
+    --color-link-visited-underline: var(--color-primary-400);
+    --color-link-focus: var(--color-link-hover);
+    --color-link-focus-underline: var(--color-link-hover);
+
+    --color-icon: var(--color-primary-600);
+    --color-icon-hover: var(--color-primary-700);
+
+    --color-text-primary: var(--color-black);
+    --color-text-secondary: var(--color-neutral-600);
+
+    --codeblock-bg: rgba(20, 20, 25, 0.9);
+  }
+
+  body {
+    background:
+      radial-gradient(
+        ellipse at 70% 20%,
+        lch(90% 25 185 / 0.4) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at 20% 80%,
+        lch(92% 20 185 / 0.35) 0%,
+        transparent 40%
+      ),
+      linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
+  }
+}</style>
+  <script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "86e36e0634bb461e84a1b6a61f287b46"}'></script>
+
+  <title>Asserting on telemetry in micro-frontend tests</title>
+</head>
+
+<body>
+  
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="site-header-link">
+      <picture><source type="image/webp" srcset="/img/vI_4A5wr5c-36.webp"><img loading="lazy" decoding="async" src="/img/vI_4A5wr5c-36.jpeg" alt="" class="site-header-headshot" width="36" height="36"></picture>
+      <span class="site-header-name">Phil Parsons</span>
+    </a>
+    <nav class="site-header-nav">
+      <a href="/blog/">Blog</a>
+      <ul class="site-header-social">
+        <li><a href="https://github.com/p-m-p" aria-label="GitHub">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+        </a></li>
+        <li><a href="https://linkedin.com/in/phil-parsons-webdev" aria-label="LinkedIn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        </a></li>
+        <li><a href="/feed/feed.xml" aria-label="RSS Feed">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+        </a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+
+<article class="post">
+  <header class="post-header">
+    <div class="container">
+      <h1 class="post-title" style="view-transition-name: asserting-on-telemetry-in-micro-frontend-tests">Asserting on telemetry in micro-frontend tests</h1>
+
+      <div class="post-meta">
+        <div class="post-date"><time datetime="2026-12-07">07 December 2026</time></div>
+
+        <share-button>
+          <button class="share-btn" slot="button" popovertarget="share-fallback">
+            Share
+            <span class="share-btn-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"></polyline><path d="M4 18v-2a4 4 0 0 1 4-4h12"></path></svg>
+            </span>
+          </button>
+
+          <div popover="" id="share-fallback">
+            <h2 class="share-fallback-title">Share this post</h2>
+            <ul class="share-fallback-links">
+              <li>
+                <a href="https://bsky.app/intent/compose?text=Asserting%20on%20telemetry%20in%20micro-frontend%20tests%20https://philparsons.co.uk//blog/asserting-on-telemetry-in-micro-frontend-tests/">🦋 Share on Bluesky</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/shareArticle?url=https://philparsons.co.uk//blog/asserting-on-telemetry-in-micro-frontend-tests/&title=Asserting%20on%20telemetry%20in%20micro-frontend%20tests">🏢 Share on LinkedIn</a>
+              </li>
+              <li>
+                <a href="https://x.com/intent/post?url=https://philparsons.co.uk//blog/asserting-on-telemetry-in-micro-frontend-tests/&text=Asserting%20on%20telemetry%20in%20micro-frontend%20tests&via=phil_parsons">
+                  💩 Share on X
+                </a>
+              </li>
+            </ul>
+          </div>
+        </share-button>
+      </div>
+    </div>
+  </header>
+
+  <main class="post-content container">
+    <p class="post-description">Put telemetry behind the micro-frontend&#39;s port, and the same spans that trace it in production can be checked against performance budgets in the test harness, after every spec.</p>
+    
+<nav class="post-series" aria-label="Series: Hexagonal architecture for micro-frontends">
+  <p class="post-series-label">Part 4 of 4 · Hexagonal architecture for micro-frontends</p>
+  <ol class="post-series-list">
+    <li value="1">
+      <a href="/blog/ports-and-adapters-for-micro-frontends/">Ports and adapters for micro-frontends</a>
+    </li>
+    <li value="2">
+      <a href="/blog/building-a-base-micro-frontend-with-ports-and-adapters/">Building a base micro-frontend with ports and adapters</a>
+    </li>
+    <li value="3">
+      <a href="/blog/developing-and-testing-micro-frontends-in-isolation/">Developing and testing micro-frontends in isolation</a>
+    </li>
+    <li value="4">
+      <span aria-current="page">Asserting on telemetry in micro-frontend tests</span>
+    </li>
+  </ol>
+</nav>
+
+    <p>In <a href="/blog/developing-and-testing-micro-frontends-in-isolation/">part 3</a> order
+entry ran in Storybook, a test harness and the deployed app, with an adapter for
+each. Its end-to-end specs ran in two tiers: the harness against a mocked
+backend, and the deployed app against the real one.</p>
+<p>One thing outside order entry still isn't behind the port: telemetry. In this
+post we'll add it. In the deployed app, order entry's spans go to the collector
+with the rest of the app's: a bid's trace is linked to the trace the backend
+starts for its request and to the renders it caused, so load testing shows slow
+rendering in order entry next to the rest of the request. In the harness, the
+same spans stay in the page, and the harness checks them against performance
+budgets after every spec.</p>
+<h2>Everything outside the micro-frontend is a port</h2>
+<p>Order entry already reaches the API, notifications and the other micro-frontends
+through its port. Telemetry is no different. Order entry shouldn't import an
+OpenTelemetry SDK any more than it imports the shell's REST client.</p>
+<p>It also mustn't leave telemetry to the hosts. If the harness adapter recorded
+spans of its own, the harness would check signals that only exist there. Order
+entry reports what it does through the port, and each host only decides where
+that goes.</p>
+<h2>A telemetry port</h2>
+<p>Telemetry joins the shell services every host supplies. Order entry's elements
+also get it through the port, and the store tells its subscribers which span
+caused each change.</p>
+<copy-to-clipboard data-text="// micro-frontend/port.ts
+import type { Context } from &quot;@lit/context&quot;;
+
+export interface Store&lt;TState&gt; {
+  getState: () =&gt; TState;
+  // Listeners get the span behind a change, if there is one
+  subscribe: (listener: (cause?: Span) =&gt; void) =&gt; () =&gt; void;
+}
+
+// Driving side: what the micro-frontend's elements use
+export interface MicroFrontendPort&lt;TState, TActions&gt; {
+  store: Store&lt;TState&gt;;
+  actions: TActions;
+  telemetry: Telemetry;
+}
+
+// Driven side: services every host provides, whatever the micro-frontend
+export interface ShellServices {
+  notifications: {
+    success: (message: string) =&gt; void;
+    error: (message: string) =&gt; void;
+  };
+  messages: {
+    subscribe: &lt;T&gt;(topic: string, listener: (message: T) =&gt; void) =&gt; () =&gt; void;
+  };
+  telemetry: Telemetry;
+}
+
+// What an adapter supplies to create a micro-frontend
+export interface Adapter&lt;TState, TServices&gt; {
+  services: TServices;
+  shell: ShellServices;
+  initialState?: Partial&lt;TState&gt;;
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/port.ts</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Context <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Store<span class="token operator">&lt;</span>TState<span class="token operator">></span></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  <span class="token function-variable function">getState</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> TState<span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>  <span class="token function-variable function">subscribe</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token function-variable function">listener</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token comment">// Listeners get the span behind a change, if there is one</span>
+<span class="token prefix inserted">+</span>  <span class="token function-variable function">subscribe</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token function-variable function">listener</span><span class="token operator">:</span> <span class="token punctuation">(</span>cause<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token comment">// Driving side: what the micro-frontend's elements use</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">></span></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  store<span class="token operator">:</span> Store<span class="token operator">&lt;</span>TState<span class="token operator">></span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  actions<span class="token operator">:</span> TActions<span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  telemetry<span class="token operator">:</span> Telemetry<span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token comment">// Driven side: services every host provides, whatever the micro-frontend</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">ShellServices</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  notifications<span class="token operator">:</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token function-variable function">success</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    <span class="token function-variable function">error</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  messages<span class="token operator">:</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    subscribe<span class="token operator">:</span> <span class="token operator">&lt;</span><span class="token constant">T</span><span class="token operator">></span><span class="token punctuation">(</span>topic<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token function-variable function">listener</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token constant">T</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  telemetry<span class="token operator">:</span> Telemetry<span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token comment">// What an adapter supplies to create a micro-frontend</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Adapter<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  services<span class="token operator">:</span> TServices<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  shell<span class="token operator">:</span> ShellServices<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  initialState<span class="token operator">?</span><span class="token operator">:</span> Partial<span class="token operator">&lt;</span>TState<span class="token operator">></span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
+<p>The port describes telemetry in order entry's terms: spans with attributes, an
+error code and links to other spans, and counts.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// micro-frontend/port.ts (continued)</span>
+
+<span class="token comment">// What a micro-frontend reports, whatever the host does with it</span>
+<span class="token keyword">export</span> <span class="token keyword">type</span> <span class="token class-name">Attributes</span> <span class="token operator">=</span> Record<span class="token operator">&lt;</span><span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token builtin">string</span> <span class="token operator">|</span> <span class="token builtin">number</span><span class="token operator">></span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Span</span> <span class="token punctuation">{</span>
+  <span class="token function-variable function">setAttribute</span><span class="token operator">:</span> <span class="token punctuation">(</span>key<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span> value<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token operator">|</span> <span class="token builtin">number</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+  <span class="token function-variable function">addLink</span><span class="token operator">:</span> <span class="token punctuation">(</span>span<span class="token operator">:</span> Span<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+  <span class="token function-variable function">error</span><span class="token operator">:</span> <span class="token punctuation">(</span>code<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+  <span class="token function-variable function">end</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+  <span class="token comment">// Runs the callback with this span active, so requests carry its trace</span>
+  <span class="token comment">// context</span>
+  run<span class="token operator">:</span> <span class="token operator">&lt;</span><span class="token constant">T</span><span class="token operator">></span><span class="token punctuation">(</span><span class="token function-variable function">callback</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">T</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Telemetry</span> <span class="token punctuation">{</span>
+  <span class="token function-variable function">startSpan</span><span class="token operator">:</span> <span class="token punctuation">(</span>
+    name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span>
+    options<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">{</span> attributes<span class="token operator">?</span><span class="token operator">:</span> Attributes<span class="token punctuation">;</span> links<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">)</span> <span class="token operator">=></span> Span<span class="token punctuation">;</span>
+  <span class="token function-variable function">count</span><span class="token operator">:</span> <span class="token punctuation">(</span>name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span> attributes<span class="token operator">?</span><span class="token operator">:</span> Attributes<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>Spans are separate from actions, because not everything worth timing is an
+action. Another micro-frontend, like a trade grid, showing the new order isn't
+one, but it's worth a span. Order entry gets the two kinds of span it needs most
+without writing any tracing itself.</p>
+<p><code>createMicroFrontend</code> starts a trace for every action, with the action's span at
+its root. Each call gets its own runtime, with a <code>setState</code> that passes the
+call's span to the store, so two bids in flight at once don't share a span.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// micro-frontend/create.ts (continued)</span>
+
+<span class="token comment">// Wraps every action in a span. Each call gets its own runtime, so the changes</span>
+<span class="token comment">// it makes carry its span, even when calls overlap.</span>
+<span class="token keyword">function</span> <span class="token generic-function"><span class="token function">traceActions</span><span class="token generic class-name"><span class="token operator">&lt;</span>TState <span class="token keyword">extends</span> object<span class="token punctuation">,</span> TActions<span class="token punctuation">,</span> TServices<span class="token operator">></span></span></span><span class="token punctuation">(</span>
+  definition<span class="token operator">:</span> MicroFrontendDefinition<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">,</span>
+  runtime<span class="token operator">:</span> Runtime<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token operator">:</span> TActions <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> telemetry <span class="token punctuation">}</span> <span class="token operator">=</span> runtime<span class="token punctuation">.</span>shell<span class="token punctuation">;</span>
+  <span class="token comment">// Only to read the action names</span>
+  <span class="token keyword">const</span> names <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">keys</span><span class="token punctuation">(</span>
+    definition<span class="token punctuation">.</span><span class="token function">actions</span><span class="token punctuation">(</span>runtime <span class="token keyword">as</span> ActionRuntime<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span><span class="token punctuation">)</span> <span class="token keyword">as</span> object<span class="token punctuation">,</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> traced <span class="token operator">=</span> names<span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span>name<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token function-variable function">action</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token operator">...</span>inputs<span class="token operator">:</span> <span class="token builtin">unknown</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> span <span class="token operator">=</span> telemetry<span class="token punctuation">.</span><span class="token function">startSpan</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>definition<span class="token punctuation">.</span>tagName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">.</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>name<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">const</span> actions <span class="token operator">=</span> definition<span class="token punctuation">.</span><span class="token function">actions</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+        <span class="token operator">...</span>runtime<span class="token punctuation">,</span>
+        span<span class="token punctuation">,</span>
+        <span class="token function-variable function">setState</span><span class="token operator">:</span> <span class="token punctuation">(</span>changes<span class="token punctuation">)</span> <span class="token operator">=></span> runtime<span class="token punctuation">.</span><span class="token function">setState</span><span class="token punctuation">(</span>changes<span class="token punctuation">,</span> span<span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token keyword">as</span> Record<span class="token operator">&lt;</span><span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token operator">...</span>inputs<span class="token operator">:</span> <span class="token builtin">unknown</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">unknown</span><span class="token operator">></span><span class="token punctuation">;</span>
+
+      <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token keyword">await</span> span<span class="token punctuation">.</span><span class="token function">run</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> actions<span class="token punctuation">[</span>name<span class="token punctuation">]</span><span class="token punctuation">(</span><span class="token operator">...</span>inputs<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        span<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">"UNKNOWN"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">throw</span> error<span class="token punctuation">;</span>
+      <span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+        span<span class="token punctuation">.</span><span class="token function">end</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">[</span>name<span class="token punctuation">,</span> action<span class="token punctuation">]</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> Object<span class="token punctuation">.</span><span class="token function">fromEntries</span><span class="token punctuation">(</span>traced<span class="token punctuation">)</span> <span class="token keyword">as</span> TActions<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p><code>StoreController</code> from part 2 already only updates an element when its slice of
+the state changes. When the change has a span behind it, the controller starts a
+render span, in a trace of its own, when it requests an update and ends it once
+the element has rendered. The render span is linked to the span that caused the
+change rather than being its child: Lit batches changes into one update, so one
+render can have several causes, and a render can outlast the action that caused
+it. A price tick has no span behind it, so it isn't traced: a span for every
+tick would cost far more to record than it tells us.</p>
+<copy-to-clipboard data-text="// micro-frontend/store-controller.ts
+import { ContextConsumer, type Context } from &quot;@lit/context&quot;;
+import type { ReactiveController, ReactiveElement } from &quot;lit&quot;;
+import type { MicroFrontendPort, Span, Telemetry } from &quot;./port&quot;;
+
+export class StoreController&lt;
+  TState,
+  TActions,
+  TSlice extends object,
+&gt; implements ReactiveController {
+  #port: ContextConsumer&lt;
+    Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
+    ReactiveElement
+  &gt;;
+  #unsubscribe?: () =&gt; void;
+  #render?: Span;
+  state!: TSlice;
+
+  constructor(
+    private host: ReactiveElement,
+    context: Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
+    private select: (state: TState) =&gt; TSlice,
+  ) {
+    this.#port = new ContextConsumer(host, { context });
+    host.addController(this);
+  }
+
+  // Spans the element's update when something with a span changed the state,
+  // such as an action, linked to every change batched into the update. A
+  // change with no span, like a price tick, isn't traced, as rendering every
+  // tick would record far more spans than it's worth.
+  #traceRender(telemetry: Telemetry, cause?: Span) {
+    if (!cause) return;
+    if (this.#render) {
+      this.#render.addLink(cause);
+      return;
+    }
+    this.#render = telemetry.startSpan(`${this.host.localName}.render`, {
+      links: [cause],
+    });
+  }
+
+  get actions() {
+    return this.#port.value!.actions;
+  }
+
+  hostConnected() {
+    const { store, telemetry } = this.#port.value!;
+    this.state = this.select(store.getState());
+    this.#unsubscribe = store.subscribe((cause) =&gt; {
+      const state = this.select(store.getState());
+      const keys = Object.keys(state) as (keyof TSlice)[];
+      // Only update the element when a property it selected changes
+      if (keys.every((key) =&gt; Object.is(state[key], this.state[key]))) return;
+      this.state = state;
+      this.#traceRender(telemetry, cause);
+      this.host.requestUpdate();
+    });
+  }
+
+  // Ends the span once the element has rendered
+  hostUpdated() {
+    this.#render?.end();
+    this.#render = undefined;
+  }
+
+  hostDisconnected() {
+    this.#unsubscribe?.();
+  }
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/store-controller.ts</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> ContextConsumer<span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">Context</span> <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> ReactiveController<span class="token punctuation">,</span> ReactiveElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> MicroFrontendPort <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> MicroFrontendPort<span class="token punctuation">,</span> Span<span class="token punctuation">,</span> Telemetry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">StoreController<span class="token operator">&lt;</span>
+<span class="token prefix unchanged"> </span>  TState<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  TActions<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  TSlice <span class="token keyword">extends</span> object<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span><span class="token operator">></span></span> <span class="token keyword">implements</span> <span class="token class-name">ReactiveController</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  #port<span class="token operator">:</span> ContextConsumer<span class="token operator">&lt;</span>
+<span class="token prefix unchanged"> </span>    Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    ReactiveElement
+<span class="token prefix unchanged"> </span>  <span class="token operator">></span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  #unsubscribe<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  #render<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  state<span class="token operator">!</span><span class="token operator">:</span> TSlice<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  <span class="token function">constructor</span><span class="token punctuation">(</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> host<span class="token operator">:</span> ReactiveElement<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    context<span class="token operator">:</span> Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> <span class="token function-variable function">select</span><span class="token operator">:</span> <span class="token punctuation">(</span>state<span class="token operator">:</span> TState<span class="token punctuation">)</span> <span class="token operator">=></span> TSlice<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#port <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ContextConsumer</span><span class="token punctuation">(</span>host<span class="token punctuation">,</span> <span class="token punctuation">{</span> context <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    host<span class="token punctuation">.</span><span class="token function">addController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token comment">// Spans the element's update when something with a span changed the state,</span>
+<span class="token prefix inserted">+</span>  <span class="token comment">// such as an action, linked to every change batched into the update. A</span>
+<span class="token prefix inserted">+</span>  <span class="token comment">// change with no span, like a price tick, isn't traced, as rendering every</span>
+<span class="token prefix inserted">+</span>  <span class="token comment">// tick would record far more spans than it's worth.</span>
+<span class="token prefix inserted">+</span>  <span class="token function">#traceRender</span><span class="token punctuation">(</span>telemetry<span class="token operator">:</span> Telemetry<span class="token punctuation">,</span> cause<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>cause<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>#render<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">this</span><span class="token punctuation">.</span>#render<span class="token punctuation">.</span><span class="token function">addLink</span><span class="token punctuation">(</span>cause<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>    <span class="token punctuation">}</span>
+<span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#render <span class="token operator">=</span> telemetry<span class="token punctuation">.</span><span class="token function">startSpan</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">this</span><span class="token punctuation">.</span>host<span class="token punctuation">.</span>localName<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">.render</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>      links<span class="token operator">:</span> <span class="token punctuation">[</span>cause<span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>  <span class="token punctuation">}</span>
+<span class="token prefix inserted">+</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token keyword">get</span> <span class="token function">actions</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>actions<span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  <span class="token function">hostConnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    <span class="token keyword">const</span> <span class="token punctuation">{</span> store <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    <span class="token keyword">const</span> <span class="token punctuation">{</span> store<span class="token punctuation">,</span> telemetry <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> store<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> store<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span>cause<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> keys <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">keys</span><span class="token punctuation">(</span>state<span class="token punctuation">)</span> <span class="token keyword">as</span> <span class="token punctuation">(</span><span class="token keyword">keyof</span> TSlice<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token comment">// Only update the element when a property it selected changes</span>
+<span class="token prefix unchanged"> </span>      <span class="token keyword">if</span> <span class="token punctuation">(</span>keys<span class="token punctuation">.</span><span class="token function">every</span><span class="token punctuation">(</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span> <span class="token operator">=></span> Object<span class="token punctuation">.</span><span class="token keyword">is</span><span class="token punctuation">(</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> state<span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">#traceRender</span><span class="token punctuation">(</span>telemetry<span class="token punctuation">,</span> cause<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>host<span class="token punctuation">.</span><span class="token function">requestUpdate</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token comment">// Ends the span once the element has rendered</span>
+<span class="token prefix inserted">+</span>  <span class="token function">hostUpdated</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#render<span class="token operator">?.</span><span class="token function">end</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#render <span class="token operator">=</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>  <span class="token punctuation">}</span>
+<span class="token prefix inserted">+</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token function">hostDisconnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe<span class="token operator">?.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
+<p>Order entry only adds what it knows. <code>submitBid</code> records the instrument, counts
+bids, and records the orders service's error code when a bid is rejected.</p>
+<copy-to-clipboard data-text="// order-entry/order-entry.ts
+import { createContext } from &quot;@lit/context&quot;;
+import type {
+  MicroFrontendDefinition,
+  MicroFrontendPort,
+} from &quot;../micro-frontend/port&quot;;
+import {
+  OrderError,
+  type OrderEntryActions,
+  type OrderEntryServices,
+  type OrderEntryState,
+} from &quot;./port&quot;;
+
+export const orderEntryContext = createContext&lt;
+  MicroFrontendPort&lt;OrderEntryState, OrderEntryActions&gt;
+&gt;(Symbol(&quot;order-entry&quot;));
+
+export const orderEntry: MicroFrontendDefinition&lt;
+  OrderEntryState,
+  OrderEntryActions,
+  OrderEntryServices
+&gt; = {
+  tagName: &quot;order-entry&quot;,
+  context: orderEntryContext,
+  initialState: { instrumentId: &quot;&quot;, isSubmitting: false },
+
+  actions: ({ getState, setState, services, shell, span }) =&gt; ({
+    async submitBid(price, quantity) {
+      setState({ isSubmitting: true });
+      try {
+        const { instrumentId } = getState();
+        span.setAttribute(&quot;instrumentId&quot;, instrumentId);
+        await services.orders.submitBid({ instrumentId, price, quantity });
+        shell.notifications.success(`Bid submitted at ${price}`);
+        shell.telemetry.count(&quot;order-entry.bids-submitted&quot;);
+      } catch (error) {
+        const code = error instanceof OrderError ? error.code : &quot;UNKNOWN&quot;;
+        span.error(code);
+        shell.telemetry.count(&quot;order-entry.bids-rejected&quot;, { code });
+        shell.notifications.error(&quot;Bid could not be submitted&quot;);
+      } finally {
+        setState({ isSubmitting: false });
+      }
+    },
+  }),
+
+  connect: ({ getState, setState, services, shell }) =&gt; {
+    const unsubscribePrices = services.prices.subscribe(
+      ({ instrumentId, price }) =&gt; {
+        // Ignore prices for instruments that aren't selected
+        if (instrumentId === getState().instrumentId) setState({ price });
+      },
+    );
+    const unsubscribeMessages = shell.messages.subscribe(
+      &quot;instrument-selected&quot;,
+      ({ instrumentId }: { instrumentId: string }) =&gt;
+        setState({ instrumentId, price: undefined }),
+    );
+
+    return () =&gt; {
+      unsubscribePrices();
+      unsubscribeMessages();
+    };
+  },
+};"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// order-entry/order-entry.ts</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  MicroFrontendDefinition<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  MicroFrontendPort<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/port"</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span>
+<span class="token prefix deleted">-</span>  OrderEntryActions<span class="token punctuation">,</span>
+<span class="token prefix deleted">-</span>  OrderEntryServices<span class="token punctuation">,</span>
+<span class="token prefix deleted">-</span>  OrderEntryState<span class="token punctuation">,</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>  OrderError<span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>  <span class="token keyword">type</span> <span class="token class-name">OrderEntryActions</span><span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>  <span class="token keyword">type</span> <span class="token class-name">OrderEntryServices</span><span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>  <span class="token keyword">type</span> <span class="token class-name">OrderEntryState</span><span class="token punctuation">,</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> orderEntryContext <span class="token operator">=</span> <span class="token generic-function"><span class="token function">createContext</span><span class="token generic class-name"><span class="token operator">&lt;</span>
+<span class="token prefix unchanged"> </span>  MicroFrontendPort<span class="token operator">&lt;</span>OrderEntryState<span class="token punctuation">,</span> OrderEntryActions<span class="token operator">></span>
+<span class="token prefix unchanged"> </span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token function">Symbol</span><span class="token punctuation">(</span><span class="token string">"order-entry"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> orderEntry<span class="token operator">:</span> MicroFrontendDefinition<span class="token operator">&lt;</span>
+<span class="token prefix unchanged"> </span>  OrderEntryState<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  OrderEntryActions<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  OrderEntryServices
+<span class="token prefix unchanged"> </span><span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  tagName<span class="token operator">:</span> <span class="token string">"order-entry"</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  context<span class="token operator">:</span> orderEntryContext<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span> isSubmitting<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>  <span class="token function-variable function">actions</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> getState<span class="token punctuation">,</span> setState<span class="token punctuation">,</span> services<span class="token punctuation">,</span> shell <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token function-variable function">actions</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> getState<span class="token punctuation">,</span> setState<span class="token punctuation">,</span> services<span class="token punctuation">,</span> shell<span class="token punctuation">,</span> span <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    <span class="token keyword">async</span> <span class="token function">submitBid</span><span class="token punctuation">(</span>price<span class="token punctuation">,</span> quantity<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>      <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> isSubmitting<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token keyword">try</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>        <span class="token keyword">const</span> <span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>        span<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">"instrumentId"</span><span class="token punctuation">,</span> instrumentId<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>        <span class="token keyword">await</span> services<span class="token punctuation">.</span>orders<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price<span class="token punctuation">,</span> quantity <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>        shell<span class="token punctuation">.</span>notifications<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bid submitted at </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>price<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>      <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">{</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>        shell<span class="token punctuation">.</span>telemetry<span class="token punctuation">.</span><span class="token function">count</span><span class="token punctuation">(</span><span class="token string">"order-entry.bids-submitted"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>      <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>        <span class="token keyword">const</span> code <span class="token operator">=</span> error <span class="token keyword">instanceof</span> <span class="token class-name">OrderError</span> <span class="token operator">?</span> error<span class="token punctuation">.</span>code <span class="token operator">:</span> <span class="token string">"UNKNOWN"</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>        span<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span>code<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>        shell<span class="token punctuation">.</span>telemetry<span class="token punctuation">.</span><span class="token function">count</span><span class="token punctuation">(</span><span class="token string">"order-entry.bids-rejected"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> code <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>        shell<span class="token punctuation">.</span>notifications<span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">"Bid could not be submitted"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">}</span> <span class="token keyword">finally</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>        <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> isSubmitting<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">}</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>  <span class="token function-variable function">connect</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> getState<span class="token punctuation">,</span> setState<span class="token punctuation">,</span> services<span class="token punctuation">,</span> shell <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> unsubscribePrices <span class="token operator">=</span> services<span class="token punctuation">.</span>prices<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>        <span class="token comment">// Ignore prices for instruments that aren't selected</span>
+<span class="token prefix unchanged"> </span>        <span class="token keyword">if</span> <span class="token punctuation">(</span>instrumentId <span class="token operator">===</span> <span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>instrumentId<span class="token punctuation">)</span> <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> unsubscribeMessages <span class="token operator">=</span> shell<span class="token punctuation">.</span>messages<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
+<span class="token prefix unchanged"> </span>      <span class="token string">"instrument-selected"</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span><span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span>
+<span class="token prefix unchanged"> </span>        <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price<span class="token operator">:</span> <span class="token keyword">undefined</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>      <span class="token function">unsubscribePrices</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>      <span class="token function">unsubscribeMessages</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+</span></code></pre></copy-to-clipboard>
+<p>The error code comes from order entry's own <code>OrderError</code>, which order entry's
+services throw when the API responds with one. Like the services, the conversion
+is host code, so order entry still knows nothing about the shell's API.</p>
+<h2>Adapters for telemetry</h2>
+<p>The shell and the harness both run the port on OpenTelemetry, through a host
+module like part 3's services, and only differ in where the telemetry goes. The
+shell exports it to the collector with the rest of the app's.</p>
+<copy-to-clipboard data-text="// shell-adapter/mount-order-entry.ts
+import { OTLPMetricExporter } from &quot;@opentelemetry/exporter-metrics-otlp-http&quot;;
+import { OTLPTraceExporter } from &quot;@opentelemetry/exporter-trace-otlp-http&quot;;
+import { messages } from &quot;@shell/messages&quot;;
+import { notifications } from &quot;@shell/notifications&quot;;
+import { createMicroFrontend } from &quot;../micro-frontend/create&quot;;
+import { orderEntry } from &quot;../order-entry/order-entry&quot;;
+import { orderEntryServices } from &quot;../services/order-entry-services&quot;;
+import { createTelemetry } from &quot;../services/telemetry&quot;;
+
+// Sends order entry's telemetry to the collector with the rest of the app's
+const telemetry = createTelemetry({
+  spanExporter: new OTLPTraceExporter(),
+  metricExporter: new OTLPMetricExporter(),
+});
+
+export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
+  return createMicroFrontend(orderEntry, container, {
+    services: orderEntryServices,
+    shell: { notifications, messages, telemetry },
+    initialState: { instrumentId },
+  });
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// shell-adapter/mount-order-entry.ts</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> OTLPMetricExporter <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@opentelemetry/exporter-metrics-otlp-http"</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> OTLPTraceExporter <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@opentelemetry/exporter-trace-otlp-http"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryServices <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/order-entry-services"</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> createTelemetry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/telemetry"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token comment">// Sends order entry's telemetry to the collector with the rest of the app's</span>
+<span class="token prefix inserted">+</span><span class="token keyword">const</span> telemetry <span class="token operator">=</span> <span class="token function">createTelemetry</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+<span class="token prefix inserted">+</span>  spanExporter<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">OTLPTraceExporter</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span>  metricExporter<span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">OTLPMetricExporter</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token prefix inserted">+</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">,</span> instrumentId<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  <span class="token keyword">return</span> <span class="token function">createMicroFrontend</span><span class="token punctuation">(</span>orderEntry<span class="token punctuation">,</span> container<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>    services<span class="token operator">:</span> orderEntryServices<span class="token punctuation">,</span>
+</span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>    shell<span class="token operator">:</span> <span class="token punctuation">{</span> notifications<span class="token punctuation">,</span> messages <span class="token punctuation">}</span><span class="token punctuation">,</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>    shell<span class="token operator">:</span> <span class="token punctuation">{</span> notifications<span class="token punctuation">,</span> messages<span class="token punctuation">,</span> telemetry <span class="token punctuation">}</span><span class="token punctuation">,</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
+<p>The action's span is active when the action makes its request, so the shell's
+REST client sends the trace context with it. The backend starts a trace of its
+own for the request and links it to the bid's, rather than joining it, as it
+should for any request from a browser: a browser doesn't decide the traces in
+the backend, such as whether they're sampled. In tier 2 a bid's trace is linked
+to the orders service's trace and to the renders it caused. Under load testing,
+a slow render is one link away from the bid that caused it, and so is the time
+spent in the backend.</p>
+<p>The harness keeps the telemetry in the page instead, for it to check.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// harness/shell.ts (continued)</span>
+
+<span class="token comment">// Keeps telemetry in the page for tests to read, rather than sending it to a</span>
+<span class="token comment">// collector</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> spanExporter <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">InMemorySpanExporter</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> metricExporter <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">InMemoryMetricExporter</span><span class="token punctuation">(</span>
+  AggregationTemporality<span class="token punctuation">.</span><span class="token constant">CUMULATIVE</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> telemetry <span class="token operator">=</span> <span class="token function">createTelemetry</span><span class="token punctuation">(</span><span class="token punctuation">{</span> spanExporter<span class="token punctuation">,</span> metricExporter <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>Storybook logs spans and counts to the actions panel. It doesn't need
+OpenTelemetry at all.</p>
+<copy-to-clipboard data-url="/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png" class="ctc-image">
+  <figure>
+    <picture><source type="image/webp" srcset="/img/XseqiptMV2-1976.webp"><img loading="lazy" decoding="async" src="/img/XseqiptMV2-1976.jpeg" alt="Diagram showing order entry reporting spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for every spec to be checked against budgets. Storybook logs it to the actions panel" width="1976" height="1196"></picture>
+    <figcaption>
+      One telemetry port, three hosts: each decides where order entry's telemetry goes
+    </figcaption>
+  </figure>
+</copy-to-clipboard>
+<h2>Catching performance regressions</h2>
+<p>The specs from part 3 don't change, and none of them assert on telemetry. They
+check what the user sees, in either tier. Telemetry is the tier's business, so a
+tier can now check what it collected once a spec has passed.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// Checks what the tier collected while a spec ran, after the spec passes</span>
+verify<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>An automatic fixture runs it after every spec that passes, whichever tier it's
+in.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// Runs for every spec, and once a spec passes, lets the tier check what it</span>
+<span class="token comment">// collected while the spec ran</span>
+verify<span class="token operator">:</span> <span class="token punctuation">[</span>
+  <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> tier <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">,</span> testInfo<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>testInfo<span class="token punctuation">.</span>status <span class="token operator">===</span> <span class="token string">"passed"</span><span class="token punctuation">)</span> <span class="token keyword">await</span> tier<span class="token punctuation">.</span>verify<span class="token operator">?.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span> auto<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">]</span><span class="token punctuation">,</span></code></pre></copy-to-clipboard>
+<p>The harness tier reads the spans from the page and checks each one that has a
+budget. The shell tier doesn't verify anything: in tier 2 the telemetry goes to
+the collector, and the place to read it is the tracing backend.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// Checks every span the spec caused that has a budget</span>
+<span class="token keyword">async</span> <span class="token function">verify</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> spans <span class="token operator">=</span> <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">evaluate</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> window<span class="token punctuation">.</span>harness<span class="token punctuation">.</span><span class="token function">spans</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">{</span> name<span class="token punctuation">,</span> durationMs <span class="token punctuation">}</span> <span class="token keyword">of</span> spans<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> budget <span class="token operator">=</span> budgets<span class="token punctuation">[</span>name<span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>budget <span class="token operator">!==</span> <span class="token keyword">undefined</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      expect<span class="token punctuation">.</span><span class="token function">soft</span><span class="token punctuation">(</span>durationMs<span class="token punctuation">,</span> name<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBeLessThan</span><span class="token punctuation">(</span>budget<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span></code></pre></copy-to-clipboard>
+<p>The budgets are keyed by span name.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/budgets.ts</span>
+<span class="token comment">// Generous limits in milliseconds, to catch major regressions rather than</span>
+<span class="token comment">// small changes</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> budgets<span class="token operator">:</span> Record<span class="token operator">&lt;</span><span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token builtin">number</span><span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token string-property property">"order-entry.submitBid"</span><span class="token operator">:</span> <span class="token number">500</span><span class="token punctuation">,</span>
+  <span class="token string-property property">"order-entry.render"</span><span class="token operator">:</span> <span class="token number">50</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>Every spec that submits a bid now checks the bid and the renders it caused
+against their budgets, and so will any spec added later, without a line of
+telemetry in it. The budgets are generous on purpose. Durations in CI vary from
+run to run, and the backend is mocked, so the budgets aren't a measure of how
+fast order entry is for a user. They catch the change that makes a render ten
+times slower, not ten per cent slower.</p>
+<p>The budgets don't replace load testing the deployed app: they make sure a major
+regression fails the build before it gets there.</p>
+<h2>Metrics and error codes</h2>
+<p>Order entry's unit tests cover the error codes. With the shell's REST client
+stubbed, they assert the whole chain: the error code on the span, the count with
+its code, and the notification the user sees.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"records the error code when a bid is rejected"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  vi<span class="token punctuation">.</span><span class="token function">spyOn</span><span class="token punctuation">(</span>api<span class="token punctuation">,</span> <span class="token string">"post"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">mockRejectedValue</span><span class="token punctuation">(</span>
+    <span class="token keyword">new</span> <span class="token class-name">ApiError</span><span class="token punctuation">(</span><span class="token string">"Rejected"</span><span class="token punctuation">,</span> <span class="token number">422</span><span class="token punctuation">,</span> <span class="token string">"QUANTITY_LIMIT_EXCEEDED"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> <span class="token punctuation">{</span> span<span class="token punctuation">,</span> counts <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">expect</span><span class="token punctuation">(</span>span<span class="token punctuation">.</span>errorCode<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toBe</span><span class="token punctuation">(</span><span class="token string">"QUANTITY_LIMIT_EXCEEDED"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>counts<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toContainEqual</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    name<span class="token operator">:</span> <span class="token string">"order-entry.bids-rejected"</span><span class="token punctuation">,</span>
+    attributes<span class="token operator">:</span> <span class="token punctuation">{</span> code<span class="token operator">:</span> <span class="token string">"QUANTITY_LIMIT_EXCEEDED"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">expect</span><span class="token punctuation">(</span>notifications<span class="token punctuation">.</span>error<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveBeenCalledWith</span><span class="token punctuation">(</span>
+    <span class="token string">"Bid could not be submitted"</span><span class="token punctuation">,</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
+<p>Dashboards and alerts are built on these codes, and so is support. When a user
+reports a bid that failed, the bid's trace and the orders service's trace linked
+to it show where it went from order entry to the orders service, and the error
+code says why, without anyone reproducing it. That makes it quick for an AI
+agent to diagnose too: it can query the traces for a code and follow the links
+to the service that returned it. Asserting the codes in the tests keeps them
+stable, so a change to order entry's error handling can't quietly break an alert
+or a diagnosis.</p>
+<h2>The cost</h2>
+<p>Telemetry behind a port isn't free:</p>
+<ul>
+<li><strong>Names become a contract.</strong> Span names, attributes, counts and error codes
+are what dashboards, alerts and support are built on. Renaming one breaks the
+tests, the dashboards, the alerts and the support processes together. That's
+the point, but it needs managing like any other API.</li>
+<li><strong>Budgets are only checked in tier 1.</strong> The specs run against a mocked
+backend, so they say nothing about the deployed app's speed. In tier 2 the
+telemetry is read in the tracing backend rather than checked, and that's where
+a request that stops carrying the trace context shows up, as traces in the
+backend with no link to the bid.</li>
+<li><strong>Timing assertions need care.</strong> Budgets that are too tight make flaky tests,
+and budgets that are too loose catch nothing.</li>
+</ul>
+<h2>Wrapping up</h2>
+<p>Over four parts, order entry went from a component that imported the shell to a
+micro-frontend defined by what it needs. Everything outside it is behind a port:
+the API, the shell's notifications and messages, and now telemetry. A base
+micro-frontend and a factory do the wiring, so order entry only supplies its
+state, actions and elements. Each host supplies an adapter: the shell, the test
+harness and Storybook.</p>
+<p>In return for an adapter per host, order entry runs the same code everywhere.
+Its stories and tests can't drift from its behaviour, and the harness sees
+everything it does, down to the spans it reports in production. A regression in
+what users see, how fast order entry renders or the error codes support relies
+on fails the build before it's deployed, and once it is, a bid can be followed
+from the click to the orders service.</p>
+
+  </main>
+  <aside class="post-read-next">
+    <div class="container">
+      <h2 class="post-read-next-label">Read next</h2>
+      <div class="post-read-next-card">
+        <h3 class="post-read-next-title"><a href="/blog/custom-elements-in-a-world-of-frameworks/">A place for custom elements in a world of JavaScript frameworks</a></h3>
+        <p class="post-read-next-description">Last year, React 19 shipped with full support for custom HTML elements. Being the most popular of the JavaScript frameworks this release provides us with an opportunity to adopt web components in areas like design system component libraries. In this post I take a look at how to provide a good developer experience to aid adoption in this area.</p>
+      </div>
+    </div>
+  </aside>
+
+</article>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; Phil Parsons</p>
+    <span aria-hidden="true">&middot;</span>
+    <p xmlns:cc="http://creativecommons.org/ns#">Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a></p>
+  </div>
+</footer>
+
+
+<back-to-top data-scroll-behavior="smooth"></back-to-top>
+
+
+  
+
+<script src="https://cdn.jsdelivr.net/npm/@parsonic/all@1.1.3/min.js" defer=""></script>
+
+</body>
+
+</html>
