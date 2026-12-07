@@ -4,8 +4,7 @@ description:
   Put telemetry behind the micro-frontend's port, and the same spans that trace
   it in production can be checked against performance budgets in the test
   harness, after every spec.
-date: 2026-12-08
-draft: true
+date: 2026-12-07
 tags:
   - posts
   - web components
