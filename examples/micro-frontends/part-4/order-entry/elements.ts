@@ -1,10 +1,9 @@
 // order-entry/elements.ts
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
-import { RenderSpan } from "../micro-frontend/render-span";
+import type { Span } from "../micro-frontend/port";
 import { StoreController } from "../micro-frontend/store-controller";
 import { orderEntryContext } from "./order-entry";
-import type { SubmittedBid } from "./port";
 
 @customElement("order-entry-price")
 export class OrderEntryPrice extends LitElement {
@@ -23,16 +22,22 @@ export class OrderEntryBids extends LitElement {
   #orderEntry = new StoreController(this, orderEntryContext, ({ bids }) => ({
     bids,
   }));
-  #render = new RenderSpan(this, orderEntryContext, "order-entry-bids.render");
-  #lastBid?: SubmittedBid;
+  #render?: Span;
 
-  // Traces the update that shows a new bid, linked to the span that submitted
-  // it, so the bid's trace leads to the time it took to show
+  // The element only updates when a bid is accepted, so traces the update that
+  // shows it, linked to the span that submitted it
   willUpdate() {
     const bid = this.#orderEntry.state.bids.at(-1);
-    if (!bid || bid === this.#lastBid) return;
-    this.#lastBid = bid;
-    this.#render.start({ links: [bid.span] });
+    if (!bid) return;
+    this.#render = this.#orderEntry.telemetry.startSpan(
+      "order-entry-bids.render",
+      { links: [bid.span] },
+    );
+  }
+
+  updated() {
+    this.#render?.end();
+    this.#render = undefined;
   }
 
   render() {

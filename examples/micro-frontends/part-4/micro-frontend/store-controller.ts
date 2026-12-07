@@ -28,6 +28,10 @@ export class StoreController<
     return this.#port.value!.actions;
   }
 
+  get telemetry() {
+    return this.#port.value!.telemetry;
+  }
+
   hostConnected() {
     const { store } = this.#port.value!;
     this.state = this.select(store.getState());
