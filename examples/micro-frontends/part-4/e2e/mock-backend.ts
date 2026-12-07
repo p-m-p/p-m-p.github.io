@@ -8,16 +8,9 @@ import { mockData } from "./mock-data";
 export async function mockBackend(page: Page) {
   await page.route("**/orders/bids", async (route) => {
     const { instrumentId, quantity } = route.request().postDataJSON() as Bid;
-    const { maxQuantity, unavailable } = mockData.instruments.find(
+    const { maxQuantity } = mockData.instruments.find(
       (instrument) => instrument.instrumentId === instrumentId,
     )!;
-    if (unavailable) {
-      await route.fulfill({
-        status: 503,
-        json: { code: "SERVICE_UNAVAILABLE" },
-      });
-      return;
-    }
     if (quantity > maxQuantity) {
       await route.fulfill({
         status: 422,

@@ -21,13 +21,12 @@ export default defineConfig<{ tierName: TierName }>({
       },
     })),
     // There's no deployed shell for the examples, so this tier only runs
-    // where one is configured. Telemetry is only asserted in the harness.
+    // where one is configured.
     ...(shellUrl
       ? [
           {
             name: "shell",
             testDir: "part-4/e2e",
-            testIgnore: "**/*.telemetry.e2e.ts",
             use: { tierName: "shell" as const, baseURL: shellUrl },
           },
         ]

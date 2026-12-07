@@ -114,28 +114,27 @@ error code) with the smallest addition.
 
 ### Tests
 
-- Telemetry specs run in the harness project only. A `spans` fixture reads
-  `harness.spans()`. The part 3 bid submission specs stay tier-agnostic.
-- **Traces:** submitting a bid produces `order-entry.submitBid` with the
-  instrument attribute, OK status, a render span linked to it, and a request to
-  the mocked backend carrying the bid's trace context for the backend to link
-  to.
+- No spec asserts on telemetry. The feature specs stay tier-agnostic and
+  unchanged from part 3.
+- A tier can have an optional `verify` step, which an automatic fixture runs
+  after every spec that passes. The harness tier's `verify` reads
+  `harness.spans()` and checks each span with a budget using `expect.soft`; the
+  shell tier has none.
 - **Performance:** budgets in one object keyed by span name, generous (for
   example 500 ms for `submitBid` with the mocked backend, 50 ms per render).
-  Render counts next to them: a bid produces a render span for `<order-entry>`
-  and none for `<order-entry-price>`, even while prices tick.
-- **Metrics and error codes:** the mocked backend's 422 and a 503 (from an
-  instrument in the mock data that the backend treats as unavailable). The spec
-  asserts the error code on the span, the count with its code, and the
-  notification the user sees. `submitBid` changes from `catch {}` to
-  `catch (error)` to read the code, and the shell's REST client throws an error
-  carrying the status and the response's error code (backwards compatible with
-  parts 1 to 3).
+- **Trace shape and error codes** are covered by unit tests: `traceparent` on
+  requests and linked render spans in the telemetry module's tests, no render
+  span for a change without a cause in the micro-frontend's tests, and the error
+  code, count and notification in order entry's tests. A request that stops
+  carrying the trace context shows up in tier 2, in the QA or UAT environment.
+- `submitBid` changes from `catch {}` to `catch (error)` to read the code, and
+  the shell's REST client throws an error carrying the status and the response's
+  error code (backwards compatible with parts 1 to 3).
 
 ### Post
 
 Keeps the skeleton's sections. "Catching rendering regressions" becomes
-"Catching performance regressions", covering budgets and render counts. The
+"Catching performance regressions", covering the `verify` step and budgets. The
 two-adapters section carries the tier 2 story: the collector, full traces,
 finding slow rendering under load. The cost section adds that timings are only
 asserted in tier 1, against a mocked backend, so budgets guard against

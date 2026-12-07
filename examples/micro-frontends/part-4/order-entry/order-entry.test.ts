@@ -45,6 +45,7 @@ async function submitBid() {
   return { span: span()!, counts: telemetry.counts };
 }
 
+// #region error-codes
 test("records the error code when a bid is rejected", async () => {
   vi.spyOn(api, "post").mockRejectedValue(
     new ApiError("Rejected", 422, "QUANTITY_LIMIT_EXCEEDED"),
@@ -61,6 +62,7 @@ test("records the error code when a bid is rejected", async () => {
     "Bid could not be submitted",
   );
 });
+// #endregion
 
 test("records HTTP_503 when the error has no code", async () => {
   vi.spyOn(api, "post").mockRejectedValue(new ApiError("Unavailable", 503));

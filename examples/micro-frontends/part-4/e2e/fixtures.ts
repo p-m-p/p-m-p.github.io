@@ -13,21 +13,37 @@ const tiers = { harness: harnessTier, shell: shellTier };
 // refer to a tier themselves
 export const test = baseTest.extend<{
   tierName: TierName;
+  tier: Tier;
   mount: Tier["mount"];
   setup: Tier["setup"];
   driver: ReturnType<typeof orderEntryDriver>;
+  verify: void;
 }>({
   // Each Playwright project sets the tier its specs run in
   tierName: ["harness", { option: true }],
-  mount: async ({ page, tierName }, use) => {
-    await use(tiers[tierName](page).mount);
+  tier: async ({ page, tierName }, use) => {
+    await use(tiers[tierName](page));
   },
-  setup: async ({ page, tierName }, use) => {
-    await use(tiers[tierName](page).setup);
+  mount: async ({ tier }, use) => {
+    await use(tier.mount);
+  },
+  setup: async ({ tier }, use) => {
+    await use(tier.setup);
   },
   driver: async ({ page }, use) => {
     await use(orderEntryDriver(page));
   },
+  // #region verify
+  // Runs for every spec, and once a spec passes, lets the tier check what it
+  // collected while the spec ran
+  verify: [
+    async ({ tier }, use, testInfo) => {
+      await use();
+      if (testInfo.status === "passed") await tier.verify?.();
+    },
+    { auto: true },
+  ],
+  // #endregion
 });
 
 export { expect } from "@playwright/test";

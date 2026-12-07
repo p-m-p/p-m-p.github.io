@@ -12,4 +12,8 @@ export interface Tier {
       maxQuantity: number;
     }>;
   };
+  // #region verify
+  // Checks what the tier collected while a spec ran, after the spec passes
+  verify?: () => Promise<void>;
+  // #endregion
 }
