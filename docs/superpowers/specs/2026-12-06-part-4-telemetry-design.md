@@ -87,15 +87,17 @@ error code) with the smallest addition.
 ### Spans order entry chooses
 
 Revised 2026-12-07: nothing is traced automatically. The factory, store and
-`StoreController` stay as they were in part 3, apart from elements getting
-`telemetry` on the port, through `StoreController`.
+`StoreController` stay as they were in part 3, apart from the port carrying
+`telemetry` for elements. A `RenderSpan` controller in the base micro-frontend
+gets telemetry from the port and ends its span once the element has rendered.
 
 - `submitBid` starts `order-entry.submitBid` itself, with the instrument as an
   attribute, runs the request in it so the request carries the trace context,
   and puts an accepted bid into the state with its span.
 - `<order-entry-bids>` lists the submitted bids, like a trade grid showing a new
   order's row. It starts `order-entry-bids.render` when a new bid arrives,
-  linked to the bid's span, and ends it in `updated()`.
+  linked to the bid's span, through `RenderSpan`, when the last bid isn't the
+  one it last showed.
 - Price ticks aren't traced.
 
 ### Adapters

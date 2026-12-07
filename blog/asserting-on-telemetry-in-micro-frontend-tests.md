@@ -71,17 +71,19 @@ is host code, so order entry still knows nothing about the shell's API.
 Spans aren't only for actions. Rendering is where order entry spends its time in
 the browser, so the update that shows a new bid gets a span too. A new
 `<order-entry-bids>` element lists the bids submitted, as a trade grid would
-show a new order's row. It starts a render span when a new bid arrives and ends
-it once the element has rendered.
+show a new order's row. It starts a render span when a new bid arrives.
 
 {% example "micro-frontends/part-4/order-entry/elements.ts", "bids" %}
 
 The render span is linked to the bid's span rather than being its child. The
 render happens after the bid's span has ended, in a trace of its own, and the
-link ties the two together. Elements reach telemetry through `StoreController`,
-next to the actions.
+link ties the two together.
 
-{% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
+`RenderSpan` joins `StoreController` in the base micro-frontend. It gets
+telemetry from the port, and ends the span once the element has rendered, so an
+element only says when an update is worth tracing.
+
+{% example "micro-frontends/part-4/micro-frontend/render-span.ts" %}
 
 ## Adapters for telemetry
 
