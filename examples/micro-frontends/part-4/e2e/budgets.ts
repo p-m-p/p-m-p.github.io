@@ -3,5 +3,5 @@
 // small changes
 export const budgets: Record<string, number> = {
   "order-entry.submitBid": 500,
-  "order-entry.render": 50,
+  "order-entry-bids.render": 50,
 };

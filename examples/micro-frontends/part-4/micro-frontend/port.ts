@@ -4,8 +4,7 @@ import type { Context } from "@lit/context";
 
 export interface Store<TState> {
   getState: () => TState;
-  // Listeners get the span behind a change, if there is one
-  subscribe: (listener: (cause?: Span) => void) => () => void;
+  subscribe: (listener: () => void) => () => void;
 }
 
 // Driving side: what the micro-frontend's elements use
@@ -43,7 +42,6 @@ export type Attributes = Record<string, string | number>;
 
 export interface Span {
   setAttribute: (key: string, value: string | number) => void;
-  addLink: (span: Span) => void;
   error: (code: string) => void;
   end: () => void;
   // Runs the callback with this span active, so requests carry its trace
@@ -66,22 +64,16 @@ export interface Telemetry {
 // What a micro-frontend's behaviour works with in any host
 export type Runtime<TState, TServices> = {
   getState: () => TState;
-  // The span is the cause of the change, passed on to the store's listeners
-  setState: (changes: Partial<TState>, cause?: Span) => void;
+  setState: (changes: Partial<TState>) => void;
   services: TServices;
   shell: ShellServices;
-};
-
-// What an action works with: the runtime and the span around the call
-export type ActionRuntime<TState, TServices> = Runtime<TState, TServices> & {
-  span: Span;
 };
 
 export type MicroFrontendDefinition<TState, TActions, TServices> = {
   tagName: string;
   context: Context<unknown, MicroFrontendPort<TState, TActions>>;
   initialState: TState;
-  actions: (runtime: ActionRuntime<TState, TServices>) => TActions;
+  actions: (runtime: Runtime<TState, TServices>) => TActions;
   // Subscribes to sources outside the micro-frontend and returns a cleanup
   connect?: (runtime: Runtime<TState, TServices>) => () => void;
 };

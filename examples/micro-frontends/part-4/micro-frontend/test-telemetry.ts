@@ -28,9 +28,6 @@ export function recordingTelemetry() {
         setAttribute: (key, value) => {
           record.attributes[key] = value;
         },
-        addLink: (link) => {
-          record.links.push(recorded.get(link)!);
-        },
         error: (code) => {
           record.errorCode = code;
         },

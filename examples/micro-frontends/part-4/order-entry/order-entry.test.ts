@@ -42,7 +42,7 @@ async function submitBid() {
   const span = () =>
     telemetry.spans.find(({ name }) => name === "order-entry.submitBid");
   await expect.poll(() => span()?.ended).toBe(true);
-  return { span: span()!, counts: telemetry.counts };
+  return { span: span()!, spans: telemetry.spans, counts: telemetry.counts };
 }
 
 // #region error-codes
@@ -90,4 +90,24 @@ test("records the instrument on the bid's span", async () => {
   const { span } = await submitBid();
 
   expect(span.attributes).toEqual({ instrumentId: "VOD.L" });
+});
+
+test("traces showing an accepted bid, linked to the bid's span", async () => {
+  vi.spyOn(api, "post").mockResolvedValue({});
+
+  const { span, spans } = await submitBid();
+
+  const render = () =>
+    spans.find(({ name }) => name === "order-entry-bids.render");
+  await expect.poll(() => render()?.ended).toBe(true);
+  expect(render()!.links).toEqual([span]);
+});
+
+test("doesn't trace showing bids when a bid is rejected", async () => {
+  vi.spyOn(api, "post").mockRejectedValue(new ApiError("Unavailable", 503));
+
+  const { spans } = await submitBid();
+  await container.querySelector<OrderEntry>("order-entry")!.updateComplete;
+
+  expect(spans.map(({ name }) => name)).toEqual(["order-entry.submitBid"]);
 });

@@ -60,7 +60,6 @@ export function createTelemetry({
       );
       const span: Span = {
         setAttribute: (key, value) => otelSpan.setAttribute(key, value),
-        addLink: (cause) => otelSpan.addLink(link(cause)),
         error(code) {
           otelSpan.setStatus({ code: SpanStatusCode.ERROR });
           otelSpan.setAttribute("error.code", code);

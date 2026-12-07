@@ -25,10 +25,10 @@ backend, and the deployed app against the real one.
 One thing outside order entry still isn't behind the port: telemetry. In this
 post we'll add it. In the deployed app, order entry's spans go to the collector
 with the rest of the app's: a bid's trace is linked to the trace the backend
-starts for its request and to the renders it caused, so load testing shows slow
-rendering in order entry next to the rest of the request. In the harness, the
-same spans stay in the page, and the harness checks them against performance
-budgets after every spec.
+starts for its request and to the update that shows the bid, so load testing
+shows slow rendering in order entry next to the rest of the request. In the
+harness, the same spans stay in the page, and the harness checks them against
+performance budgets after every spec.
 
 ## Everything outside the micro-frontend is a port
 
@@ -43,9 +43,8 @@ that goes.
 
 ## A telemetry port
 
-Telemetry joins the shell services every host supplies. Order entry's elements
-also get it through the port, and the store tells its subscribers which span
-caused each change.
+Telemetry joins the shell services every host supplies, and order entry's
+elements also get it through the port.
 
 {% exampleDiff "micro-frontends/part-3/micro-frontend/port.ts", "micro-frontends/part-4/micro-frontend/port.ts", "port" %}
 
@@ -54,36 +53,35 @@ error code and links to other spans, and counts.
 
 {% example "micro-frontends/part-4/micro-frontend/port.ts", "telemetry" %}
 
-Spans are separate from actions, because not everything worth timing is an
-action. Another micro-frontend, like a trade grid, showing the new order isn't
-one, but it's worth a span. Order entry gets the two kinds of span it needs most
-without writing any tracing itself.
+Order entry decides what's worth tracing. Tracing every action and every render
+would record far more than it tells us, such as a render for every price tick,
+so nothing is traced unless order entry asks for it.
 
-`createMicroFrontend` starts a trace for every action, with the action's span at
-its root. Each call gets its own runtime, with a `setState` that passes the
-call's span to the store, so two bids in flight at once don't share a span.
-
-{% example "micro-frontends/part-4/micro-frontend/create.ts", "trace-actions" %}
-
-`StoreController` from part 2 already only updates an element when its slice of
-the state changes. When the change has a span behind it, the controller starts a
-render span, in a trace of its own, when it requests an update and ends it once
-the element has rendered. The render span is linked to the span that caused the
-change rather than being its child: Lit batches changes into one update, so one
-render can have several causes, and a render can outlast the action that caused
-it. A price tick has no span behind it, so it isn't traced: a span for every
-tick would cost far more to record than it tells us.
-
-{% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
-
-Order entry only adds what it knows. `submitBid` records the instrument, counts
-bids, and records the orders service's error code when a bid is rejected.
+`submitBid` starts a trace for the bid, with its span at the root, and makes the
+request inside it. It records the instrument, counts bids, and records the
+orders service's error code when a bid is rejected. An accepted bid goes into
+the state with its span.
 
 {% exampleDiff "micro-frontends/part-3/order-entry/order-entry.ts", "micro-frontends/part-4/order-entry/order-entry.ts" %}
 
 The error code comes from order entry's own `OrderError`, which order entry's
 services throw when the API responds with one. Like the services, the conversion
 is host code, so order entry still knows nothing about the shell's API.
+
+Spans aren't only for actions. Rendering is where order entry spends its time in
+the browser, so the update that shows a new bid gets a span too. A new
+`<order-entry-bids>` element lists the bids submitted, as a trade grid would
+show a new order's row. It starts a render span when a new bid arrives and ends
+it once the element has rendered.
+
+{% example "micro-frontends/part-4/order-entry/elements.ts", "bids" %}
+
+The render span is linked to the bid's span rather than being its child. The
+render happens after the bid's span has ended, in a trace of its own, and the
+link ties the two together. Elements reach telemetry through `StoreController`,
+next to the actions.
+
+{% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
 
 ## Adapters for telemetry
 
@@ -98,9 +96,9 @@ REST client sends the trace context with it. The backend starts a trace of its
 own for the request and links it to the bid's, rather than joining it, as it
 should for any request from a browser: a browser doesn't decide the traces in
 the backend, such as whether they're sampled. In tier 2 a bid's trace is linked
-to the orders service's trace and to the renders it caused. Under load testing,
-a slow render is one link away from the bid that caused it, and so is the time
-spent in the backend.
+to the orders service's trace and to the update that showed it. Under load
+testing, a slow render is one link away from the bid that caused it, and so is
+the time spent in the backend.
 
 The harness keeps the telemetry in the page instead, for it to check.
 
@@ -141,12 +139,12 @@ The budgets are keyed by span name.
 
 {% example "micro-frontends/part-4/e2e/budgets.ts" %}
 
-Every spec that submits a bid now checks the bid and the renders it caused
-against their budgets, and so will any spec added later, without a line of
-telemetry in it. The budgets are generous on purpose. Durations in CI vary from
-run to run, and the backend is mocked, so the budgets aren't a measure of how
-fast order entry is for a user. They catch the change that makes a render ten
-times slower, not ten per cent slower.
+Every spec that submits a bid now checks the bid against its budget, and the
+update that shows it when it's accepted, and so will any spec added later,
+without a line of telemetry in it. The budgets are generous on purpose.
+Durations in CI vary from run to run, and the backend is mocked, so the budgets
+aren't a measure of how fast order entry is for a user. They catch the change
+that makes a render ten times slower, not ten per cent slower.
 
 The budgets don't replace load testing the deployed app: they make sure a major
 regression fails the build before it gets there.

@@ -19,7 +19,6 @@ export const shell: ShellServices = {
       action("telemetry.span")(name);
       return {
         setAttribute: () => {},
-        addLink: () => {},
         error: action(`telemetry.span ${name} error`),
         end: () => {},
         run: (callback) => callback(),

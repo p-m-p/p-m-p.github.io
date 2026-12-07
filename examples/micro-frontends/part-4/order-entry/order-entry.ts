@@ -22,15 +22,20 @@ export const orderEntry: MicroFrontendDefinition<
 > = {
   tagName: "order-entry",
   context: orderEntryContext,
-  initialState: { instrumentId: "", isSubmitting: false },
+  initialState: { instrumentId: "", isSubmitting: false, bids: [] },
 
-  actions: ({ getState, setState, services, shell, span }) => ({
+  actions: ({ getState, setState, services, shell }) => ({
     async submitBid(price, quantity) {
+      const { instrumentId } = getState();
+      const bid = { instrumentId, price, quantity };
+      const span = shell.telemetry.startSpan("order-entry.submitBid", {
+        attributes: { instrumentId },
+      });
       setState({ isSubmitting: true });
       try {
-        const { instrumentId } = getState();
-        span.setAttribute("instrumentId", instrumentId);
-        await services.orders.submitBid({ instrumentId, price, quantity });
+        // Runs the request in the span, so it carries the bid's trace context
+        await span.run(() => services.orders.submitBid(bid));
+        setState({ bids: [...getState().bids, { ...bid, span }] });
         shell.notifications.success(`Bid submitted at ${price}`);
         shell.telemetry.count("order-entry.bids-submitted");
       } catch (error) {
@@ -40,6 +45,7 @@ export const orderEntry: MicroFrontendDefinition<
         shell.notifications.error("Bid could not be submitted");
       } finally {
         setState({ isSubmitting: false });
+        span.end();
       }
     },
   }),

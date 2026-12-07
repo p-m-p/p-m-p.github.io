@@ -84,21 +84,19 @@ interface Span {
 `count` covers the skeleton's metrics section (bids submitted, bids rejected by
 error code) with the smallest addition.
 
-### Spans order entry gets for free
+### Spans order entry chooses
 
-- `createMicroFrontend` wraps every action in a span (`order-entry.submitBid`),
-  awaiting asynchronous actions and recording an error on a throw.
-- An action's `setState` carries its span. The store passes the span that caused
-  a change to its listeners.
-- `StoreController` starts a render span, for changes that have a causing span,
-  (`order-entry.render`, with the element's tag as an attribute) when its slice
-  changes, and ends it at `updateComplete`. A render span is linked to the spans
-  that caused it rather than being their child: Lit batches changes into one
-  update, so one render can have several causes, and a render can outlast the
-  action that caused it. A price tick from `connect` has no causing span, so it
-  isn't traced.
-- Order entry's own code can call `startSpan` directly; the post doesn't need an
-  example beyond mentioning it.
+Revised 2026-12-07: nothing is traced automatically. The factory, store and
+`StoreController` stay as they were in part 3, apart from elements getting
+`telemetry` on the port, through `StoreController`.
+
+- `submitBid` starts `order-entry.submitBid` itself, with the instrument as an
+  attribute, runs the request in it so the request carries the trace context,
+  and puts an accepted bid into the state with its span.
+- `<order-entry-bids>` lists the submitted bids, like a trade grid showing a new
+  order's row. It starts `order-entry-bids.render` when a new bid arrives,
+  linked to the bid's span, and ends it in `updated()`.
+- Price ticks aren't traced.
 
 ### Adapters
 
@@ -120,13 +118,13 @@ error code) with the smallest addition.
   after every spec that passes. The harness tier's `verify` reads
   `harness.spans()` and checks each span with a budget using `expect.soft`; the
   shell tier has none.
-- **Performance:** budgets in one object keyed by span name, generous (for
-  example 500 ms for `submitBid` with the mocked backend, 50 ms per render).
+- **Performance:** budgets in one object keyed by span name, generous: 500 ms
+  for `submitBid` with the mocked backend and 50 ms for the bids' render.
 - **Trace shape and error codes** are covered by unit tests: `traceparent` on
-  requests and linked render spans in the telemetry module's tests, no render
-  span for a change without a cause in the micro-frontend's tests, and the error
-  code, count and notification in order entry's tests. A request that stops
-  carrying the trace context shows up in tier 2, in the QA or UAT environment.
+  requests and links in the telemetry module's tests, and the error code, count,
+  notification and the bids' render span linked to the bid in order entry's
+  tests. A request that stops carrying the trace context shows up in tier 2, in
+  the QA or UAT environment.
 - `submitBid` changes from `catch {}` to `catch (error)` to read the code, and
   the shell's REST client throws an error carrying the status and the response's
   error code (backwards compatible with parts 1 to 3).
