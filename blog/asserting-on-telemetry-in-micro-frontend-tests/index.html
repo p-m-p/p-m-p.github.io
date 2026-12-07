@@ -1393,32 +1393,22 @@ is host code, so order entry still knows nothing about the shell's API.</p>
 <p>Spans aren't only for actions. Rendering is where order entry spends its time in
 the browser, so the update that shows a new bid gets a span too. A new
 <code>&lt;order-entry-bids&gt;</code> element lists the bids submitted, as a trade grid would
-show a new order's row. It starts a render span when a new bid arrives and ends
-it once the element has rendered.</p>
+show a new order's row. It starts a render span when a new bid arrives.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token decorator"><span class="token at operator">@</span><span class="token function">customElement</span></span><span class="token punctuation">(</span><span class="token string">"order-entry-bids"</span><span class="token punctuation">)</span>
 <span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">OrderEntryBids</span> <span class="token keyword">extends</span> <span class="token class-name">LitElement</span> <span class="token punctuation">{</span>
   #orderEntry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">StoreController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> orderEntryContext<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> bids <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
     bids<span class="token punctuation">,</span>
   <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-  #shown <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
-  #render<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">;</span>
+  #render <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RenderSpan</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> orderEntryContext<span class="token punctuation">,</span> <span class="token string">"order-entry-bids.render"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  #lastBid<span class="token operator">?</span><span class="token operator">:</span> SubmittedBid<span class="token punctuation">;</span>
 
   <span class="token comment">// Traces the update that shows a new bid, linked to the span that submitted</span>
   <span class="token comment">// it, so the bid's trace leads to the time it took to show</span>
   <span class="token function">willUpdate</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token keyword">const</span> <span class="token punctuation">{</span> bids <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">;</span>
-    <span class="token keyword">if</span> <span class="token punctuation">(</span>bids<span class="token punctuation">.</span>length <span class="token operator">></span> <span class="token keyword">this</span><span class="token punctuation">.</span>#shown<span class="token punctuation">)</span> <span class="token punctuation">{</span>
-      <span class="token keyword">this</span><span class="token punctuation">.</span>#render <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>telemetry<span class="token punctuation">.</span><span class="token function">startSpan</span><span class="token punctuation">(</span>
-        <span class="token string">"order-entry-bids.render"</span><span class="token punctuation">,</span>
-        <span class="token punctuation">{</span> links<span class="token operator">:</span> <span class="token punctuation">[</span>bids<span class="token punctuation">.</span><span class="token function">at</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">!</span><span class="token punctuation">.</span>span<span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-      <span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token punctuation">}</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#shown <span class="token operator">=</span> bids<span class="token punctuation">.</span>length<span class="token punctuation">;</span>
-  <span class="token punctuation">}</span>
-
-  <span class="token function">updated</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#render<span class="token operator">?.</span><span class="token function">end</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    <span class="token keyword">this</span><span class="token punctuation">.</span>#render <span class="token operator">=</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> bid <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#orderEntry<span class="token punctuation">.</span>state<span class="token punctuation">.</span>bids<span class="token punctuation">.</span><span class="token function">at</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>bid <span class="token operator">||</span> bid <span class="token operator">===</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#lastBid<span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#lastBid <span class="token operator">=</span> bid<span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#render<span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">{</span> links<span class="token operator">:</span> <span class="token punctuation">[</span>bid<span class="token punctuation">.</span>span<span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
 
   <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
@@ -1444,110 +1434,42 @@ it once the element has rendered.</p>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <p>The render span is linked to the bid's span rather than being its child. The
 render happens after the bid's span has ended, in a trace of its own, and the
-link ties the two together. Elements reach telemetry through <code>StoreController</code>,
-next to the actions.</p>
-<copy-to-clipboard data-text="// micro-frontend/store-controller.ts
-import { ContextConsumer, type Context } from &quot;@lit/context&quot;;
-import type { ReactiveController, ReactiveElement } from &quot;lit&quot;;
-import type { MicroFrontendPort } from &quot;./port&quot;;
+link ties the two together.</p>
+<p><code>RenderSpan</code> joins <code>StoreController</code> in the base micro-frontend. It gets
+telemetry from the port, and ends the span once the element has rendered, so an
+element only says when an update is worth tracing.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// micro-frontend/render-span.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> ContextConsumer<span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">Context</span> <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> ReactiveController<span class="token punctuation">,</span> ReactiveElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Span<span class="token punctuation">,</span> Telemetry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
 
-export class StoreController&lt;
-  TState,
-  TActions,
-  TSlice extends object,
-&gt; implements ReactiveController {
-  #port: ContextConsumer&lt;
-    Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
+<span class="token comment">// Traces an element's update: started before the update, the span ends once</span>
+<span class="token comment">// the element has rendered</span>
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">RenderSpan</span> <span class="token keyword">implements</span> <span class="token class-name">ReactiveController</span> <span class="token punctuation">{</span>
+  #port<span class="token operator">:</span> ContextConsumer<span class="token operator">&lt;</span>
+    Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> telemetry<span class="token operator">:</span> Telemetry <span class="token punctuation">}</span><span class="token operator">></span><span class="token punctuation">,</span>
     ReactiveElement
-  &gt;;
-  #unsubscribe?: () =&gt; void;
-  state!: TSlice;
+  <span class="token operator">></span><span class="token punctuation">;</span>
+  #span<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">;</span>
 
-  constructor(
-    private host: ReactiveElement,
-    context: Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
-    private select: (state: TState) =&gt; TSlice,
-  ) {
-    this.#port = new ContextConsumer(host, { context });
-    host.addController(this);
-  }
+  <span class="token function">constructor</span><span class="token punctuation">(</span>
+    host<span class="token operator">:</span> ReactiveElement<span class="token punctuation">,</span>
+    context<span class="token operator">:</span> Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> telemetry<span class="token operator">:</span> Telemetry <span class="token punctuation">}</span><span class="token operator">></span><span class="token punctuation">,</span>
+    <span class="token keyword">private</span> name<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span>
+  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#port <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ContextConsumer</span><span class="token punctuation">(</span>host<span class="token punctuation">,</span> <span class="token punctuation">{</span> context <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    host<span class="token punctuation">.</span><span class="token function">addController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
 
-  get actions() {
-    return this.#port.value!.actions;
-  }
+  <span class="token function">start</span><span class="token punctuation">(</span>options<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">{</span> links<span class="token operator">?</span><span class="token operator">:</span> Span<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#span <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>telemetry<span class="token punctuation">.</span><span class="token function">startSpan</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">.</span>name<span class="token punctuation">,</span> options<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
 
-  get telemetry() {
-    return this.#port.value!.telemetry;
-  }
-
-  hostConnected() {
-    const { store } = this.#port.value!;
-    this.state = this.select(store.getState());
-    this.#unsubscribe = store.subscribe(() =&gt; {
-      const state = this.select(store.getState());
-      const keys = Object.keys(state) as (keyof TSlice)[];
-      // Only update the element when a property it selected changes
-      if (keys.every((key) =&gt; Object.is(state[key], this.state[key]))) return;
-      this.state = state;
-      this.host.requestUpdate();
-    });
-  }
-
-  hostDisconnected() {
-    this.#unsubscribe?.();
-  }
-}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/store-controller.ts</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> ContextConsumer<span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">Context</span> <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> ReactiveController<span class="token punctuation">,</span> ReactiveElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> MicroFrontendPort <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">StoreController<span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>  TState<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  TActions<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  TSlice <span class="token keyword">extends</span> object<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span><span class="token operator">></span></span> <span class="token keyword">implements</span> <span class="token class-name">ReactiveController</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  #port<span class="token operator">:</span> ContextConsumer<span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>    Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    ReactiveElement
-<span class="token prefix unchanged"> </span>  <span class="token operator">></span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  #unsubscribe<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  state<span class="token operator">!</span><span class="token operator">:</span> TSlice<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token function">constructor</span><span class="token punctuation">(</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> host<span class="token operator">:</span> ReactiveElement<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    context<span class="token operator">:</span> Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> <span class="token function-variable function">select</span><span class="token operator">:</span> <span class="token punctuation">(</span>state<span class="token operator">:</span> TState<span class="token punctuation">)</span> <span class="token operator">=></span> TSlice<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#port <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ContextConsumer</span><span class="token punctuation">(</span>host<span class="token punctuation">,</span> <span class="token punctuation">{</span> context <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    host<span class="token punctuation">.</span><span class="token function">addController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token keyword">get</span> <span class="token function">actions</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>actions<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token keyword">get</span> <span class="token function">telemetry</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix inserted">+</span>    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>telemetry<span class="token punctuation">;</span>
-<span class="token prefix inserted">+</span>  <span class="token punctuation">}</span>
-<span class="token prefix inserted">+</span>
-</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token function">hostConnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> <span class="token punctuation">{</span> store <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> store<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> keys <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">keys</span><span class="token punctuation">(</span>state<span class="token punctuation">)</span> <span class="token keyword">as</span> <span class="token punctuation">(</span><span class="token keyword">keyof</span> TSlice<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token comment">// Only update the element when a property it selected changes</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">if</span> <span class="token punctuation">(</span>keys<span class="token punctuation">.</span><span class="token function">every</span><span class="token punctuation">(</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span> <span class="token operator">=></span> Object<span class="token punctuation">.</span><span class="token keyword">is</span><span class="token punctuation">(</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> state<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>host<span class="token punctuation">.</span><span class="token function">requestUpdate</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token function">hostDisconnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe<span class="token operator">?.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
-</span></code></pre></copy-to-clipboard>
+  <span class="token function">hostUpdated</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#span<span class="token operator">?.</span><span class="token function">end</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>#span <span class="token operator">=</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <h2>Adapters for telemetry</h2>
 <p>The shell and the harness both run the port on OpenTelemetry, through a host
 module like part 3's services, and only differ in where the telemetry goes. The
