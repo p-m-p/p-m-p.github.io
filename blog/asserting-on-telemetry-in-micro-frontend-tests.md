@@ -5,6 +5,7 @@ description:
   it in production can be checked against performance budgets in the test
   harness, after every spec.
 date: 2026-12-08
+draft: true
 tags:
   - posts
   - web components
