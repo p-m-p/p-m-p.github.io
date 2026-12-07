@@ -1110,7 +1110,7 @@ a {
       <span aria-current="page">Developing and testing micro-frontends in isolation</span>
     </li>
     <li value="4">
-      <span class="post-series-upcoming">Asserting on telemetry in micro-frontend tests <span class="post-series-upcoming-label">(coming soon)</span></span>
+      <a href="/blog/asserting-on-telemetry-in-micro-frontend-tests/">Asserting on telemetry in micro-frontend tests</a>
     </li>
   </ol>
 </nav>
@@ -1598,16 +1598,16 @@ port and an adapter for every host, and a mount and setup functions for every
 tier.</p>
 <p>The test harness is also where everything converges. Every action, state change
 and request goes through a port, so the harness sees everything. In part 4 we'll
-put telemetry behind a port too, so the tests can assert on the same traces,
-metrics and error codes that production emits.</p>
+put telemetry behind a port too, so the harness can check every spec against the
+same spans production emits.</p>
 
   </main>
   <aside class="post-read-next">
     <div class="container">
-      <h2 class="post-read-next-label">Read next</h2>
+      <h2 class="post-read-next-label">Next in the series</h2>
       <div class="post-read-next-card">
-        <h3 class="post-read-next-title"><a href="/blog/custom-elements-in-a-world-of-frameworks/">A place for custom elements in a world of JavaScript frameworks</a></h3>
-        <p class="post-read-next-description">Last year, React 19 shipped with full support for custom HTML elements. Being the most popular of the JavaScript frameworks this release provides us with an opportunity to adopt web components in areas like design system component libraries. In this post I take a look at how to provide a good developer experience to aid adoption in this area.</p>
+        <h3 class="post-read-next-title"><a href="/blog/asserting-on-telemetry-in-micro-frontend-tests/">Asserting on telemetry in micro-frontend tests</a></h3>
+        <p class="post-read-next-description">Put telemetry behind the micro-frontend&#39;s port, and the same spans that trace it in production can be checked against performance budgets in the test harness, after every spec.</p>
       </div>
     </div>
   </aside>
