@@ -92,7 +92,7 @@ Revised 2026-12-07: nothing is traced automatically. The factory, store and
 
 - `submitBid` starts `order-entry.submitBid` itself, with the instrument as an
   attribute, runs the request in it so the request carries the trace context,
-  and puts an accepted bid into the state with its span.
+  and puts an accepted bid into the state, with its span in `lastBidSpan`.
 - `<order-entry-bids>` lists the submitted bids, like a trade grid showing a new
   order's row. It starts `order-entry-bids.render` when a new bid arrives,
   linked to the bid's span, and ends it in `updated()`.

@@ -19,19 +19,21 @@ export class OrderEntryPrice extends LitElement {
 // #region bids
 @customElement("order-entry-bids")
 export class OrderEntryBids extends LitElement {
-  #orderEntry = new StoreController(this, orderEntryContext, ({ bids }) => ({
-    bids,
-  }));
+  #orderEntry = new StoreController(
+    this,
+    orderEntryContext,
+    ({ bids, lastBidSpan }) => ({ bids, lastBidSpan }),
+  );
   #render?: Span;
 
   // The element only updates when a bid is accepted, so traces the update that
   // shows it, linked to the span that submitted it
   willUpdate() {
-    const bid = this.#orderEntry.state.bids.at(-1);
-    if (!bid) return;
+    const { lastBidSpan } = this.#orderEntry.state;
+    if (!lastBidSpan) return;
     this.#render = this.#orderEntry.telemetry.startSpan(
       "order-entry-bids.render",
-      { links: [bid.span] },
+      { links: [lastBidSpan] },
     );
   }
 

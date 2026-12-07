@@ -60,7 +60,7 @@ so nothing is traced unless order entry asks for it.
 `submitBid` starts a trace for the bid, with its span at the root, and makes the
 request inside it. It records the instrument, counts bids, and records the
 orders service's error code when a bid is rejected. An accepted bid goes into
-the state with its span.
+the state, with its span next to it.
 
 {% exampleDiff "micro-frontends/part-3/order-entry/order-entry.ts", "micro-frontends/part-4/order-entry/order-entry.ts" %}
 
