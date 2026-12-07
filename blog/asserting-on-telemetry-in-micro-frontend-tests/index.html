@@ -1545,6 +1545,10 @@ export class StoreController&lt;
 <span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
 </span></code></pre></copy-to-clipboard>
+<p>In a real app, a trade grid would get the new order from the orders service over
+a WebSocket instead. The service puts its trace context on the message, and the
+grid's render span links to it, so the bid's trace still leads to the row that
+shows it.</p>
 <h2>Adapters for telemetry</h2>
 <p>The shell and the harness both run the port on OpenTelemetry, through a host
 module like part 3's services, and only differ in where the telemetry goes. The
