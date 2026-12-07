@@ -197,5 +197,5 @@ tier.
 
 The test harness is also where everything converges. Every action, state change
 and request goes through a port, so the harness sees everything. In part 4 we'll
-put telemetry behind a port too, so the tests can assert on the same traces,
-metrics and error codes that production emits.
+put telemetry behind a port too, so the harness can check every spec against the
+same spans production emits.

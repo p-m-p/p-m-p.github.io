@@ -4,8 +4,7 @@ description:
   Put telemetry behind the micro-frontend's port, and the same spans that trace
   it in production can be checked against performance budgets in the test
   harness, after every spec.
-date: 2026-12-06
-draft: true
+date: 2026-12-08
 tags:
   - posts
   - web components
@@ -15,6 +14,7 @@ tags:
 series:
   name: Hexagonal architecture for micro-frontends
   part: 4
+social_card: asserting-on-telemetry-in-micro-frontend-tests.jpg
 ---
 
 In [part 3](/blog/developing-and-testing-micro-frontends-in-isolation/) order
@@ -37,9 +37,9 @@ through its port. Telemetry is no different. Order entry shouldn't import an
 OpenTelemetry SDK any more than it imports the shell's REST client.
 
 It also mustn't leave telemetry to the hosts. If the harness adapter recorded
-spans of its own, the specs would assert on signals that only exist in the
-harness. Order entry reports what it does through the port, and each host only
-decides where that goes.
+spans of its own, the harness would check signals that only exist there. Order
+entry reports what it does through the port, and each host only decides where
+that goes.
 
 ## A telemetry port
 
@@ -126,7 +126,8 @@ tier can now check what it collected once a spec has passed.
 
 {% example "micro-frontends/part-4/e2e/tier.ts", "verify" %}
 
-An automatic fixture runs it after every spec that passes, whichever tier it's in.
+An automatic fixture runs it after every spec that passes, whichever tier it's
+in.
 
 {% example "micro-frontends/part-4/e2e/fixtures.ts", "verify" %}
 
