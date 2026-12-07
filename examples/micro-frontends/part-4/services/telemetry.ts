@@ -31,7 +31,8 @@ export function createTelemetry({
   spanExporter: SpanExporter;
   metricExporter: PushMetricExporter;
 }): Telemetry & { flush: () => Promise<void> } {
-  // Lets a running span join the requests the shell's REST client makes
+  // Lets the requests the shell's REST client makes carry a running span's
+  // trace context
   context.setGlobalContextManager(new StackContextManager().enable());
   propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 

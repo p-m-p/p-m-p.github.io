@@ -11,9 +11,9 @@ Telemetry is the last thing outside order entry to go behind the port. Once it
 does:
 
 - **Tier 2 (deployed app):** the shell's adapter exports spans to the collector
-  as usual. A bid's trace runs from order entry's action through the backend,
-  with the renders it caused linked to it, so load testing surfaces slow
-  rendering in order entry next to the rest of the request.
+  as usual. A bid's trace starts at order entry's action and is linked to the
+  backend's trace for its request and to the renders it caused, so load testing
+  surfaces slow rendering in order entry next to the rest of the request.
 - **Tier 1 (harness):** the same spans are collected in the page, and specs
   assert them against budgets to catch major performance regressions before
   anything is deployed.
@@ -59,6 +59,8 @@ does:
   codes.
 - Spans are a separate interface on the port, not tied to actions.
 - Render spans are linked to the spans that caused them, not parented.
+- The backend's spans aren't children of the action's span: the backend starts
+  its own trace for the request and links it to the action's.
 - Approach A.
 - Tier 2 sends spans to the collector for full end-to-end tracing; tier 1
   collects spans in the harness and asserts them against budgets.
@@ -102,7 +104,7 @@ error code) with the smallest addition.
 
 - **Shared telemetry module (host code):** maps the port onto the OpenTelemetry
   SDK, like part 3's `orderEntryServices` on the REST client. It makes spans
-  active so the shell's REST client sends `traceparent`, which is what joins the
+  active so the shell's REST client sends `traceparent`, which is what links the
   UI spans to the backend's.
 - **Shell adapter:** the module with the OTLP exporter to the collector.
 - **Harness adapter:** the same module with an in-memory exporter, exposed on
@@ -116,7 +118,8 @@ error code) with the smallest addition.
   `harness.spans()`. The part 3 bid submission specs stay tier-agnostic.
 - **Traces:** submitting a bid produces `order-entry.submitBid` with the
   instrument attribute, OK status, a render span linked to it, and a request to
-  the mocked backend carrying the same trace ID.
+  the mocked backend carrying the bid's trace context for the backend to link
+  to.
 - **Performance:** budgets in one object keyed by span name, generous (for
   example 500 ms for `submitBid` with the mocked backend, 50 ms per render).
   Render counts next to them: a bid produces a render span for `<order-entry>`

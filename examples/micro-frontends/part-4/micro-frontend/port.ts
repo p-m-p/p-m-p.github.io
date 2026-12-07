@@ -46,7 +46,8 @@ export interface Span {
   addLink: (span: Span) => void;
   error: (code: string) => void;
   end: () => void;
-  // Runs the callback with this span active, so requests join its trace
+  // Runs the callback with this span active, so requests carry its trace
+  // context
   run: <T>(callback: () => T) => T;
 }
 

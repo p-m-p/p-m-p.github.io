@@ -24,11 +24,11 @@ backend, and the deployed app against the real one.
 
 One thing outside order entry still isn't behind the port: telemetry. In this
 post we'll add it. In the deployed app, order entry's spans go to the collector
-with the rest of the app's: a bid's trace runs from order entry to the backend,
-with the renders it caused linked to it, so load testing shows slow rendering in
-order entry next to the rest of the request. In the harness, the same spans stay
-in the page, and the specs assert them against performance budgets and error
-codes.
+with the rest of the app's: a bid's trace is linked to the trace the backend
+starts for its request and to the renders it caused, so load testing shows slow
+rendering in order entry next to the rest of the request. In the harness, the
+same spans stay in the page, and the specs assert them against performance
+budgets and error codes.
 
 ## Everything outside the micro-frontend is a port
 
@@ -59,20 +59,20 @@ action. Another micro-frontend, like a trade grid, showing the new order isn't
 one, but it's worth a span. Order entry gets the two kinds of span it needs most
 without writing any tracing itself.
 
-`createMicroFrontend` wraps every action in a span. Each call gets its own
-runtime, with a `setState` that passes the call's span to the store, so two bids
-in flight at once don't share a span.
+`createMicroFrontend` starts a trace for every action, with the action's span at
+its root. Each call gets its own runtime, with a `setState` that passes the
+call's span to the store, so two bids in flight at once don't share a span.
 
 {% example "micro-frontends/part-4/micro-frontend/create.ts", "trace-actions" %}
 
 `StoreController` from part 2 already only updates an element when its slice of
 the state changes. When the change has a span behind it, the controller starts a
-render span when it requests an update and ends it once the element has
-rendered. The render span is linked to the span that caused the change rather
-than being its child: Lit batches changes into one update, so one render can
-have several causes, and a render can outlast the action that caused it. A price
-tick has no span behind it, so it isn't traced: a span for every tick would cost
-far more to record than it tells us.
+render span, in a trace of its own, when it requests an update and ends it once
+the element has rendered. The render span is linked to the span that caused the
+change rather than being its child: Lit batches changes into one update, so one
+render can have several causes, and a render can outlast the action that caused
+it. A price tick has no span behind it, so it isn't traced: a span for every
+tick would cost far more to record than it tells us.
 
 {% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
 
@@ -94,10 +94,12 @@ shell exports it to the collector with the rest of the app's.
 {% exampleDiff "micro-frontends/part-3/shell-adapter/mount-order-entry.ts", "micro-frontends/part-4/shell-adapter/mount-order-entry.ts" %}
 
 The action's span is active when the action makes its request, so the shell's
-REST client sends the trace context with it, and the spans from the backend join
-the same trace. In tier 2 a bid is one trace from order entry's action to the
-orders service, and the renders it caused are linked to it. Under load testing,
-a slow render is one link away from the bid that caused it, next to the time
+REST client sends the trace context with it. The backend starts a trace of its
+own for the request and links it to the bid's, rather than joining it, as it
+should for any request from a browser: a browser doesn't decide the traces in
+the backend, such as whether they're sampled. In tier 2 a bid's trace is linked
+to the orders service's trace and to the renders it caused. Under load testing,
+a slow render is one link away from the bid that caused it, and so is the time
 spent in the backend.
 
 The harness keeps the telemetry in the page instead, for the specs to read.
@@ -128,13 +130,13 @@ it is the tracing backend.
 A spec can now check the shape of the trace a bid produces, as well as what the
 user sees. The `submitBid` span has the instrument from setup and no error, the
 form's render span is linked to it, and the request to the mocked backend
-carries the same trace.
+carries the trace context the backend links to.
 
 {% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "tracing" %}
 
 A trace that changes shape is a regression, even when the page looks the same.
-If a refactor stops a request joining the trace, the trace in the deployed app
-breaks in two, and this spec fails first.
+If a refactor stops a request carrying the trace context, the traces in the
+backend lose their link to the bid, and this spec fails first.
 
 ## Catching performance regressions
 
@@ -170,12 +172,13 @@ code, and the notification the user sees.
 {% example "micro-frontends/part-4/e2e/order-entry.telemetry.e2e.ts", "error-codes" %}
 
 Dashboards and alerts are built on these codes, and so is support. When a user
-reports a bid that failed, the trace shows where it went from order entry to the
-orders service, and the error code says why, without anyone reproducing it. That
-makes it quick for an AI agent to diagnose too: it can query the traces for a
-code and follow the trace to the service that returned it. Asserting the codes
-in the harness keeps them stable, so a change to order entry's error handling
-can't quietly break an alert or a diagnosis.
+reports a bid that failed, the bid's trace and the orders service's trace linked
+to it show where it went from order entry to the orders service, and the error
+code says why, without anyone reproducing it. That makes it quick for an AI
+agent to diagnose too: it can query the traces for a code and follow the links
+to the service that returned it. Asserting the codes in the harness keeps them
+stable, so a change to order entry's error handling can't quietly break an alert
+or a diagnosis.
 
 ## The cost
 
@@ -201,8 +204,9 @@ micro-frontend and a factory do the wiring, so order entry only supplies its
 state, actions and elements. Each host supplies an adapter: the shell, the test
 harness and Storybook.
 
-The trade-off throughout has been indirection. Every host needs an adapter,
-every tier needs mount and setup functions, and telemetry names become a
-contract. In return, order entry runs the same code in every host, its stories
-and tests can't drift from its behaviour, and the harness sees everything it
-does, down to the spans it reports in production.
+In return for an adapter per host, order entry runs the same code everywhere.
+Its stories and tests can't drift from its behaviour, and the harness sees
+everything it does, down to the spans it reports in production. A regression in
+what users see, how fast order entry renders or the error codes support relies
+on fails the build before it's deployed, and once it is, a bid can be followed
+from the click to the orders service.
