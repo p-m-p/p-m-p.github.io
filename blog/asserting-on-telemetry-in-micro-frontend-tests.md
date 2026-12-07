@@ -83,6 +83,11 @@ next to the actions.
 
 {% exampleDiff "micro-frontends/part-3/micro-frontend/store-controller.ts", "micro-frontends/part-4/micro-frontend/store-controller.ts" %}
 
+In a real app, a trade grid would get the new order from the orders service over
+a WebSocket instead. The service puts its trace context on the message, and the
+grid's render span links to it, so the bid's trace still leads to the row that
+shows it.
+
 ## Adapters for telemetry
 
 The shell and the harness both run the port on OpenTelemetry, through a host
