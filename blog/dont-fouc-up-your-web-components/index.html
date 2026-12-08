@@ -585,6 +585,12 @@ pre[class*="language-diff-"] .token.prefix {
   user-select: none;
 }
 
+/* Unchanged lines a diff leaves out */
+pre[class*="language-diff-"] .token.coord {
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1166,17 +1172,6 @@ to display the links with a button as the trigger.</p>
     &lt;ul&gt;
       &lt;li&gt;
         &lt;a href=&quot;https://bsky.app/intent/compose?text={title}%20{url}&quot;&gt;
-          🦋 Share on Bluesky
-        &lt;/a&gt;
-      &lt;/li&gt;
-      &lt;li&gt;
-        &lt;a href=&quot;https://www.linkedin.com/shareArticle?url={url}&amp;title={title}&quot;&gt;
-          🏢 Share on LinkedIn
-        &lt;/a&gt;
-      &lt;/li&gt;
-      &lt;li&gt;
-        &lt;a href=&quot;https://x.com/intent/post?url={url}&amp;text={title}&amp;via={author}&quot;&gt;
-          💩 Share on X
         &lt;/a&gt;
       &lt;/li&gt;
     &lt;/ul&gt;
@@ -1190,18 +1185,8 @@ to display the links with a button as the trigger.</p>
 </span><span class="token unchanged language-html"><span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
 <span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
 <span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://bsky.app/intent/compose?text={title}%20{url}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          🦋 Share on Bluesky
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://www.linkedin.com/shareArticle?url={url}&amp;title={title}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          🏢 Share on LinkedIn
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://x.com/intent/post?url={url}&amp;text={title}&amp;via={author}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          💩 Share on X
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-html"><span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
 <span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
 <span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span>
 </span><span class="token inserted-sign inserted language-html"><span class="token prefix inserted">+</span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span>
@@ -1239,53 +1224,13 @@ component with a single named slot in which to place the button.</p>
   &lt;button slot=&quot;share-btn&quot; popovertarget=&quot;share-fallback&quot;&gt;Share&lt;/button&gt;
 
   &lt;div id=&quot;share-fallback&quot; popover&gt;
-    &lt;h2&gt;Share this page&lt;/h2&gt;
-
-    &lt;ul&gt;
-      &lt;li&gt;
-        &lt;a href=&quot;https://bsky.app/intent/compose?text={title}%20{url}&quot;&gt;
-          🦋 Share on Bluesky
-        &lt;/a&gt;
-      &lt;/li&gt;
-      &lt;li&gt;
-        &lt;a href=&quot;https://www.linkedin.com/shareArticle?url={url}&amp;title={title}&quot;&gt;
-          🏢 Share on LinkedIn
-        &lt;/a&gt;
-      &lt;/li&gt;
-      &lt;li&gt;
-        &lt;a href=&quot;https://x.com/intent/post?url={url}&amp;text={title}&amp;via={author}&quot;&gt;
-          💩 Share on X
-        &lt;/a&gt;
-      &lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/div&gt;
-&lt;/share-button&gt;"><pre class="language-diff-html"><code class="language-diff-html"><span class="token unchanged language-html"><span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>share-button</span><span class="token punctuation">></span></span>
+    &lt;h2&gt;Share this page&lt;/h2&gt;"><pre class="language-diff-html"><code class="language-diff-html"><span class="token unchanged language-html"><span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>share-button</span><span class="token punctuation">></span></span>
 </span><span class="token deleted-sign deleted language-html"><span class="token prefix deleted">-</span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>share-fallback<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Share<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
 </span><span class="token inserted-sign inserted language-html"><span class="token prefix inserted">+</span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>button</span> <span class="token attr-name">slot</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>share-btn<span class="token punctuation">"</span></span> <span class="token attr-name">popovertarget</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>share-fallback<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Share<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>button</span><span class="token punctuation">></span></span>
 </span><span class="token unchanged language-html"><span class="token prefix unchanged"> </span>
 <span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>share-fallback<span class="token punctuation">"</span></span> <span class="token attr-name">popover</span><span class="token punctuation">></span></span>
 <span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h2</span><span class="token punctuation">></span></span>Share this page<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h2</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ul</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://bsky.app/intent/compose?text={title}%20{url}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          🦋 Share on Bluesky
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://www.linkedin.com/shareArticle?url={url}&amp;title={title}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          🏢 Share on LinkedIn
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://x.com/intent/post?url={url}&amp;text={title}&amp;via={author}<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>          💩 Share on X
-<span class="token prefix unchanged"> </span>        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>li</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ul</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span>  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span>
-<span class="token prefix unchanged"> </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>share-button</span><span class="token punctuation">></span></span>
-</span></code></pre></copy-to-clipboard>
+</span><span class="token coord">@@ … @@</span></code></pre></copy-to-clipboard>
 <p>Now when the <code>share-button</code> element upgrades, clicking the button no longer
 displays the popover and only uses the native share functionality.</p>
 <p>I've packaged the share button into a <a href="https://github.com/p-m-p/parsonic?tab=readme-ov-file#share-button">shared component</a> you can easily

@@ -585,6 +585,12 @@ pre[class*="language-diff-"] .token.prefix {
   user-select: none;
 }
 
+/* Unchanged lines a diff leaves out */
+pre[class*="language-diff-"] .token.coord {
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1142,14 +1148,6 @@ that goes.</p>
 <p>Telemetry joins the shell services every host supplies, and order entry's
 elements also get it through the port.</p>
 <copy-to-clipboard data-text="// micro-frontend/port.ts
-import type { Context } from &quot;@lit/context&quot;;
-
-export interface Store&lt;TState&gt; {
-  getState: () =&gt; TState;
-  subscribe: (listener: () =&gt; void) =&gt; () =&gt; void;
-}
-
-// Driving side: what the micro-frontend's elements use
 export interface MicroFrontendPort&lt;TState, TActions&gt; {
   store: Store&lt;TState&gt;;
   actions: TActions;
@@ -1157,56 +1155,30 @@ export interface MicroFrontendPort&lt;TState, TActions&gt; {
 }
 
 // Driven side: services every host provides, whatever the micro-frontend
-export interface ShellServices {
-  notifications: {
-    success: (message: string) =&gt; void;
-    error: (message: string) =&gt; void;
-  };
   messages: {
     subscribe: &lt;T&gt;(topic: string, listener: (message: T) =&gt; void) =&gt; () =&gt; void;
   };
   telemetry: Telemetry;
 }
 
-// What an adapter supplies to create a micro-frontend
-export interface Adapter&lt;TState, TServices&gt; {
-  services: TServices;
-  shell: ShellServices;
-  initialState?: Partial&lt;TState&gt;;
-}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/port.ts</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Context <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Store<span class="token operator">&lt;</span>TState<span class="token operator">></span></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  <span class="token function-variable function">getState</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> TState<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token function-variable function">subscribe</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token function-variable function">listener</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token comment">// Driving side: what the micro-frontend's elements use</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">></span></span> <span class="token punctuation">{</span>
+// What an adapter supplies to create a micro-frontend"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/port.ts</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">></span></span> <span class="token punctuation">{</span>
 <span class="token prefix unchanged"> </span>  store<span class="token operator">:</span> Store<span class="token operator">&lt;</span>TState<span class="token operator">></span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>  actions<span class="token operator">:</span> TActions<span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  telemetry<span class="token operator">:</span> Telemetry<span class="token punctuation">;</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>
 <span class="token prefix unchanged"> </span><span class="token comment">// Driven side: services every host provides, whatever the micro-frontend</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">ShellServices</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  notifications<span class="token operator">:</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token function-variable function">success</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token function-variable function">error</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  messages<span class="token operator">:</span> <span class="token punctuation">{</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  messages<span class="token operator">:</span> <span class="token punctuation">{</span>
 <span class="token prefix unchanged"> </span>    subscribe<span class="token operator">:</span> <span class="token operator">&lt;</span><span class="token constant">T</span><span class="token operator">></span><span class="token punctuation">(</span>topic<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">,</span> <span class="token function-variable function">listener</span><span class="token operator">:</span> <span class="token punctuation">(</span>message<span class="token operator">:</span> <span class="token constant">T</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  telemetry<span class="token operator">:</span> Telemetry<span class="token punctuation">;</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>
 <span class="token prefix unchanged"> </span><span class="token comment">// What an adapter supplies to create a micro-frontend</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Adapter<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TServices<span class="token operator">></span></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  services<span class="token operator">:</span> TServices<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  shell<span class="token operator">:</span> ShellServices<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  initialState<span class="token operator">?</span><span class="token operator">:</span> Partial<span class="token operator">&lt;</span>TState<span class="token operator">></span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
-</span></code></pre></copy-to-clipboard>
+</span><span class="token coord">@@ … @@</span></code></pre></copy-to-clipboard>
 <p>The port describes telemetry in order entry's terms: spans with attributes, an
 error code and links to other spans, and counts.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// micro-frontend/port.ts (continued)</span>
@@ -1239,8 +1211,6 @@ service accepts the bid. It counts bids, and records the orders service's error
 code when a bid is rejected. An accepted bid goes into the state, with its span
 next to it.</p>
 <copy-to-clipboard data-text="// order-entry/order-entry.ts
-import { createContext } from &quot;@lit/context&quot;;
-import type {
   MicroFrontendDefinition,
   MicroFrontendPort,
 } from &quot;../micro-frontend/port&quot;;
@@ -1252,13 +1222,6 @@ import {
 } from &quot;./port&quot;;
 
 export const orderEntryContext = createContext&lt;
-  MicroFrontendPort&lt;OrderEntryState, OrderEntryActions&gt;
-&gt;(Symbol(&quot;order-entry&quot;));
-
-export const orderEntry: MicroFrontendDefinition&lt;
-  OrderEntryState,
-  OrderEntryActions,
-  OrderEntryServices
 &gt; = {
   tagName: &quot;order-entry&quot;,
   context: orderEntryContext,
@@ -1289,30 +1252,9 @@ export const orderEntry: MicroFrontendDefinition&lt;
         span.end();
       }
     },
-  }),
-
-  connect: ({ getState, setState, services, shell }) =&gt; {
-    const unsubscribePrices = services.prices.subscribe(
-      ({ instrumentId, price }) =&gt; {
-        // Ignore prices for instruments that aren't selected
-        if (instrumentId === getState().instrumentId) setState({ price });
-      },
-    );
-    const unsubscribeMessages = shell.messages.subscribe(
-      &quot;instrument-selected&quot;,
-      ({ instrumentId }: { instrumentId: string }) =&gt;
-        setState({ instrumentId, price: undefined }),
-    );
-
-    return () =&gt; {
-      unsubscribePrices();
-      unsubscribeMessages();
-    };
-  },
-};"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// order-entry/order-entry.ts</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  MicroFrontendDefinition<span class="token punctuation">,</span>
+  }),"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// order-entry/order-entry.ts</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  MicroFrontendDefinition<span class="token punctuation">,</span>
 <span class="token prefix unchanged"> </span>  MicroFrontendPort<span class="token punctuation">,</span>
 <span class="token prefix unchanged"> </span><span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/port"</span><span class="token punctuation">;</span>
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span>
@@ -1326,15 +1268,9 @@ export const orderEntry: MicroFrontendDefinition&lt;
 <span class="token prefix inserted">+</span>  <span class="token keyword">type</span> <span class="token class-name">OrderEntryState</span><span class="token punctuation">,</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> orderEntryContext <span class="token operator">=</span> <span class="token generic-function"><span class="token function">createContext</span><span class="token generic class-name"><span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>  MicroFrontendPort<span class="token operator">&lt;</span>OrderEntryState<span class="token punctuation">,</span> OrderEntryActions<span class="token operator">></span>
-<span class="token prefix unchanged"> </span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token function">Symbol</span><span class="token punctuation">(</span><span class="token string">"order-entry"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> orderEntry<span class="token operator">:</span> MicroFrontendDefinition<span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>  OrderEntryState<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  OrderEntryActions<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  OrderEntryServices
-<span class="token prefix unchanged"> </span><span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> orderEntryContext <span class="token operator">=</span> createContext<span class="token operator">&lt;</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">{</span>
 <span class="token prefix unchanged"> </span>  tagName<span class="token operator">:</span> <span class="token string">"order-entry"</span><span class="token punctuation">,</span>
 <span class="token prefix unchanged"> </span>  context<span class="token operator">:</span> orderEntryContext<span class="token punctuation">,</span>
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>  initialState<span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token string">""</span><span class="token punctuation">,</span> isSubmitting<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
@@ -1369,27 +1305,7 @@ export const orderEntry: MicroFrontendDefinition&lt;
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>      <span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">,</span>
 <span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token function-variable function">connect</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> getState<span class="token punctuation">,</span> setState<span class="token punctuation">,</span> services<span class="token punctuation">,</span> shell <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> unsubscribePrices <span class="token operator">=</span> services<span class="token punctuation">.</span>prices<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
-<span class="token prefix unchanged"> </span>      <span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>        <span class="token comment">// Ignore prices for instruments that aren't selected</span>
-<span class="token prefix unchanged"> </span>        <span class="token keyword">if</span> <span class="token punctuation">(</span>instrumentId <span class="token operator">===</span> <span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>instrumentId<span class="token punctuation">)</span> <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> price <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> unsubscribeMessages <span class="token operator">=</span> shell<span class="token punctuation">.</span>messages<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
-<span class="token prefix unchanged"> </span>      <span class="token string">"instrument-selected"</span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>      <span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span><span class="token operator">:</span> <span class="token punctuation">{</span> instrumentId<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span>
-<span class="token prefix unchanged"> </span>        <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price<span class="token operator">:</span> <span class="token keyword">undefined</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>      <span class="token function">unsubscribePrices</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token function">unsubscribeMessages</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span><span class="token punctuation">}</span><span class="token punctuation">;</span>
-</span></code></pre></copy-to-clipboard>
+</span><span class="token coord">@@ … @@</span></code></pre></copy-to-clipboard>
 <p>The error code comes from order entry's own <code>OrderError</code>, which order entry's
 services throw when the API responds with one. Like the services, the conversion
 is host code, so order entry still knows nothing about the shell's API.</p>
@@ -1449,32 +1365,6 @@ render happens after the bid's span has ended, in a trace of its own, and the
 link ties the two together. Elements reach telemetry through <code>StoreController</code>,
 next to the actions.</p>
 <copy-to-clipboard data-text="// micro-frontend/store-controller.ts
-import { ContextConsumer, type Context } from &quot;@lit/context&quot;;
-import type { ReactiveController, ReactiveElement } from &quot;lit&quot;;
-import type { MicroFrontendPort } from &quot;./port&quot;;
-
-export class StoreController&lt;
-  TState,
-  TActions,
-  TSlice extends object,
-&gt; implements ReactiveController {
-  #port: ContextConsumer&lt;
-    Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
-    ReactiveElement
-  &gt;;
-  #unsubscribe?: () =&gt; void;
-  state!: TSlice;
-
-  constructor(
-    private host: ReactiveElement,
-    context: Context&lt;unknown, MicroFrontendPort&lt;TState, TActions&gt;&gt;,
-    private select: (state: TState) =&gt; TSlice,
-  ) {
-    this.#port = new ContextConsumer(host, { context });
-    host.addController(this);
-  }
-
-  get actions() {
     return this.#port.value!.actions;
   }
 
@@ -1484,48 +1374,9 @@ export class StoreController&lt;
 
   hostConnected() {
     const { store } = this.#port.value!;
-    this.state = this.select(store.getState());
-    this.#unsubscribe = store.subscribe(() =&gt; {
-      const state = this.select(store.getState());
-      const keys = Object.keys(state) as (keyof TSlice)[];
-      // Only update the element when a property it selected changes
-      if (keys.every((key) =&gt; Object.is(state[key], this.state[key]))) return;
-      this.state = state;
-      this.host.requestUpdate();
-    });
-  }
-
-  hostDisconnected() {
-    this.#unsubscribe?.();
-  }
-}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/store-controller.ts</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> ContextConsumer<span class="token punctuation">,</span> <span class="token keyword">type</span> <span class="token class-name">Context</span> <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@lit/context"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> ReactiveController<span class="token punctuation">,</span> ReactiveElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"lit"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> MicroFrontendPort <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./port"</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">StoreController<span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>  TState<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  TActions<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  TSlice <span class="token keyword">extends</span> object<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span><span class="token operator">></span></span> <span class="token keyword">implements</span> <span class="token class-name">ReactiveController</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>  #port<span class="token operator">:</span> ContextConsumer<span class="token operator">&lt;</span>
-<span class="token prefix unchanged"> </span>    Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    ReactiveElement
-<span class="token prefix unchanged"> </span>  <span class="token operator">></span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  #unsubscribe<span class="token operator">?</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">void</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  state<span class="token operator">!</span><span class="token operator">:</span> TSlice<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token function">constructor</span><span class="token punctuation">(</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> host<span class="token operator">:</span> ReactiveElement<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    context<span class="token operator">:</span> Context<span class="token operator">&lt;</span><span class="token builtin">unknown</span><span class="token punctuation">,</span> MicroFrontendPort<span class="token operator">&lt;</span>TState<span class="token punctuation">,</span> TActions<span class="token operator">>></span><span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">private</span> <span class="token function-variable function">select</span><span class="token operator">:</span> <span class="token punctuation">(</span>state<span class="token operator">:</span> TState<span class="token punctuation">)</span> <span class="token operator">=></span> TSlice<span class="token punctuation">,</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#port <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ContextConsumer</span><span class="token punctuation">(</span>host<span class="token punctuation">,</span> <span class="token punctuation">{</span> context <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    host<span class="token punctuation">.</span><span class="token function">addController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token keyword">get</span> <span class="token function">actions</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>actions<span class="token punctuation">;</span>
+    this.state = this.select(store.getState());"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// micro-frontend/store-controller.ts</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">.</span>actions<span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  <span class="token keyword">get</span> <span class="token function">telemetry</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
@@ -1535,21 +1386,7 @@ export class StoreController&lt;
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token function">hostConnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
 <span class="token prefix unchanged"> </span>    <span class="token keyword">const</span> <span class="token punctuation">{</span> store <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#port<span class="token punctuation">.</span>value<span class="token operator">!</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> store<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> state <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">select</span><span class="token punctuation">(</span>store<span class="token punctuation">.</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">const</span> keys <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">keys</span><span class="token punctuation">(</span>state<span class="token punctuation">)</span> <span class="token keyword">as</span> <span class="token punctuation">(</span><span class="token keyword">keyof</span> TSlice<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token comment">// Only update the element when a property it selected changes</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">if</span> <span class="token punctuation">(</span>keys<span class="token punctuation">.</span><span class="token function">every</span><span class="token punctuation">(</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span> <span class="token operator">=></span> Object<span class="token punctuation">.</span><span class="token keyword">is</span><span class="token punctuation">(</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>state<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>state <span class="token operator">=</span> state<span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>      <span class="token keyword">this</span><span class="token punctuation">.</span>host<span class="token punctuation">.</span><span class="token function">requestUpdate</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span>
-<span class="token prefix unchanged"> </span>  <span class="token function">hostDisconnected</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe<span class="token operator">?.</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
-<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
-</span></code></pre></copy-to-clipboard>
+</span><span class="token coord">@@ … @@</span></code></pre></copy-to-clipboard>
 <p>In a real app, a trade grid would get the new order from the orders service over
 a WebSocket instead. The service puts its trace context on the message, and the
 grid's render span links to it, so the bid's trace still leads to the row that

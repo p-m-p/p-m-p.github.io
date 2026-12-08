@@ -585,6 +585,12 @@ pre[class*="language-diff-"] .token.prefix {
   user-select: none;
 }
 
+/* Unchanged lines a diff leaves out */
+pre[class*="language-diff-"] .token.coord {
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
@@ -1355,13 +1361,6 @@ export class OrderEntry extends LitElement {
   }
 
   render() {
-    return html`
-      &lt;form @submit=${this.#onSubmit}&gt;
-        &lt;label&gt;
-          Bid price
-          &lt;input name=&quot;price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;any&quot; required /&gt;
-        &lt;/label&gt;
-        &lt;label&gt;
           Quantity
           &lt;input name=&quot;quantity&quot; type=&quot;number&quot; min=&quot;1&quot; required /&gt;
         &lt;/label&gt;
@@ -1416,14 +1415,8 @@ export class OrderEntry extends LitElement {
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>
 <span class="token prefix unchanged"> </span>  <span class="token function">render</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-<span class="token prefix unchanged"> </span>    <span class="token keyword">return</span> html`
-<span class="token prefix unchanged"> </span>      <span class="token operator">&lt;</span>form <span class="token decorator"><span class="token at operator">@</span><span class="token function">submit</span></span><span class="token operator">=</span>$<span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>#onSubmit<span class="token punctuation">}</span><span class="token operator">></span>
-<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span>label<span class="token operator">></span>
-<span class="token prefix unchanged"> </span>          Bid price
-<span class="token prefix unchanged"> </span>          <span class="token operator">&lt;</span>input name<span class="token operator">=</span><span class="token string">"price"</span> type<span class="token operator">=</span><span class="token string">"number"</span> min<span class="token operator">=</span><span class="token string">"0"</span> step<span class="token operator">=</span><span class="token string">"any"</span> required <span class="token operator">/</span><span class="token operator">></span>
-<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">></span>
-<span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span>label<span class="token operator">></span>
-<span class="token prefix unchanged"> </span>          Quantity
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>          Quantity
 <span class="token prefix unchanged"> </span>          <span class="token operator">&lt;</span>input name<span class="token operator">=</span><span class="token string">"quantity"</span> type<span class="token operator">=</span><span class="token string">"number"</span> min<span class="token operator">=</span><span class="token string">"1"</span> required <span class="token operator">/</span><span class="token operator">></span>
 <span class="token prefix unchanged"> </span>        <span class="token operator">&lt;</span><span class="token operator">/</span>label<span class="token operator">></span>
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>        <span class="token operator">&lt;</span>button <span class="token operator">?</span>disabled<span class="token operator">=</span>$<span class="token punctuation">{</span><span class="token keyword">this</span><span class="token punctuation">.</span>isSubmitting<span class="token punctuation">}</span><span class="token operator">></span>Submit bid<span class="token operator">&lt;</span><span class="token operator">/</span>button<span class="token operator">></span>

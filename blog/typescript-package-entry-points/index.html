@@ -585,6 +585,12 @@ pre[class*="language-diff-"] .token.prefix {
   user-select: none;
 }
 
+/* Unchanged lines a diff leaves out */
+pre[class*="language-diff-"] .token.coord {
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
 @media (forced-colors: active) {
   code[class*="language-"],
   pre[class*="language-"] {
