@@ -1,0 +1,19 @@
+{#- One entry in a list of posts: a post, or a series with its parts. Takes
+    `entry` from the groupSeries filter, `headingLevel`, and `prefix` for the
+    class names -#}
+<li class="{{ prefix }}">
+  {%- if entry.series %}
+  <p class="entry-kicker">Series · {{ entry.parts.length }} parts</p>
+  <h{{ headingLevel }} class="{{ prefix }}-title"><a href="{{ entry.parts[0].url }}">{{ entry.series }}</a></h{{ headingLevel }}>
+  <ol class="entry-series-parts">
+    {%- for part in entry.parts %}
+    <li><a href="{{ part.url }}">{{ part.data.title }}</a></li>
+    {%- endfor %}
+  </ol>
+  <div class="{{ prefix }}-date">Latest part <time datetime="{{ entry.post.date | htmlDateString }}">{{ entry.post.date | readableDate }}</time></div>
+  {%- else %}
+  <h{{ headingLevel }} class="{{ prefix }}-title" style="view-transition-name: {{ entry.post.data.title | slugify }}"><a href="{{ entry.post.url }}">{{ entry.post.data.title }}</a></h{{ headingLevel }}>
+  <p class="{{ prefix }}-description">{{ entry.post.data.description }}</p>
+  <div class="{{ prefix }}-date"><time datetime="{{ entry.post.date | htmlDateString }}">{{ entry.post.date | readableDate }}</time></div>
+  {%- endif %}
+</li>

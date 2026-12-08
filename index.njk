@@ -3,6 +3,7 @@ layout: layouts/base.njk
 ---
 
 {%- css %}{% include "./css/home.css" %}{% endcss %}
+{% include "header.njk" %}
 <main id="main" class="container">
   <section class="hero">
     <div class="hero-content">
@@ -35,19 +36,22 @@ layout: layouts/base.njk
       <li>
         <h3>Web Components</h3>
         <p>Building reusable, framework-agnostic components using custom elements, shadow DOM, and modern browser APIs.</p>
+        <a href="/blog/topics/web-components/" class="expertise-link">Posts on web components</a>
       </li>
       <li>
         <h3>Front-End Architecture</h3>
         <p>Designing scalable application structures with a focus on performance, maintainability, and developer experience.</p>
+        <a href="/blog/topics/architecture/" class="expertise-link">Posts on architecture</a>
       </li>
       <li>
         <h3>Performance</h3>
         <p>Optimising web applications for speed and efficiency through modern techniques and tooling.</p>
+        <a href="/blog/topics/performance/" class="expertise-link">Posts on performance</a>
       </li>
     </ul>
   </section>
 
-  <section class="experience">
+  <section class="experience" id="about">
     <div class="experience-content">
       <div class="experience-profile">
         <h2>Experience</h2>
@@ -68,27 +72,28 @@ layout: layouts/base.njk
           <span class="stat-label">Design Systems</span>
         </li>
         <li>
-          <span class="stat-value">4</span>
-          <span class="stat-label">Transformations</span>
+          <span class="stat-value">{{ collections.posts.length }}</span>
+          <span class="stat-label">Posts Written</span>
         </li>
         <li>
-          <span class="stat-value">6</span>
-          <span class="stat-label">Financial Institutions</span>
+          <span class="stat-value">{{ contributions.length }}</span>
+          <span class="stat-label">Open Source Contributions</span>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="projects">
+  <section class="projects" id="open-source">
     <h2>Open Source</h2>
-    <p class="projects-intro">I maintain several open source projects on GitHub, including web component libraries and developer tools.</p>
+    <p class="projects-intro">I maintain web component libraries and developer tools, and contribute fixes to the open source projects I use.</p>
 
+    <h3 class="projects-heading">Projects I maintain</h3>
     <ul class="project-tiles">
       {%- for project in projects %}
       <li class="project-tile">
-        <h3 class="project-title">
+        <h4 class="project-title">
           <a href="{{ project.url }}">{{ project.title }}</a>
-        </h3>
+        </h4>
         <p class="project-description">{{ project.description }}</p>
         <div class="project-meta">
           <a href="{{ project.url }}/stargazers" class="project-stat project-stars">
@@ -102,6 +107,21 @@ layout: layouts/base.njk
           </a>
           {%- endif %}
         </div>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    <h3 class="projects-heading">Contributions</h3>
+    <ul class="contributions">
+      {%- for contribution in contributions %}
+      <li class="contribution">
+        <a href="{{ contribution.url }}" class="contribution-project">{{ contribution.title }}</a>
+        <span class="contribution-stars">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {{ contribution.stars | compactNumber }}<span class="visually-hidden"> stars</span>
+        </span>
+        <a href="{{ contribution.pullRequest }}" class="contribution-description">{{ contribution.contribution }}</a>
+        <span class="contribution-year">{{ contribution.year }}</span>
       </li>
       {%- endfor %}
     </ul>
@@ -121,13 +141,10 @@ layout: layouts/base.njk
     </div>
 
     <ol class="recent-posts-list">
-      {% for recentPost in collections.posts | reverse | head(4) %}
-      <li class="recent-post">
-        <h3 class="recent-post-title" style="view-transition-name: {{ recentPost.data.title | slugify }}"><a href="{{ recentPost.url }}">{{ recentPost.data.title }}</a></h3>
-        <p class="recent-post-description">{{ recentPost.data.description }}</p>
-        <div class="recent-post-date"><time datetime="{{ recentPost.date | htmlDateString }}">{{ recentPost.date | readableDate }}</time></div>
-      </li>
-      {% endfor %}
+      {%- set prefix = "recent-post" %}{% set headingLevel = 3 %}
+      {%- for entry in collections.posts | groupSeries | head(4) %}
+      {% include "post-entry.njk" %}
+      {%- endfor %}
     </ol>
 
     <a href="/blog/" class="posts-link">

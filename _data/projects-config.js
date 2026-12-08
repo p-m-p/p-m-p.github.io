@@ -22,11 +22,92 @@ export const projectDefinitions = [
   },
 ];
 
+// Pull requests merged into other projects' main line, most relevant first.
+// Stars are fetched at build time, with these counts as the fallback
+export const contributionDefinitions = [
+  {
+    repo: "meta/docusaurus",
+    title: "Docusaurus",
+    contribution: "Made the feedback widget render with the site's theme",
+    pullRequest: "https://github.com/meta/docusaurus/pull/11224",
+    year: 2025,
+    stars: 66_873,
+  },
+  {
+    repo: "emotion-js/emotion",
+    title: "Emotion",
+    contribution: "Detected Vitest when warning that Emotion is loaded twice",
+    pullRequest: "https://github.com/emotion-js/emotion/pull/2905",
+    year: 2022,
+    stars: 18_050,
+  },
+  {
+    repo: "open-wc/custom-elements-manifest",
+    title: "Custom Elements Manifest",
+    contribution: "Added a default package.json config for the analyzer",
+    pullRequest: "https://github.com/open-wc/custom-elements-manifest/pull/290",
+    year: 2025,
+    stars: 323,
+  },
+  {
+    repo: "nestjs/passport",
+    title: "NestJS Passport",
+    contribution: "Fixed the length of the strategy's callback function",
+    pullRequest: "https://github.com/nestjs/passport/pull/205",
+    year: 2020,
+    stars: 563,
+  },
+  {
+    repo: "meta/stylex",
+    title: "StyleX",
+    contribution: "Fixed an import in the esbuild plugin docs",
+    pullRequest: "https://github.com/meta/stylex/pull/437",
+    year: 2024,
+    stars: 10_556,
+  },
+  {
+    repo: "vim-airline/vim-airline",
+    title: "vim-airline",
+    contribution: "Added the bubblegum theme",
+    pullRequest: "https://github.com/vim-airline/vim-airline/pull/114",
+    year: 2013,
+    stars: 17_961,
+  },
+  {
+    repo: "tdegrunt/jsonschema",
+    title: "jsonschema",
+    contribution: "Resolved sub-schemas referenced by extends",
+    pullRequest: "https://github.com/tdegrunt/jsonschema/pull/122",
+    year: 2015,
+    stars: 1877,
+  },
+  {
+    repo: "yeoman/generator",
+    title: "Yeoman generator",
+    contribution: "Used the app name set in bower.json",
+    pullRequest: "https://github.com/yeoman/generator/pull/462",
+    year: 2014,
+    stars: 1266,
+  },
+  {
+    repo: "alphagov/govuk_elements",
+    title: "GOV.UK Elements",
+    contribution: "Made the image path configurable",
+    pullRequest: "https://github.com/alphagov/govuk_elements/pull/46",
+    year: 2014,
+    stars: 226,
+  },
+];
+
 /**
-Fetch repository data from GitHub API
+Fetch repository data from GitHub API, for a repository of mine or one given
+with its owner
 */
 export async function fetchRepositoryData(repository) {
-  const url = `${GITHUB_API}/repos/${USERNAME}/${repository}`;
+  const fullName = repository.includes("/")
+    ? repository
+    : `${USERNAME}/${repository}`;
+  const url = `${GITHUB_API}/repos/${fullName}`;
 
   try {
     const response = await fetch(url, {

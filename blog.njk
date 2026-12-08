@@ -1,6 +1,7 @@
 ---
 layout: layouts/base.njk
 title: Blog
+description: Posts by Phil Parsons on web components, front-end architecture, testing and performance.
 permalink: /blog/
 ---
 
@@ -9,17 +10,23 @@ permalink: /blog/
 <main id="main" class="container">
   <header class="page-header">
     <h1>Blog</h1>
-    <p>Thoughts on web development, performance, and modern browser APIs.</p>
+    <p>On web components, front-end architecture, testing and performance.</p>
   </header>
 
+  <nav class="blog-topics" aria-labelledby="blog-topics-heading">
+    <h2 id="blog-topics-heading" class="blog-topics-heading">Topics</h2>
+    <ul class="topic-list">
+      {%- for topic in collections.topics %}{% if topic.count > 1 %}
+      <li><a href="/blog/topics/{{ topic.name | slugify }}/">{{ topic.name }} <span class="visually-hidden">({{ topic.count }} posts)</span></a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+  </nav>
+
   <ol class="posts-list">
-    {% for post in collections.posts | reverse %}
-    <li class="post">
-      <h2 class="post-title" style="view-transition-name: {{ post.data.title | slugify }}"><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
-      <p class="post-description">{{ post.data.description }}</p>
-      <div class="post-date"><time datetime="{{ post.date | htmlDateString }}">{{ post.date | readableDate }}</time></div>
-    </li>
-    {% endfor %}
+    {%- set prefix = "post" %}{% set headingLevel = 2 %}
+    {%- for entry in collections.posts | groupSeries %}
+    {% include "post-entry.njk" %}
+    {%- endfor %}
   </ol>
 
   {% include "footer.njk" %}

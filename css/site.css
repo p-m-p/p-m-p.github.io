@@ -282,6 +282,10 @@ a {
     &:hover {
       color: var(--color-primary-400);
     }
+
+    &[aria-current] {
+      color: var(--color-text-primary);
+    }
   }
 }
 
@@ -419,5 +423,57 @@ a {
         transparent 40%
       ),
       linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
+  }
+}
+
+/* A series in a list of posts */
+.entry-kicker {
+  color: var(--color-primary-400);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 var(--spacing-2xs);
+}
+
+.entry-series-parts {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+  padding-left: var(--spacing-md);
+
+  li + li {
+    margin-top: var(--spacing-2xs);
+  }
+
+  a {
+    font-weight: 400;
+  }
+}
+
+/* Links to a post's topics */
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a {
+    display: block;
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border: 1px solid var(--color-border-glass);
+    border-radius: 999px;
+    background: var(--color-bg-glass);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--color-primary-600);
+      color: var(--color-primary-400);
+    }
   }
 }

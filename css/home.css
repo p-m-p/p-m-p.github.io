@@ -137,10 +137,14 @@
 
     p {
       color: var(--color-text-secondary);
-      margin: 0;
+      margin: 0 0 var(--spacing-sm);
       line-height: 1.6;
     }
   }
+}
+
+.expertise-link {
+  font-size: 0.875rem;
 }
 
 /* Experience Section */
@@ -252,6 +256,74 @@
   color: var(--color-text-secondary);
   margin: 0 0 var(--spacing-xl);
   line-height: 1.6;
+}
+
+.projects-heading {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 var(--spacing-md);
+}
+
+/* Contributions to other projects, a row each */
+.contributions {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--spacing-xl);
+}
+
+.contribution {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-2xs) var(--spacing-md);
+  align-items: baseline;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-border-glass);
+
+  @media (min-width: 768px) {
+    grid-template-columns: 13rem 4.5rem 1fr auto;
+  }
+}
+
+.contribution-project {
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.contribution-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.contribution-description {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+
+  @media (min-width: 768px) {
+    grid-column: auto;
+  }
+}
+
+.contribution-year {
+  display: none;
+  color: var(--color-neutral-400);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 768px) {
+    display: block;
+  }
 }
 
 /* Project Tiles */
@@ -428,6 +500,10 @@
       text-decoration: underline;
     }
   }
+}
+
+.recent-post .entry-series-parts {
+  margin-bottom: var(--spacing-xs);
 }
 
 .recent-post-description {

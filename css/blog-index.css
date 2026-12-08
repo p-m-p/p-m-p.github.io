@@ -16,6 +16,24 @@
   }
 }
 
+.page-header .page-header-back {
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-sm);
+}
+
+.blog-topics {
+  margin-bottom: var(--spacing-xl);
+}
+
+.blog-topics-heading {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 var(--spacing-sm);
+}
+
 .posts-list {
   list-style: none;
   padding: 0;
@@ -52,6 +70,10 @@
 .post-date {
   color: var(--color-text-secondary);
   font-size: 0.875rem;
+  margin-top: var(--spacing-xs);
+}
+
+.post .entry-series-parts {
   margin-top: var(--spacing-xs);
 }
 

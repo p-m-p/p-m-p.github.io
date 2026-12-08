@@ -46,6 +46,25 @@ layout: layouts/base.njk
     <p class="post-description">{{ description }}</p>
     {% include "series-nav.njk" %}
     {{ content | safe }}
+
+    {%- set postTopics = tags | topics %}
+    {%- if postTopics.length %}
+    <nav class="post-topics" aria-label="Topics">
+      <ul class="topic-list">
+        {%- for topic in postTopics %}
+        <li><a href="/blog/topics/{{ topic | slugify }}/">{{ topic }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    {%- endif %}
+
+    <aside class="post-author" aria-labelledby="post-author-name">
+      <img src="/img/headshot.jpeg" alt="" class="post-author-headshot" width="72" height="72" eleventy:widths="72,144" sizes="72px">
+      <div>
+        <h2 id="post-author-name" class="post-author-name">Written by {{ metadata.title }}</h2>
+        <p class="post-author-bio">{{ metadata.jobTitle }} in London, leading front-end architecture and design systems for over 15 years. <a href="/">More about me</a>, or <a href="{{ metadata.linkedIn }}">get in touch on LinkedIn</a>.</p>
+      </div>
+    </aside>
   </main>
 
   {%- set nextPart = (collections.posts | seriesPosts(series.name) | nextInSeries(page.url)) if series %}

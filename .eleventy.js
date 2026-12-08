@@ -100,6 +100,16 @@ export default function eleventyConfig(eleventyConfig) {
     },
   );
 
+  // 66873 as 66.9k
+  eleventyConfig.addFilter("compactNumber", (value) =>
+    new Intl.NumberFormat("en-GB", {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    })
+      .format(value)
+      .toLowerCase(),
+  );
+
   eleventyConfig.addFilter("urlencode", (value) => {
     return encodeURIComponent(value);
   });
@@ -183,6 +193,49 @@ export default function eleventyConfig(eleventyConfig) {
         .map(({ post }) => post);
     },
   );
+
+  // Lists posts newest first with each series as one entry, where its latest
+  // part would be, so a series doesn't crowd out other posts
+  eleventyConfig.addFilter("groupSeries", (posts) => {
+    const entries = [];
+    const seriesEntries = new Map();
+    for (const post of posts.toReversed()) {
+      const name = post.data?.series?.name;
+      if (!name) {
+        entries.push({ post });
+      } else if (seriesEntries.has(name)) {
+        seriesEntries.get(name).parts.push(post);
+      } else {
+        const entry = { series: name, post, parts: [post] };
+        seriesEntries.set(name, entry);
+        entries.push(entry);
+      }
+    }
+    for (const entry of seriesEntries.values()) {
+      entry.parts.sort((a, b) => a.data.series.part - b.data.series.part);
+    }
+    return entries;
+  });
+
+  // A post's topics, without the tag every post has
+  eleventyConfig.addFilter("topics", (tags = []) =>
+    tags.filter((tag) => !["posts", "all"].includes(tag)),
+  );
+
+  // Topics with their post counts, most written about first
+  eleventyConfig.addCollection("topics", (collectionApi) => {
+    const counts = new Map();
+    for (const post of collectionApi.getFilteredByTag("posts")) {
+      for (const tag of post.data.tags) {
+        if (!["posts", "all"].includes(tag)) {
+          counts.set(tag, (counts.get(tag) ?? 0) + 1);
+        }
+      }
+    }
+    return [...counts]
+      .map(([name, count]) => ({ name, count }))
+      .toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  });
 
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
     if (!data.draft || process.env.ELEVENTY_RUN_MODE !== "build") {

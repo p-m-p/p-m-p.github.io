@@ -429,3 +429,56 @@ figure {
     animation-range: 0 500px;
   }
 }
+
+/* Topics and the author at the end of a post */
+.post-topics {
+  margin-top: var(--spacing-2xl);
+
+  .topic-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    margin: 0;
+  }
+}
+
+.post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-lg);
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+
+.post-author picture {
+  flex: none;
+}
+
+.post-content .post-author-headshot {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.post-content .post-author-name {
+  font-size: 1.125rem;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.post-content .post-author-bio {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
