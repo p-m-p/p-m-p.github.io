@@ -1067,7 +1067,7 @@ a {
       <h1 class="post-title" style="view-transition-name: asserting-on-telemetry-in-micro-frontend-tests">Asserting on telemetry in micro-frontend tests</h1>
 
       <div class="post-meta">
-        <div class="post-date"><time datetime="2026-12-07">07 December 2026</time></div>
+        <div class="post-date"><time datetime="2026-12-08">08 December 2026</time></div>
 
         <share-button>
           <button class="share-btn" slot="button" popovertarget="share-fallback">
@@ -1234,9 +1234,10 @@ error code and links to other spans, and counts.</p>
 would record far more than it tells us, such as a render for every price tick,
 so nothing is traced unless order entry asks for it.</p>
 <p><code>submitBid</code> starts a trace for the bid, with its span at the root, and makes the
-request inside it. It records the instrument, counts bids, and records the
-orders service's error code when a bid is rejected. An accepted bid goes into
-the state, with its span next to it.</p>
+request inside it. It records the instrument, and the order ID once the orders
+service accepts the bid. It counts bids, and records the orders service's error
+code when a bid is rejected. An accepted bid goes into the state, with its span
+next to it.</p>
 <copy-to-clipboard data-text="// order-entry/order-entry.ts
 import { createContext } from &quot;@lit/context&quot;;
 import type {
@@ -1273,7 +1274,8 @@ export const orderEntry: MicroFrontendDefinition&lt;
       setState({ isSubmitting: true });
       try {
         // Runs the request in the span, so it carries the bid's trace context
-        await span.run(() =&gt; services.orders.submitBid(bid));
+        const orderId = await span.run(() =&gt; services.orders.submitBid(bid));
+        span.setAttribute(&quot;orderId&quot;, orderId);
         setState({ bids: [...getState().bids, bid], lastBidSpan: span });
         shell.notifications.success(`Bid submitted at ${price}`);
         shell.telemetry.count(&quot;order-entry.bids-submitted&quot;);
@@ -1350,7 +1352,8 @@ export const orderEntry: MicroFrontendDefinition&lt;
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>        <span class="token keyword">const</span> <span class="token punctuation">{</span> instrumentId <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token prefix deleted">-</span>        <span class="token keyword">await</span> services<span class="token punctuation">.</span>orders<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span><span class="token punctuation">{</span> instrumentId<span class="token punctuation">,</span> price<span class="token punctuation">,</span> quantity <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>        <span class="token comment">// Runs the request in the span, so it carries the bid's trace context</span>
-<span class="token prefix inserted">+</span>        <span class="token keyword">await</span> span<span class="token punctuation">.</span><span class="token function">run</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> services<span class="token punctuation">.</span>orders<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span>bid<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>        <span class="token keyword">const</span> orderId <span class="token operator">=</span> <span class="token keyword">await</span> span<span class="token punctuation">.</span><span class="token function">run</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> services<span class="token punctuation">.</span>orders<span class="token punctuation">.</span><span class="token function">submitBid</span><span class="token punctuation">(</span>bid<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span>        span<span class="token punctuation">.</span><span class="token function">setAttribute</span><span class="token punctuation">(</span><span class="token string">"orderId"</span><span class="token punctuation">,</span> orderId<span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token prefix inserted">+</span>        <span class="token function">setState</span><span class="token punctuation">(</span><span class="token punctuation">{</span> bids<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token operator">...</span><span class="token function">getState</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>bids<span class="token punctuation">,</span> bid<span class="token punctuation">]</span><span class="token punctuation">,</span> lastBidSpan<span class="token operator">:</span> span <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>        shell<span class="token punctuation">.</span>notifications<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bid submitted at </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>price<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span>      <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">{</span>
@@ -1561,6 +1564,8 @@ import { OTLPTraceExporter } from &quot;@opentelemetry/exporter-trace-otlp-http&
 import { messages } from &quot;@shell/messages&quot;;
 import { notifications } from &quot;@shell/notifications&quot;;
 import { createMicroFrontend } from &quot;../micro-frontend/create&quot;;
+// Defines order entry's elements
+import &quot;../order-entry/elements&quot;;
 import { orderEntry } from &quot;../order-entry/order-entry&quot;;
 import { orderEntryServices } from &quot;../services/order-entry-services&quot;;
 import { createTelemetry } from &quot;../services/telemetry&quot;;
@@ -1583,6 +1588,8 @@ export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token comment">// Defines order entry's elements</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryServices <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/order-entry-services"</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> createTelemetry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/telemetry"</span><span class="token punctuation">;</span>

@@ -1267,6 +1267,8 @@ know about the shell's API.</p>
 <p>The harness adapter is then the shell adapter with the shell services swapped.</p>
 <copy-to-clipboard data-text="// harness/mount-order-entry.ts
 import { createMicroFrontend } from &quot;../micro-frontend/create&quot;;
+// Defines order entry's elements
+import &quot;../order-entry/elements&quot;;
 import { orderEntry } from &quot;../order-entry/order-entry&quot;;
 import { orderEntryServices } from &quot;../services/order-entry-services&quot;;
 import { shell } from &quot;./shell&quot;;
@@ -1281,6 +1283,8 @@ export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
 <span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token comment">// Defines order entry's elements</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryServices <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../services/order-entry-services"</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> shell <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell"</span><span class="token punctuation">;</span>
@@ -1304,7 +1308,6 @@ notifications as alerts in a region labelled Notifications, as the shell does,
 and the page lets a test render order entry and publish a message as another
 micro-frontend would.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// harness/main.ts</span>
-<span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> mountOrderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mount-order-entry"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> publish <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell"</span><span class="token punctuation">;</span>
 
@@ -1338,13 +1341,13 @@ It's slower and depends on an environment, so it runs after a deployment.</li>
 runs order entry with the harness adapter, and tier 2 runs the deployed app with
 nothing swapped in. The tiers only differ in how they get order entry on screen
 and how they set up the state a spec starts from, and each tier provides those
-two things. <code>mount</code> renders order entry in the harness or navigates to it in the
+two things. <code>open</code> renders order entry in the harness or navigates to it in the
 app, and setup functions prepare the state.</p>
 <copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" class="ctc-image">
   <figure>
-    <picture><source type="image/webp" srcset="/img/KCQsbHaUKH-1976.webp"><img loading="lazy" decoding="async" src="/img/KCQsbHaUKH-1976.jpeg" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with mount and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services" width="1976" height="1266"></picture>
+    <picture><source type="image/webp" srcset="/img/TFF6TPC7RL-1976.webp"><img loading="lazy" decoding="async" src="/img/TFF6TPC7RL-1976.jpeg" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with open and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services" width="1976" height="1266"></picture>
     <figcaption>
-      One spec, two tiers: each tier mounts order entry and sets up its own data
+      One spec, two tiers: each tier opens order entry and sets up its own data
     </figcaption>
   </figure>
 </copy-to-clipboard>
@@ -1353,7 +1356,7 @@ app, and setup functions prepare the state.</p>
 <span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">Tier</span> <span class="token punctuation">{</span>
   <span class="token comment">// Gets order entry on screen: rendering it in the harness, or navigating to</span>
   <span class="token comment">// it in the deployed app</span>
-  <span class="token function-variable function">mount</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">;</span>
+  <span class="token function-variable function">open</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span><span class="token keyword">void</span><span class="token operator">></span><span class="token punctuation">;</span>
   <span class="token comment">// Prepares the tier for a spec and returns what the spec needs to know, so</span>
   <span class="token comment">// each tier can use its own data</span>
   setup<span class="token operator">:</span> <span class="token punctuation">{</span>
@@ -1368,9 +1371,9 @@ whatever the tier needs to reach a state, such as selecting an instrument, and
 returns what the spec needs to know about it, such as the instrument and its
 quantity limit. The tiers don't have to share data, as long as each one can say
 what data it used.</p>
-<p>In the harness, mounting mocks the backend and renders order entry on the
-harness page. The instrument comes from the mock data, and selecting it
-publishes the message through the fake shell services.</p>
+<p>In the harness, <code>open</code> mocks the backend and renders order entry on the harness
+page. The instrument comes from the mock data, and selecting it publishes the
+message through the fake shell services.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/harness-tier.ts</span>
 <span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Page <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> mockBackend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./mock-backend"</span><span class="token punctuation">;</span>
@@ -1380,7 +1383,7 @@ publishes the message through the fake shell services.</p>
 <span class="token comment">// Tier 1: order entry in the test harness, with the harness adapter and a</span>
 <span class="token comment">// mocked backend</span>
 <span class="token keyword">export</span> <span class="token keyword">const</span> harnessTier <span class="token operator">=</span> <span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span><span class="token operator">:</span> Tier <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
-  <span class="token keyword">async</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">open</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token keyword">await</span> <span class="token function">mockBackend</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">"/"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">evaluate</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> globalThis<span class="token punctuation">.</span>harness<span class="token punctuation">.</span><span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
@@ -1446,7 +1449,7 @@ price on a steady tick.</p>
     socket<span class="token punctuation">.</span><span class="token function">onClose</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">clearInterval</span><span class="token punctuation">(</span>timer<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
-<p>In the shell, mounting navigates to the page that order entry is on. Setup picks
+<p>In the shell, <code>open</code> navigates to the page that order entry is on. Setup picks
 an instrument the environment has, gets its quantity limit from the
 environment's API and selects it in the instrument list, another micro-frontend.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/shell-tier.ts</span>
@@ -1455,7 +1458,7 @@ environment's API and selects it in the instrument list, another micro-frontend.
 
 <span class="token comment">// Tier 2: the deployed app, with order entry as the shell runs it</span>
 <span class="token keyword">export</span> <span class="token keyword">const</span> shellTier <span class="token operator">=</span> <span class="token punctuation">(</span>page<span class="token operator">:</span> Page<span class="token punctuation">)</span><span class="token operator">:</span> Tier <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
-  <span class="token keyword">async</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">async</span> <span class="token function">open</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token keyword">await</span> page<span class="token punctuation">.</span><span class="token function">goto</span><span class="token punctuation">(</span><span class="token string">"/trading"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">,</span>
   setup<span class="token operator">:</span> <span class="token punctuation">{</span>
@@ -1501,13 +1504,13 @@ doesn't know which tier it's in.</p>
       page<span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"region"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> name<span class="token operator">:</span> <span class="token string">"Notifications"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getByRole</span><span class="token punctuation">(</span><span class="token string">"alert"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
   <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
-<p>Playwright fixtures give each spec <code>mount</code> and <code>setup</code> for the tier it's running
+<p>Playwright fixtures give each spec <code>open</code> and <code>setup</code> for the tier it's running
 in, and the driver. Each tier is a Playwright project that sets the <code>tierName</code>
 option and the URL to test against, so the harness project runs on every change
 and the shell project runs against a deployed environment. The fixtures pick the
 tier, so it never appears in a spec.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/fixtures.ts</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> baseTest <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./base-test"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> test <span class="token keyword">as</span> base <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> harnessTier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./harness-tier"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryDriver <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./order-entry-driver"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> shellTier <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./shell-tier"</span><span class="token punctuation">;</span>
@@ -1517,18 +1520,18 @@ tier, so it never appears in a spec.</p>
 
 <span class="token keyword">const</span> tiers <span class="token operator">=</span> <span class="token punctuation">{</span> harness<span class="token operator">:</span> harnessTier<span class="token punctuation">,</span> shell<span class="token operator">:</span> shellTier <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-<span class="token comment">// Specs get `mount` and `setup` for whichever tier they run in, so they never</span>
+<span class="token comment">// Specs get `open` and `setup` for whichever tier they run in, so they never</span>
 <span class="token comment">// refer to a tier themselves</span>
-<span class="token keyword">export</span> <span class="token keyword">const</span> test <span class="token operator">=</span> baseTest<span class="token punctuation">.</span><span class="token generic-function"><span class="token function">extend</span><span class="token generic class-name"><span class="token operator">&lt;</span><span class="token punctuation">{</span>
+<span class="token keyword">export</span> <span class="token keyword">const</span> test <span class="token operator">=</span> base<span class="token punctuation">.</span><span class="token generic-function"><span class="token function">extend</span><span class="token generic class-name"><span class="token operator">&lt;</span><span class="token punctuation">{</span>
   tierName<span class="token operator">:</span> TierName<span class="token punctuation">;</span>
-  mount<span class="token operator">:</span> Tier<span class="token punctuation">[</span><span class="token string">"mount"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  open<span class="token operator">:</span> Tier<span class="token punctuation">[</span><span class="token string">"open"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
   setup<span class="token operator">:</span> Tier<span class="token punctuation">[</span><span class="token string">"setup"</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
   driver<span class="token operator">:</span> ReturnType<span class="token operator">&lt;</span><span class="token keyword">typeof</span> orderEntryDriver<span class="token operator">></span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span><span class="token operator">></span></span></span><span class="token punctuation">(</span><span class="token punctuation">{</span>
   <span class="token comment">// Each Playwright project sets the tier its specs run in</span>
   tierName<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"harness"</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> option<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
-  <span class="token function-variable function">mount</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page<span class="token punctuation">,</span> tierName <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span>tiers<span class="token punctuation">[</span>tierName<span class="token punctuation">]</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span>mount<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function-variable function">open</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page<span class="token punctuation">,</span> tierName <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span>tiers<span class="token punctuation">[</span>tierName<span class="token punctuation">]</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span>open<span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token function-variable function">setup</span><span class="token operator">:</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> page<span class="token punctuation">,</span> tierName <span class="token punctuation">}</span><span class="token punctuation">,</span> use<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
     <span class="token keyword">await</span> <span class="token function">use</span><span class="token punctuation">(</span>tiers<span class="token punctuation">[</span>tierName<span class="token punctuation">]</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span>setup<span class="token punctuation">)</span><span class="token punctuation">;</span>
@@ -1539,15 +1542,15 @@ tier, so it never appears in a spec.</p>
 <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 <span class="token keyword">export</span> <span class="token punctuation">{</span> expect <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@playwright/test"</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
-<p>The specs cover bid submission, on its success and failure paths. Each one
-mounts order entry, sets up the state it needs and uses the driver, and asserts
-against what setup returned rather than values it knows in advance.</p>
+<p>The specs cover bid submission, on its success and failure paths. Each one opens
+order entry, sets up the state it needs and uses the driver, and asserts against
+what setup returned rather than values it knows in advance.</p>
 <copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// e2e/order-entry.e2e.ts</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> expect<span class="token punctuation">,</span> test <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./fixtures"</span><span class="token punctuation">;</span>
 
 test<span class="token punctuation">.</span><span class="token function">describe</span><span class="token punctuation">(</span><span class="token string">"bid submission"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-  test<span class="token punctuation">.</span><span class="token function">beforeEach</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> mount <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
-    <span class="token keyword">await</span> <span class="token function">mount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  test<span class="token punctuation">.</span><span class="token function">beforeEach</span><span class="token punctuation">(</span><span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span> open <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">await</span> <span class="token function">open</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
   <span class="token function">test</span><span class="token punctuation">(</span><span class="token string">"submits a bid up to the instrument's quantity limit"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">{</span>
@@ -1598,7 +1601,7 @@ and a spec that needs a new kind of state needs a setup function in every tier.<
 <h2>What's next</h2>
 <p>Order entry now runs in three hosts with an adapter for each, and its end-to-end
 specs run in two tiers through one driver. The trade-off is more indirection: a
-port and an adapter for every host, and a mount and setup functions for every
+port and an adapter for every host, and <code>open</code> and setup functions for every
 tier.</p>
 <p>The test harness is also where everything converges. Every action, state change
 and request goes through a port, so the harness sees everything. In part 4 we'll

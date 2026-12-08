@@ -1469,6 +1469,8 @@ micro-frontend before mounting it.</p>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryPortContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/controller"</span><span class="token punctuation">;</span>
+<span class="token comment">// Defines the &lt;order-entry> element</span>
+<span class="token keyword">import</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Bid<span class="token punctuation">,</span> OrderEntryPort<span class="token punctuation">,</span> OrderEntryState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/port"</span><span class="token punctuation">;</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> createStore <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./create-store"</span><span class="token punctuation">;</span>
 
@@ -1548,7 +1550,8 @@ any state, such as a bid mid-submission or an instrument that has just
 changed.</li>
 <li><strong>Test harness:</strong> requests go to a mocked backend with deterministic data.
 Every action and state change passes through the port, so the harness can also
-record traces, metrics and error codes for end-to-end tests to assert on.</li>
+check what order entry reports, such as how long a bid takes, against
+performance budgets.</li>
 </ul>
 <h2>What's next</h2>
 <p>Order entry is a single element, so one controller is enough to connect it to

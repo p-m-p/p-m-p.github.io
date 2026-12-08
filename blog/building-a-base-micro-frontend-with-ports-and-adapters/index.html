@@ -1600,6 +1600,8 @@ import { api } from &quot;@shell/api&quot;;
 import { messages } from &quot;@shell/messages&quot;;
 import { notifications } from &quot;@shell/notifications&quot;;
 import { createMicroFrontend } from &quot;../micro-frontend/create&quot;;
+// Defines order entry's elements
+import &quot;../order-entry/elements&quot;;
 import { orderEntry } from &quot;../order-entry/order-entry&quot;;
 
 export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
@@ -1621,9 +1623,13 @@ export function mountOrderEntry(container: HTMLElement, instrumentId: string) {
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> messages <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/messages"</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> notifications <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@shell/notifications"</span><span class="token punctuation">;</span>
 </span><span class="token deleted-sign deleted language-ts"><span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntryPortContext <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/controller"</span><span class="token punctuation">;</span>
+<span class="token prefix deleted">-</span><span class="token comment">// Defines the &lt;order-entry> element</span>
+<span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
 <span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token keyword">type</span> <span class="token punctuation">{</span> Bid<span class="token punctuation">,</span> OrderEntryPort<span class="token punctuation">,</span> OrderEntryState <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/port"</span><span class="token punctuation">;</span>
 <span class="token prefix deleted">-</span><span class="token keyword">import</span> <span class="token punctuation">{</span> createStore <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./create-store"</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> createMicroFrontend <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../micro-frontend/create"</span><span class="token punctuation">;</span>
+<span class="token prefix inserted">+</span><span class="token comment">// Defines order entry's elements</span>
+<span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token string">"../order-entry/elements"</span><span class="token punctuation">;</span>
 <span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> orderEntry <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"../order-entry/order-entry"</span><span class="token punctuation">;</span>
 </span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
 <span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">,</span> instrumentId<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
