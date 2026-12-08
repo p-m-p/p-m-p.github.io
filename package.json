@@ -22,6 +22,7 @@
     "@11ty/eleventy-img": "^7.0.0",
     "@11ty/eleventy-plugin-rss": "^3.0.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
+    "@parsonic/all": "1.1.3",
     "luxon": "^3.5.0",
     "zod": "^4.0.0",
     "zod-validation-error": "^5.0.0"

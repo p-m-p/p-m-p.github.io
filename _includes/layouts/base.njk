@@ -1,34 +1,45 @@
 ---
 title: Phil Parsons
-description: Web developer and bike enthusiast from London, UK
 ---
+{%- set pageTitle = title or metadata.title %}
+{%- set pageDescription = description or metadata.description %}
+{%- set canonicalUrl = metadata.url + page.url %}
+{%- set socialImage = metadata.url + "/img/socialcard/" + (social_card or "home.jpg") %}
+{%- set isPost = "posts" in (tags or []) %}
 <!doctype html>
 <html lang="en-GB">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ title or metadata.title }}</title>
-  <meta name="description" content="{{ description or metadata.description }}">
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ pageDescription }}">
+  <meta name="author" content="{{ metadata.title }}">
+  <link rel="canonical" href="{{ canonicalUrl }}">
 
-{%- if tags.length > 0 %}
-  <meta property="og:type" content="article">
-{%- else %}
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{ 'article' if isPost else 'website' }}">
+  <meta property="og:site_name" content="{{ metadata.title }}">
+  <meta property="og:url" content="{{ canonicalUrl }}">
+  <meta property="og:title" content="{{ pageTitle }}">
+  <meta property="og:description" content="{{ pageDescription }}">
+  <meta property="og:image" content="{{ socialImage }}">
+{%- if isPost %}
+  <meta property="article:published_time" content="{{ page.date | htmlDateString }}">
+  <meta property="article:author" content="{{ metadata.title }}">
+  {%- for tag in tags %}{% if tag != "posts" %}
+  <meta property="article:tag" content="{{ tag }}">
+  {%- endif %}{% endfor %}
 {%- endif %}
-  <meta property="og:url" content="https://philparsons.co.uk{{ page.url }}">
-  <meta property="og:title" content="{{ title }}">
-  <meta property="og:description" content="{{ description }}">
-  <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/{{ social_card or 'home.jpg' }}">
 
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://philparsons.co.uk{{ page.url }}">
-  <meta property="twitter:title" content="{{ title }}">
-  <meta property="twitter:description" content="{{ description }}">
-  <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/{{ social_card or 'home.jpg' }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ pageTitle }}">
+  <meta name="twitter:description" content="{{ pageDescription }}">
+  <meta name="twitter:image" content="{{ socialImage }}">
+
+  <script type="application/ld+json">{{ { page: page, title: pageTitle, description: pageDescription, image: socialImage, isPost: isPost, tags: tags } | structuredData(metadata) | safe }}</script>
 
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="Phil Parsons">
+  <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="{{ metadata.title }}">
 
   {%- css %}{% include "../../css/site.css" %}{% endcss %}
   <style>{% getBundle "css" %}</style>
@@ -36,11 +47,10 @@ description: Web developer and bike enthusiast from London, UK
   {%- if build.isBuild %}
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "86e36e0634bb461e84a1b6a61f287b46"}'></script>
   {%- endif %}
-
-  <title>{{ title }}</title>
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   {{ content | safe }}
 </body>
 

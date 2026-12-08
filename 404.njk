@@ -1,0 +1,27 @@
+---
+layout: layouts/base.njk
+title: Page not found
+description: There's no page at this address.
+permalink: /404.html
+eleventyExcludeFromCollections: true
+---
+
+{%- css %}{% include "./css/blog-index.css" %}{% endcss %}
+{% include "header.njk" %}
+<main id="main" class="container">
+  <header class="page-header">
+    <h1>Page not found</h1>
+    <p>There's no page at this address. It may have moved, or the link may be mistyped. Try one of the latest posts, or <a href="/blog/">browse them all</a>.</p>
+  </header>
+
+  <ol class="posts-list">
+    {%- for post in collections.posts | reverse | head(3) %}
+    <li class="post">
+      <h2 class="post-title"><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
+      <p class="post-description">{{ post.data.description }}</p>
+    </li>
+    {%- endfor %}
+  </ol>
+
+  {% include "footer.njk" %}
+</main>

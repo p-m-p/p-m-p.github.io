@@ -5,6 +5,7 @@ import { DateTime } from "luxon";
 import codeExamples, {
   copyableCode,
 } from "@parsonic/eleventy-plugin-code-examples";
+import metadata from "./_data/metadata.js";
 
 export default function eleventyConfig(eleventyConfig) {
   // Series parts that are left out of the build as drafts, keyed by series name
@@ -14,14 +15,23 @@ export default function eleventyConfig(eleventyConfig) {
   eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
     extensions: "html",
     formats: ["webp", "jpeg"],
-    // widths: ["auto"],
+    // Widths wider than an image's source are skipped. Post images fill the
+    // content column, which is at most 960px wide
+    widths: [480, 960, 1920],
     defaultAttributes: {
       loading: "lazy",
       decoding: "async",
+      sizes: "(min-width: 1024px) 960px, 100vw",
     },
   });
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy(".nojekyll");
+  eleventyConfig.addPassthroughCopy("robots.txt");
+  // The site's web components, served from the site rather than a CDN
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/@parsonic/all/min.js": "js/parsonic.js",
+    "node_modules/@parsonic/all/min.js.map": "js/min.js.map",
+  });
 
   eleventyConfig.addBundle("css");
   eleventyConfig.addWatchTarget("css");
@@ -44,6 +54,51 @@ export default function eleventyConfig(eleventyConfig) {
       "yyyy-LL-dd",
     );
   });
+
+  // JSON-LD for search engines: the site and its author on the home page, an
+  // article on posts
+  eleventyConfig.addFilter(
+    "structuredData",
+    ({ page, title, description, image, isPost, tags = [] }, site) => {
+      const person = {
+        "@type": "Person",
+        name: site.title,
+        url: `${site.url}/`,
+        jobTitle: site.jobTitle,
+        sameAs: [site.github, site.linkedIn],
+      };
+      const url = site.url + page.url;
+      let data = { "@type": "WebPage", url, name: title, description };
+      if (page.url === "/") {
+        data = {
+          "@graph": [
+            { "@type": "WebSite", url: `${site.url}/`, name: site.title },
+            { ...person, description, image: `${site.url}/img/headshot.jpeg` },
+          ],
+        };
+      } else if (isPost) {
+        data = {
+          "@type": "BlogPosting",
+          headline: title,
+          description,
+          url,
+          mainEntityOfPage: url,
+          image,
+          datePublished: DateTime.fromJSDate(page.date, {
+            zone: "utc",
+          }).toISODate(),
+          keywords:
+            tags.filter((tag) => tag !== "posts").join(", ") || undefined,
+          author: person,
+        };
+      }
+      // Keep a closing script tag in a value from ending the script early
+      return JSON.stringify({
+        "@context": "https://schema.org",
+        ...data,
+      }).replaceAll("<", String.raw`\u003c`);
+    },
+  );
 
   eleventyConfig.addFilter("urlencode", (value) => {
     return encodeURIComponent(value);
@@ -154,9 +209,9 @@ export default function eleventyConfig(eleventyConfig) {
     },
     metadata: {
       language: "en",
-      title: "Phil Parsons",
-      subtitle: "Web developer and bike enthusiast from London, UK",
-      base: "https://philparsons.co.uk/",
+      title: metadata.title,
+      subtitle: metadata.description,
+      base: `${metadata.url}/`,
       author: {
         name: "Phil Parsons",
       },

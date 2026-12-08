@@ -159,6 +159,23 @@ a {
   navigation: auto;
 }
 
+/* Shown when focused, for keyboard users to skip the header */
+.skip-link {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: 10;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--color-primary-500);
+  color: white;
+  border-radius: 8px;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
 /* Utility Classes */
 .visually-hidden {
   position: absolute;
@@ -233,10 +250,14 @@ a {
 .site-header-name {
   font-size: 1.25rem;
   font-weight: 700;
-  display: none;
 
-  @media (min-width: 480px) {
-    display: block;
+  @media (width < 480px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

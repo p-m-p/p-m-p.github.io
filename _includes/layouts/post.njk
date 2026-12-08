@@ -25,13 +25,13 @@ layout: layouts/base.njk
             <h2 class="share-fallback-title">Share this post</h2>
             <ul class="share-fallback-links">
               <li>
-                <a href="https://bsky.app/intent/compose?text={{ title | urlencode }}%20https://philparsons.co.uk/{{ page.url }}">🦋 Share on Bluesky</a>
+                <a href="https://bsky.app/intent/compose?text={{ title | urlencode }}%20{{ metadata.url }}{{ page.url }}">🦋 Share on Bluesky</a>
               </li>
               <li>
-                <a href="{{ social.linkedIn.url }}?url=https://philparsons.co.uk/{{ page.url }}&title={{ title | urlencode }}">🏢 Share on LinkedIn</a>
+                <a href="{{ social.linkedIn.url }}?url={{ metadata.url }}{{ page.url }}&title={{ title | urlencode }}">🏢 Share on LinkedIn</a>
               </li>
               <li>
-                <a href="{{ social.x.url }}?url=https://philparsons.co.uk/{{ page.url }}&text={{ title | urlencode }}&via={{ social.x.username | urlencode }}">
+                <a href="{{ social.x.url }}?url={{ metadata.url }}{{ page.url }}&text={{ title | urlencode }}&via={{ social.x.username | urlencode }}">
                   💩 Share on X
                 </a>
               </li>
@@ -42,7 +42,7 @@ layout: layouts/base.njk
     </div>
   </header>
 
-  <main class="post-content container">
+  <main id="main" class="post-content container">
     <p class="post-description">{{ description }}</p>
     {% include "series-nav.njk" %}
     {{ content | safe }}
@@ -73,4 +73,4 @@ layout: layouts/base.njk
     <script src="/js/{{ script }}" type="module" defer></script>
   {% endif %}
 {% endblock %}
-<script src="https://cdn.jsdelivr.net/npm/@parsonic/all@1.1.3/min.js" defer></script>
+<script src="/js/parsonic.js" defer></script>

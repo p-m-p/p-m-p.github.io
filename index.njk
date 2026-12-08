@@ -3,7 +3,7 @@ layout: layouts/base.njk
 ---
 
 {%- css %}{% include "./css/home.css" %}{% endcss %}
-<main class="container">
+<main id="main" class="container">
   <section class="hero">
     <div class="hero-content">
       <div class="hero-text">
@@ -24,7 +24,7 @@ layout: layouts/base.njk
         </ul>
       </div>
       <div class="hero-image">
-        <img src="/img/headshot.jpeg" alt="Phil Parsons" class="headshot" width="320" height="320">
+        <img src="/img/headshot.jpeg" alt="Phil Parsons" class="headshot" width="300" height="300" loading="eager" fetchpriority="high" eleventy:widths="200,300,400,600" sizes="(min-width: 1024px) 300px, (min-width: 768px) 240px, 200px">
       </div>
     </div>
   </section>
