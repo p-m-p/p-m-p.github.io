@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
-    "@parsonic/eleventy-plugin-code-examples": "^0.1.0",
+    "@parsonic/eleventy-plugin-code-examples": "^0.2.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-import": "^2.32.0",

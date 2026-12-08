@@ -8,7 +8,7 @@ allowBuilds:
   sharp: true
 minimumReleaseAgeExclude:
   - eslint-plugin-unicorn@71.0.0
-  - "@parsonic/eleventy-plugin-code-examples@0.1.0"
+  - "@parsonic/eleventy-plugin-code-examples@0.1.0 || 0.2.0"
 onlyBuiltDependencies:
   - puppeteer
   - sharp

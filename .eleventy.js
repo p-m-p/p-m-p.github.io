@@ -30,6 +30,7 @@ export default function eleventyConfig(eleventyConfig) {
   // tested. Lint directives stay out of posts
   eleventyConfig.addPlugin(codeExamples, {
     filter: (line) => !/^\s*(?:\/\/|\/\*)\s*eslint-/.test(line),
+    context: 3,
   });
 
   // Live demos that posts load with `script:` in their front matter

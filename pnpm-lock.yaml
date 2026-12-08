@@ -211,8 +211,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.1(eslint@10.16.0)
       '@parsonic/eleventy-plugin-code-examples':
-        specifier: ^0.1.0
-        version: 0.1.0(@11ty/eleventy@3.1.8)
+        specifier: ^0.2.0
+        version: 0.2.0(@11ty/eleventy@3.1.8)
       eslint:
         specifier: ^10.0.0
         version: 10.16.0
@@ -1096,8 +1096,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@parsonic/eleventy-plugin-code-examples@0.1.0':
-    resolution: {integrity: sha512-37huG9+lWAezPTSJioa7kpVsrjux/v3xhgxSLB/uJmo1uXevLmHyKOSEaBQFzTgiLMmmUmCpumlIBBEeQwcQfA==}
+  '@parsonic/eleventy-plugin-code-examples@0.2.0':
+    resolution: {integrity: sha512-jUreixX8LOwLIorjkbZyqZbVs/xxaA58nwKVJc5RtLlKNZIkZE9xzMDq4QtDn+hnZcKaHgS0mlE5kvJl9LXFYA==}
     engines: {node: '>=20'}
     peerDependencies:
       '@11ty/eleventy': '>=3.0.0'
@@ -3958,7 +3958,7 @@ snapshots:
   '@oxc-resolver/binding-win32-x64-msvc@11.21.2':
     optional: true
 
-  '@parsonic/eleventy-plugin-code-examples@0.1.0(@11ty/eleventy@3.1.8)':
+  '@parsonic/eleventy-plugin-code-examples@0.2.0(@11ty/eleventy@3.1.8)':
     dependencies:
       '@11ty/eleventy': 3.1.8
       diff: 9.0.0
