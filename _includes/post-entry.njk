@@ -4,7 +4,7 @@
 <li class="{{ prefix }}">
   {%- if entry.series %}
   <p class="entry-kicker">Series · {{ entry.parts.length }} parts</p>
-  <h{{ headingLevel }} class="{{ prefix }}-title"><a href="{{ entry.parts[0].url }}">{{ entry.series }}</a></h{{ headingLevel }}>
+  <h{{ headingLevel }} class="{{ prefix }}-title entry-series-title">{{ entry.series }}</h{{ headingLevel }}>
   <ol class="entry-series-parts">
     {%- for part in entry.parts %}
     <li><a href="{{ part.url }}">{{ part.data.title }}</a></li>

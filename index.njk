@@ -3,6 +3,7 @@ layout: layouts/base.njk
 ---
 
 {%- css %}{% include "./css/home.css" %}{% endcss %}
+{%- set hideHomeLink = true %}
 {% include "header.njk" %}
 <main id="main" class="container">
   <section class="hero">
@@ -113,7 +114,7 @@ layout: layouts/base.njk
 
     <h3 class="projects-heading">Contributions</h3>
     <ul class="contributions">
-      {%- for contribution in contributions %}
+      {%- for contribution in contributions | head(4) %}
       <li class="contribution">
         <a href="{{ contribution.url }}" class="contribution-project">{{ contribution.title }}</a>
         <span class="contribution-stars">
@@ -121,10 +122,17 @@ layout: layouts/base.njk
           {{ contribution.stars | compactNumber }}<span class="visually-hidden"> stars</span>
         </span>
         <a href="{{ contribution.pullRequest }}" class="contribution-description">{{ contribution.contribution }}</a>
-        <span class="contribution-year">{{ contribution.year }}</span>
       </li>
       {%- endfor %}
     </ul>
+    {%- set moreContributions = contributions | head(-(contributions.length - 4)) %}
+    {%- if moreContributions.length %}
+    <p class="contributions-more">Also contributed to
+      {%- for contribution in moreContributions %}
+      {{- " and " if loop.last else ("" if loop.first else ", ") }}{% if loop.first %} {% endif %}<a href="{{ contribution.pullRequest }}">{{ contribution.title }}</a>
+      {%- endfor %}.
+    </p>
+    {%- endif %}
 
     <a href="https://github.com/p-m-p" class="projects-link">
       View all projects on GitHub

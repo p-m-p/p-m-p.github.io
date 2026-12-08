@@ -263,6 +263,7 @@ a {
 
 .site-header-nav {
   display: flex;
+  margin-left: auto;
   align-items: center;
   gap: var(--spacing-sm);
 
@@ -476,4 +477,9 @@ a {
       color: var(--color-primary-400);
     }
   }
+}
+
+/* A series' title isn't a link, its parts are */
+.entry-series-title {
+  color: var(--color-text-primary);
 }

@@ -1,9 +1,12 @@
 <header class="site-header">
   <div class="container">
+    {#- The home page shows the name and picture in its hero instead #}
+    {%- if not hideHomeLink %}
     <a href="/" class="site-header-link">
       <img src="/img/headshot.jpeg" alt="" class="site-header-headshot" width="36" height="36" eleventy:widths="36,72" sizes="36px">
       <span class="site-header-name">Phil Parsons</span>
     </a>
+    {%- endif %}
     <nav class="site-header-nav" aria-label="Site">
       <a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>Blog</a>
       <a href="/#about">About</a>
