@@ -3,7 +3,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   
   <title>Phil Parsons</title>
-  <subtitle>Web developer and bike enthusiast from London, UK</subtitle>
+  <subtitle>Principal engineer in London, writing about web components, front-end architecture and performance.</subtitle>
   <link href="https://philparsons.co.uk/feed/feed.xml" rel="self" />
   <link href="https://philparsons.co.uk/" />
   <updated>2026-12-08T00:00:00Z</updated>
@@ -359,7 +359,7 @@ the time spent in the backend.&lt;/p&gt;
 OpenTelemetry at all.&lt;/p&gt;
 &lt;copy-to-clipboard data-url=&quot;/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png&quot; class=&quot;ctc-image&quot;&gt;
   &lt;figure&gt;
-    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/XseqiptMV2-1976.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/XseqiptMV2-1976.jpeg&quot; alt=&quot;Diagram showing order entry reporting spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for every spec to be checked against budgets. Storybook logs it to the actions panel&quot; width=&quot;1976&quot; height=&quot;1196&quot;&gt;&lt;/picture&gt;
+    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/XseqiptMV2-480.webp 480w, https://philparsons.co.uk/img/XseqiptMV2-960.webp 960w, https://philparsons.co.uk/img/XseqiptMV2-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/XseqiptMV2-480.jpeg&quot; alt=&quot;Diagram showing order entry reporting spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for every spec to be checked against budgets. Storybook logs it to the actions panel&quot; width=&quot;1920&quot; height=&quot;1162&quot; srcset=&quot;https://philparsons.co.uk/img/XseqiptMV2-480.jpeg 480w, https://philparsons.co.uk/img/XseqiptMV2-960.jpeg 960w, https://philparsons.co.uk/img/XseqiptMV2-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
     &lt;figcaption&gt;
       One telemetry port, three hosts: each decides where order entry&#39;s telemetry goes
     &lt;/figcaption&gt;
@@ -700,7 +700,7 @@ two things. &lt;code&gt;open&lt;/code&gt; renders order entry in the harness or 
 app, and setup functions prepare the state.&lt;/p&gt;
 &lt;copy-to-clipboard data-url=&quot;/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png&quot; class=&quot;ctc-image&quot;&gt;
   &lt;figure&gt;
-    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/TFF6TPC7RL-1976.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/TFF6TPC7RL-1976.jpeg&quot; alt=&quot;Diagram showing one end-to-end spec using a shared order entry driver and a tier with open and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services&quot; width=&quot;1976&quot; height=&quot;1266&quot;&gt;&lt;/picture&gt;
+    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/TFF6TPC7RL-480.webp 480w, https://philparsons.co.uk/img/TFF6TPC7RL-960.webp 960w, https://philparsons.co.uk/img/TFF6TPC7RL-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/TFF6TPC7RL-480.jpeg&quot; alt=&quot;Diagram showing one end-to-end spec using a shared order entry driver and a tier with open and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services&quot; width=&quot;1920&quot; height=&quot;1230&quot; srcset=&quot;https://philparsons.co.uk/img/TFF6TPC7RL-480.jpeg 480w, https://philparsons.co.uk/img/TFF6TPC7RL-960.jpeg 960w, https://philparsons.co.uk/img/TFF6TPC7RL-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
     &lt;figcaption&gt;
       One spec, two tiers: each tier opens order entry and sets up its own data
     &lt;/figcaption&gt;
@@ -1250,7 +1250,7 @@ change it, and concrete micro-frontends never create or dispose of a store
 themselves.&lt;/p&gt;
 &lt;copy-to-clipboard data-url=&quot;/img/blog/building-a-base-micro-frontend-with-ports-and-adapters/micro-frontend-factory.png&quot; class=&quot;ctc-image&quot;&gt;
   &lt;figure&gt;
-    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/ROIis1G5yS-2016.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/ROIis1G5yS-2016.jpeg&quot; alt=&quot;Diagram showing an adapter supplying services and shell services, and order entry&#39;s definition supplying state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry&#39;s elements read through StoreController via context.&quot; width=&quot;2016&quot; height=&quot;1056&quot;&gt;&lt;/picture&gt;
+    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/ROIis1G5yS-480.webp 480w, https://philparsons.co.uk/img/ROIis1G5yS-960.webp 960w, https://philparsons.co.uk/img/ROIis1G5yS-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/ROIis1G5yS-480.jpeg&quot; alt=&quot;Diagram showing an adapter supplying services and shell services, and order entry&#39;s definition supplying state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry&#39;s elements read through StoreController via context.&quot; width=&quot;1920&quot; height=&quot;1005&quot; srcset=&quot;https://philparsons.co.uk/img/ROIis1G5yS-480.jpeg 480w, https://philparsons.co.uk/img/ROIis1G5yS-960.jpeg 960w, https://philparsons.co.uk/img/ROIis1G5yS-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
     &lt;figcaption&gt;
       The factory builds the port from a micro-frontend&#39;s definition and the parts an adapter supplies
     &lt;/figcaption&gt;
@@ -1674,7 +1674,7 @@ out, such as submitting a bid. The number of sides on the hexagon has no
 meaning, it just leaves room to draw an adapter for each host.&lt;/p&gt;
 &lt;copy-to-clipboard data-url=&quot;/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png&quot; class=&quot;ctc-image&quot;&gt;
   &lt;figure&gt;
-    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/S_2mPG37Yd-2096.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/S_2mPG37Yd-2096.jpeg&quot; alt=&quot;Diagram of an order entry micro-frontend inside a hexagon labelled port, state in and actions out. Three adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes and test harness using a mocked backend&quot; width=&quot;2096&quot; height=&quot;1396&quot;&gt;&lt;/picture&gt;
+    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/S_2mPG37Yd-480.webp 480w, https://philparsons.co.uk/img/S_2mPG37Yd-960.webp 960w, https://philparsons.co.uk/img/S_2mPG37Yd-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/S_2mPG37Yd-480.jpeg&quot; alt=&quot;Diagram of an order entry micro-frontend inside a hexagon labelled port, state in and actions out. Three adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes and test harness using a mocked backend&quot; width=&quot;1920&quot; height=&quot;1278&quot; srcset=&quot;https://philparsons.co.uk/img/S_2mPG37Yd-480.jpeg 480w, https://philparsons.co.uk/img/S_2mPG37Yd-960.jpeg 960w, https://philparsons.co.uk/img/S_2mPG37Yd-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
     &lt;figcaption&gt;
       The order entry micro-frontend depends only on its port; each host supplies an
       adapter
@@ -2083,7 +2083,7 @@ every item in the list. In this example, the time cost remains negligible, but
 in a production app with more complex components and expensive renders this
 compounds into significant performance issues.&lt;/p&gt;
 &lt;figure&gt;
-  &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/_RyxroJk0g-2750.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/_RyxroJk0g-2750.jpeg&quot; alt=&quot;Flame graph showing the cost of reconciling the entire list when toggling one item with parent state&quot; width=&quot;2750&quot; height=&quot;1340&quot;&gt;&lt;/picture&gt;
+  &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/_RyxroJk0g-480.webp 480w, https://philparsons.co.uk/img/_RyxroJk0g-960.webp 960w, https://philparsons.co.uk/img/_RyxroJk0g-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/_RyxroJk0g-480.jpeg&quot; alt=&quot;Flame graph showing the cost of reconciling the entire list when toggling one item with parent state&quot; width=&quot;1920&quot; height=&quot;935&quot; srcset=&quot;https://philparsons.co.uk/img/_RyxroJk0g-480.jpeg 480w, https://philparsons.co.uk/img/_RyxroJk0g-960.jpeg 960w, https://philparsons.co.uk/img/_RyxroJk0g-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
   &lt;figcaption&gt;
     Performance trace for toggling one item with parent state
   &lt;/figcaption&gt;
@@ -2190,7 +2190,7 @@ separation of concerns improves. When you toggle an item, only that specific
 updates for that item. The rest of the list remains unaffected, resulting in a
 more efficient update process.&lt;/p&gt;
 &lt;figure&gt;
-  &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/uxMBSDk9az-2084.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/uxMBSDk9az-2084.jpeg&quot; alt=&quot;Flame graph showing only one component reconciles when toggling one item with per-item subscriptions&quot; width=&quot;2084&quot; height=&quot;1366&quot;&gt;&lt;/picture&gt;
+  &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/uxMBSDk9az-480.webp 480w, https://philparsons.co.uk/img/uxMBSDk9az-960.webp 960w, https://philparsons.co.uk/img/uxMBSDk9az-1920.webp 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/uxMBSDk9az-480.jpeg&quot; alt=&quot;Flame graph showing only one component reconciles when toggling one item with per-item subscriptions&quot; width=&quot;1920&quot; height=&quot;1258&quot; srcset=&quot;https://philparsons.co.uk/img/uxMBSDk9az-480.jpeg 480w, https://philparsons.co.uk/img/uxMBSDk9az-960.jpeg 960w, https://philparsons.co.uk/img/uxMBSDk9az-1920.jpeg 1920w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
   &lt;figcaption&gt;
     Performance trace for toggling one item with per-item subscriptions - only one component reconciles
   &lt;/figcaption&gt;
@@ -3340,7 +3340,7 @@ re-usability ensures maintainability without altering behaviour.&lt;/li&gt;
 &lt;p&gt;Like TDD, we can define the PDD process as a cycle of three stages:&lt;/p&gt;
 &lt;copy-to-clipboard data-url=&quot;/img/blog/the-relevance-of-tdd-in-an-ai-workflow/pdd.png&quot; class=&quot;ctc-image&quot;&gt;
   &lt;figure&gt;
-    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/bYcHTdL7uq-737.webp&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/bYcHTdL7uq-737.jpeg&quot; alt=&quot;Diagram that shows the three stages of the Prompt-Driven Development process&quot; width=&quot;737&quot; height=&quot;600&quot;&gt;&lt;/picture&gt;
+    &lt;picture&gt;&lt;source type=&quot;image/webp&quot; srcset=&quot;https://philparsons.co.uk/img/bYcHTdL7uq-480.webp 480w, https://philparsons.co.uk/img/bYcHTdL7uq-737.webp 737w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;img loading=&quot;lazy&quot; decoding=&quot;async&quot; src=&quot;https://philparsons.co.uk/img/bYcHTdL7uq-480.jpeg&quot; alt=&quot;Diagram that shows the three stages of the Prompt-Driven Development process&quot; width=&quot;737&quot; height=&quot;600&quot; srcset=&quot;https://philparsons.co.uk/img/bYcHTdL7uq-480.jpeg 480w, https://philparsons.co.uk/img/bYcHTdL7uq-737.jpeg 737w&quot; sizes=&quot;(min-width: 1024px) 960px, 100vw&quot;&gt;&lt;/picture&gt;
     &lt;figcaption&gt;
       Prompt, generate, refactor stages of the Prompt-Driven Development process
     &lt;/figcaption&gt;

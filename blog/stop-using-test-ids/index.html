@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en-GB">
 
@@ -6,17 +7,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stop using Test IDs and assert usability instead</title>
   <meta name="description" content="The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.">
+  <meta name="author" content="Phil Parsons">
+  <link rel="canonical" href="https://philparsons.co.uk/blog/stop-using-test-ids/">
+
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Phil Parsons">
   <meta property="og:url" content="https://philparsons.co.uk/blog/stop-using-test-ids/">
   <meta property="og:title" content="Stop using Test IDs and assert usability instead">
   <meta property="og:description" content="The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.">
   <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/stop-using-test-ids.jpg">
+  <meta property="article:published_time" content="2025-03-18">
+  <meta property="article:author" content="Phil Parsons">
 
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://philparsons.co.uk/blog/stop-using-test-ids/">
-  <meta property="twitter:title" content="Stop using Test IDs and assert usability instead">
-  <meta property="twitter:description" content="The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.">
-  <meta property="twitter:image" content="https://philparsons.co.uk/img/socialcard/stop-using-test-ids.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stop using Test IDs and assert usability instead">
+  <meta name="twitter:description" content="The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.">
+  <meta name="twitter:image" content="https://philparsons.co.uk/img/socialcard/stop-using-test-ids.jpg">
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Stop using Test IDs and assert usability instead","description":"The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.","url":"https://philparsons.co.uk/blog/stop-using-test-ids/","mainEntityOfPage":"https://philparsons.co.uk/blog/stop-using-test-ids/","image":"https://philparsons.co.uk/img/socialcard/stop-using-test-ids.jpg","datePublished":"2025-03-18","author":{"@type":"Person","name":"Phil Parsons","url":"https://philparsons.co.uk/","jobTitle":"Principal Engineer","sameAs":["https://github.com/p-m-p","https://linkedin.com/in/phil-parsons-webdev"]}}</script>
 
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="Phil Parsons">
@@ -451,6 +459,59 @@ figure {
     animation-range: 0 500px;
   }
 }
+
+/* Topics and the author at the end of a post */
+.post-topics {
+  margin-top: var(--spacing-2xl);
+
+  .topic-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    margin: 0;
+  }
+}
+
+.post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-lg);
+  background: var(--color-bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border-glass);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+}
+
+.post-author picture {
+  flex: none;
+}
+
+.post-content .post-author-headshot {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.post-content .post-author-name {
+  font-size: 1.125rem;
+  margin: 0 0 var(--spacing-xs);
+}
+
+.post-content .post-author-bio {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
 /**
  * a11y-dark theme for JavaScript, CSS, and HTML
  * Based on the okaidia theme: https://github.com/PrismJS/prism/blob/gh-pages/themes/prism-okaidia.css
@@ -795,6 +856,23 @@ a {
   navigation: auto;
 }
 
+/* Shown when focused, for keyboard users to skip the header */
+.skip-link {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: 10;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--color-primary-500);
+  color: white;
+  border-radius: 8px;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
 /* Utility Classes */
 .visually-hidden {
   position: absolute;
@@ -869,15 +947,20 @@ a {
 .site-header-name {
   font-size: 1.25rem;
   font-weight: 700;
-  display: none;
 
-  @media (min-width: 480px) {
-    display: block;
+  @media (width < 480px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
 .site-header-nav {
   display: flex;
+  margin-left: auto;
   align-items: center;
   gap: var(--spacing-sm);
 
@@ -896,6 +979,10 @@ a {
 
     &:hover {
       color: var(--color-primary-400);
+    }
+
+    &[aria-current] {
+      color: var(--color-text-primary);
     }
   }
 }
@@ -1035,22 +1122,79 @@ a {
       ),
       linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
   }
+}
+
+/* A series in a list of posts */
+.entry-kicker {
+  color: var(--color-primary-400);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 var(--spacing-2xs);
+}
+
+.entry-series-parts {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+  padding-left: var(--spacing-md);
+
+  li + li {
+    margin-top: var(--spacing-2xs);
+  }
+
+  a {
+    font-weight: 400;
+  }
+}
+
+/* Links to a post's topics */
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a {
+    display: block;
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border: 1px solid var(--color-border-glass);
+    border-radius: 999px;
+    background: var(--color-bg-glass);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--color-primary-600);
+      color: var(--color-primary-400);
+    }
+  }
+}
+
+/* A series' title isn't a link, its parts are */
+.entry-series-title {
+  color: var(--color-text-primary);
 }</style>
   <script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "86e36e0634bb461e84a1b6a61f287b46"}'></script>
-
-  <title>Stop using Test IDs and assert usability instead</title>
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   
 <header class="site-header">
   <div class="container">
     <a href="/" class="site-header-link">
-      <picture><source type="image/webp" srcset="/img/vI_4A5wr5c-36.webp"><img loading="lazy" decoding="async" src="/img/vI_4A5wr5c-36.jpeg" alt="" class="site-header-headshot" width="36" height="36"></picture>
+      <picture><source type="image/webp" srcset="/img/RFzYQ4PFD8-36.webp 36w, /img/RFzYQ4PFD8-72.webp 72w" sizes="36px"><img loading="lazy" decoding="async" src="/img/RFzYQ4PFD8-36.jpeg" alt="" class="site-header-headshot" width="72" height="72" srcset="/img/RFzYQ4PFD8-36.jpeg 36w, /img/RFzYQ4PFD8-72.jpeg 72w" sizes="36px"></picture>
       <span class="site-header-name">Phil Parsons</span>
     </a>
-    <nav class="site-header-nav">
-      <a href="/blog/">Blog</a>
+    <nav class="site-header-nav" aria-label="Site">
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/#about">About</a>
       <ul class="site-header-social">
         <li><a href="https://github.com/p-m-p" aria-label="GitHub">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
@@ -1087,13 +1231,13 @@ a {
             <h2 class="share-fallback-title">Share this post</h2>
             <ul class="share-fallback-links">
               <li>
-                <a href="https://bsky.app/intent/compose?text=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead%20https://philparsons.co.uk//blog/stop-using-test-ids/">🦋 Share on Bluesky</a>
+                <a href="https://bsky.app/intent/compose?text=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead%20https://philparsons.co.uk/blog/stop-using-test-ids/">🦋 Share on Bluesky</a>
               </li>
               <li>
-                <a href="https://www.linkedin.com/shareArticle?url=https://philparsons.co.uk//blog/stop-using-test-ids/&title=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead">🏢 Share on LinkedIn</a>
+                <a href="https://www.linkedin.com/shareArticle?url=https://philparsons.co.uk/blog/stop-using-test-ids/&title=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead">🏢 Share on LinkedIn</a>
               </li>
               <li>
-                <a href="https://x.com/intent/post?url=https://philparsons.co.uk//blog/stop-using-test-ids/&text=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead&via=phil_parsons">
+                <a href="https://x.com/intent/post?url=https://philparsons.co.uk/blog/stop-using-test-ids/&text=Stop%20using%20Test%20IDs%20and%20assert%20usability%20instead&via=phil_parsons">
                   💩 Share on X
                 </a>
               </li>
@@ -1104,7 +1248,7 @@ a {
     </div>
   </header>
 
-  <main class="post-content container">
+  <main id="main" class="post-content container">
     <p class="post-description">The pattern of applying a Test ID to an element to more easily selected it in tests has existed for a while. During that time the tools we use as developers and testers have improved greatly and offer a more user centric approach to asserting our applications behave as expected.</p>
     
 
@@ -1302,6 +1446,14 @@ performance but requires much more discipline in writing tests.</p>
   <span class="token keyword">await</span> <span class="token function">expect</span><span class="token punctuation">(</span>dialog<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toHaveAccessibleName</span><span class="token punctuation">(</span><span class="token string">"Terms and conditions"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre></copy-to-clipboard>
 
+
+    <aside class="post-author" aria-labelledby="post-author-name">
+      <picture><source type="image/webp" srcset="/img/RFzYQ4PFD8-72.webp 72w, /img/RFzYQ4PFD8-144.webp 144w" sizes="72px"><img loading="lazy" decoding="async" src="/img/RFzYQ4PFD8-72.jpeg" alt="" class="post-author-headshot" width="144" height="144" srcset="/img/RFzYQ4PFD8-72.jpeg 72w, /img/RFzYQ4PFD8-144.jpeg 144w" sizes="72px"></picture>
+      <div>
+        <h2 id="post-author-name" class="post-author-name">Written by Phil Parsons</h2>
+        <p class="post-author-bio">Principal Engineer in London, leading front-end architecture and design systems for over 15 years. <a href="/">More about me</a>, or <a href="https://linkedin.com/in/phil-parsons-webdev">get in touch on LinkedIn</a>.</p>
+      </div>
+    </aside>
   </main>
 
 </article>
@@ -1320,7 +1472,7 @@ performance but requires much more discipline in writing tests.</p>
 
   
 
-<script src="https://cdn.jsdelivr.net/npm/@parsonic/all@1.1.3/min.js" defer=""></script>
+<script src="/js/parsonic.js" defer=""></script>
 
 </body>
 

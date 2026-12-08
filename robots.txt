@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://philparsons.co.uk/sitemap.xml

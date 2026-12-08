@@ -2,102 +2,102 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	
 	<url>
-		<loc>/blog/typescript-package-entry-points/</loc>
+		<loc>https://philparsons.co.uk/blog/typescript-package-entry-points/</loc>
 		<lastmod>2024-10-27</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/practical-web-component-reactivity-patterns/</loc>
+		<loc>https://philparsons.co.uk/blog/practical-web-component-reactivity-patterns/</loc>
 		<lastmod>2024-11-24</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/dont-fouc-up-your-web-components/</loc>
+		<loc>https://philparsons.co.uk/blog/dont-fouc-up-your-web-components/</loc>
 		<lastmod>2024-12-20</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/how-to-create-polymorphic-web-components/</loc>
+		<loc>https://philparsons.co.uk/blog/how-to-create-polymorphic-web-components/</loc>
 		<lastmod>2025-01-05</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/custom-elements-in-a-world-of-frameworks/</loc>
+		<loc>https://philparsons.co.uk/blog/custom-elements-in-a-world-of-frameworks/</loc>
 		<lastmod>2025-01-28</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/stop-using-test-ids/</loc>
+		<loc>https://philparsons.co.uk/blog/stop-using-test-ids/</loc>
 		<lastmod>2025-03-18</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/the-relevance-of-tdd-in-an-ai-workflow/</loc>
+		<loc>https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/</loc>
 		<lastmod>2025-04-27</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/building-scrollable-tabs-with-css/</loc>
+		<loc>https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/</loc>
 		<lastmod>2025-06-10</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/bundling-lit-design-tokens/</loc>
+		<loc>https://philparsons.co.uk/blog/bundling-lit-design-tokens/</loc>
 		<lastmod>2025-09-21</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/shared-worker-websocket-connections/</loc>
+		<loc>https://philparsons.co.uk/blog/shared-worker-websocket-connections/</loc>
 		<lastmod>2025-11-14</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/isolating-react-component-updates-with-usesyncexternalstore/</loc>
+		<loc>https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/</loc>
 		<lastmod>2026-03-01</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/ports-and-adapters-for-micro-frontends/</loc>
+		<loc>https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/</loc>
 		<lastmod>2026-12-02</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/building-a-base-micro-frontend-with-ports-and-adapters/</loc>
+		<loc>https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/</loc>
 		<lastmod>2026-12-04</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/developing-and-testing-micro-frontends-in-isolation/</loc>
+		<loc>https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/</loc>
 		<lastmod>2026-12-06</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/asserting-on-telemetry-in-micro-frontend-tests/</loc>
+		<loc>https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 	
 	<url>
-		<loc>/blog/</loc>
+		<loc>https://philparsons.co.uk/blog/</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 	
 	<url>
-		<loc>/img/socialcard/template/</loc>
+		<loc>https://philparsons.co.uk/img/socialcard/template/</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 	
 	<url>
-		<loc>/</loc>
+		<loc>https://philparsons.co.uk/</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 	
 	<url>
-		<loc>/styles/write-good/README/</loc>
+		<loc>https://philparsons.co.uk/styles/write-good/README/</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 	
 	<url>
-		<loc>/feed/feed.xml</loc>
+		<loc>https://philparsons.co.uk/feed/feed.xml</loc>
 		<lastmod>2026-12-08</lastmod>
 	</url>
 </urlset>
