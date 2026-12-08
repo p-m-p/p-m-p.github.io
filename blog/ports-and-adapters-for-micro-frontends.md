@@ -210,7 +210,8 @@ that changes is the adapter wrapped around them.
   changed.
 - **Test harness:** requests go to a mocked backend with deterministic data.
   Every action and state change passes through the port, so the harness can also
-  record traces, metrics and error codes for end-to-end tests to assert on.
+  check what order entry reports, such as how long a bid takes, against
+  performance budgets.
 
 ## What's next
 

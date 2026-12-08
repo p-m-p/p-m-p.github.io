@@ -4,7 +4,7 @@ import type { Tier } from "./tier";
 
 // Tier 2: the deployed app, with order entry as the shell runs it
 export const shellTier = (page: Page): Tier => ({
-  async mount() {
+  async open() {
     await page.goto("/trading");
   },
   setup: {

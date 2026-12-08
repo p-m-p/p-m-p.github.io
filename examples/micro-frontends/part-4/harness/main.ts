@@ -1,5 +1,4 @@
 // harness/main.ts
-import "../order-entry/elements";
 import { mountOrderEntry } from "./mount-order-entry";
 import { publish, spanExporter, telemetry } from "./shell";
 

@@ -1,5 +1,5 @@
 // e2e/fixtures.ts
-import { baseTest } from "./base-test";
+import { test as base } from "@playwright/test";
 import { harnessTier } from "./harness-tier";
 import { orderEntryDriver } from "./order-entry-driver";
 import { shellTier } from "./shell-tier";
@@ -9,18 +9,18 @@ export type TierName = "harness" | "shell";
 
 const tiers = { harness: harnessTier, shell: shellTier };
 
-// Specs get `mount` and `setup` for whichever tier they run in, so they never
+// Specs get `open` and `setup` for whichever tier they run in, so they never
 // refer to a tier themselves
-export const test = baseTest.extend<{
+export const test = base.extend<{
   tierName: TierName;
-  mount: Tier["mount"];
+  open: Tier["open"];
   setup: Tier["setup"];
   driver: ReturnType<typeof orderEntryDriver>;
 }>({
   // Each Playwright project sets the tier its specs run in
   tierName: ["harness", { option: true }],
-  mount: async ({ page, tierName }, use) => {
-    await use(tiers[tierName](page).mount);
+  open: async ({ page, tierName }, use) => {
+    await use(tiers[tierName](page).open);
   },
   setup: async ({ page, tierName }, use) => {
     await use(tiers[tierName](page).setup);

@@ -97,14 +97,14 @@ Both tiers test the same behaviour, so they should share the same specs. Tier 1
 runs order entry with the harness adapter, and tier 2 runs the deployed app with
 nothing swapped in. The tiers only differ in how they get order entry on screen
 and how they set up the state a spec starts from, and each tier provides those
-two things. `mount` renders order entry in the harness or navigates to it in the
+two things. `open` renders order entry in the harness or navigates to it in the
 app, and setup functions prepare the state.
 
 <copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" class="ctc-image">
   <figure>
-    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with mount and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services">
+    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with open and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services">
     <figcaption>
-      One spec, two tiers: each tier mounts order entry and sets up its own data
+      One spec, two tiers: each tier opens order entry and sets up its own data
     </figcaption>
   </figure>
 </copy-to-clipboard>
@@ -117,9 +117,9 @@ returns what the spec needs to know about it, such as the instrument and its
 quantity limit. The tiers don't have to share data, as long as each one can say
 what data it used.
 
-In the harness, mounting mocks the backend and renders order entry on the
-harness page. The instrument comes from the mock data, and selecting it
-publishes the message through the fake shell services.
+In the harness, `open` mocks the backend and renders order entry on the harness
+page. The instrument comes from the mock data, and selecting it publishes the
+message through the fake shell services.
 
 {% example "micro-frontends/part-3/e2e/harness-tier.ts" %}
 
@@ -135,7 +135,7 @@ price on a steady tick.
 
 {% example "micro-frontends/part-3/e2e/mock-backend.ts" %}
 
-In the shell, mounting navigates to the page that order entry is on. Setup picks
+In the shell, `open` navigates to the page that order entry is on. Setup picks
 an instrument the environment has, gets its quantity limit from the
 environment's API and selects it in the instrument list, another micro-frontend.
 
@@ -148,7 +148,7 @@ doesn't know which tier it's in.
 
 {% example "micro-frontends/part-3/e2e/order-entry-driver.ts" %}
 
-Playwright fixtures give each spec `mount` and `setup` for the tier it's running
+Playwright fixtures give each spec `open` and `setup` for the tier it's running
 in, and the driver. Each tier is a Playwright project that sets the `tierName`
 option and the URL to test against, so the harness project runs on every change
 and the shell project runs against a deployed environment. The fixtures pick the
@@ -156,9 +156,9 @@ tier, so it never appears in a spec.
 
 {% example "micro-frontends/part-3/e2e/fixtures.ts" %}
 
-The specs cover bid submission, on its success and failure paths. Each one
-mounts order entry, sets up the state it needs and uses the driver, and asserts
-against what setup returned rather than values it knows in advance.
+The specs cover bid submission, on its success and failure paths. Each one opens
+order entry, sets up the state it needs and uses the driver, and asserts against
+what setup returned rather than values it knows in advance.
 
 {% example "micro-frontends/part-3/e2e/order-entry.e2e.ts" %}
 
@@ -192,7 +192,7 @@ and a spec that needs a new kind of state needs a setup function in every tier.
 
 Order entry now runs in three hosts with an adapter for each, and its end-to-end
 specs run in two tiers through one driver. The trade-off is more indirection: a
-port and an adapter for every host, and a mount and setup functions for every
+port and an adapter for every host, and `open` and setup functions for every
 tier.
 
 The test harness is also where everything converges. Every action, state change

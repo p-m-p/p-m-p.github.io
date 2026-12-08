@@ -8,7 +8,7 @@ import type { Tier } from "./tier";
 // Tier 1: order entry in the test harness, with the harness adapter and a
 // mocked backend
 export const harnessTier = (page: Page): Tier => ({
-  async mount() {
+  async open() {
     await mockBackend(page);
     await page.goto("/");
     // eslint-disable-next-line unicorn/prefer-global-this

@@ -32,7 +32,8 @@ export function createTelemetry({
   metricExporter: PushMetricExporter;
 }): Telemetry & { flush: () => Promise<void> } {
   // Lets the requests the shell's REST client makes carry a running span's
-  // trace context
+  // trace context. The span is only active until the callback's first await,
+  // so a request has to start before then to carry it.
   context.setGlobalContextManager(new StackContextManager().enable());
   propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 

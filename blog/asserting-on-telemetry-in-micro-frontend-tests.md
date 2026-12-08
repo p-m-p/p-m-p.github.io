@@ -4,7 +4,7 @@ description:
   Put telemetry behind the micro-frontend's port, and the same spans that trace
   it in production can be checked against performance budgets in the test
   harness, after every spec.
-date: 2026-12-07
+date: 2026-12-08
 tags:
   - posts
   - web components
@@ -58,9 +58,10 @@ would record far more than it tells us, such as a render for every price tick,
 so nothing is traced unless order entry asks for it.
 
 `submitBid` starts a trace for the bid, with its span at the root, and makes the
-request inside it. It records the instrument, counts bids, and records the
-orders service's error code when a bid is rejected. An accepted bid goes into
-the state, with its span next to it.
+request inside it. It records the instrument, and the order ID once the orders
+service accepts the bid. It counts bids, and records the orders service's error
+code when a bid is rejected. An accepted bid goes into the state, with its span
+next to it.
 
 {% exampleDiff "micro-frontends/part-3/order-entry/order-entry.ts", "micro-frontends/part-4/order-entry/order-entry.ts" %}
 

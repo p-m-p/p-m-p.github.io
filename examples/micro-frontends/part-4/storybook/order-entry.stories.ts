@@ -11,7 +11,7 @@ type StoryInputs = {
 };
 
 const services: OrderEntryServices = {
-  orders: { submitBid: async () => {} },
+  orders: { submitBid: async () => "order-1" },
   prices: {
     subscribe(listener) {
       listener({ instrumentId: "VOD.L", price: 101 });

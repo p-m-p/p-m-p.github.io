@@ -21,7 +21,8 @@ export type OrderEntryActions = {
 
 // What order entry needs from every host
 export type OrderEntryServices = {
-  orders: { submitBid: (bid: Bid) => Promise<void> };
+  // Resolves with the ID the orders service gave the order
+  orders: { submitBid: (bid: Bid) => Promise<string> };
   prices: {
     subscribe: (listener: (tick: PriceTick) => void) => () => void;
   };

@@ -8,7 +8,10 @@ export const orderEntryServices: OrderEntryServices = {
   orders: {
     async submitBid(bid) {
       try {
-        await api.post("/orders/bids", bid);
+        const { orderId } = (await api.post("/orders/bids", bid)) as {
+          orderId: string;
+        };
+        return orderId;
       } catch (error) {
         // Order entry knows the orders service's error codes, not the API's
         if (error instanceof ApiError) {

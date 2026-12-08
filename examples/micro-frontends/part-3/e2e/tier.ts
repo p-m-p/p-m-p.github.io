@@ -3,7 +3,7 @@
 export interface Tier {
   // Gets order entry on screen: rendering it in the harness, or navigating to
   // it in the deployed app
-  mount: () => Promise<void>;
+  open: () => Promise<void>;
   // Prepares the tier for a spec and returns what the spec needs to know, so
   // each tier can use its own data
   setup: {

@@ -73,7 +73,7 @@ test("records HTTP_503 when the error has no code", async () => {
 });
 
 test("counts a submitted bid", async () => {
-  vi.spyOn(api, "post").mockResolvedValue({});
+  vi.spyOn(api, "post").mockResolvedValue({ orderId: "order-1" });
 
   const { span, counts } = await submitBid();
 
@@ -85,15 +85,23 @@ test("counts a submitted bid", async () => {
 });
 
 test("records the instrument on the bid's span", async () => {
-  vi.spyOn(api, "post").mockResolvedValue({});
+  vi.spyOn(api, "post").mockResolvedValue({ orderId: "order-1" });
 
   const { span } = await submitBid();
 
-  expect(span.attributes).toEqual({ instrumentId: "VOD.L" });
+  expect(span.attributes).toMatchObject({ instrumentId: "VOD.L" });
+});
+
+test("records the order ID on the span of an accepted bid", async () => {
+  vi.spyOn(api, "post").mockResolvedValue({ orderId: "order-1" });
+
+  const { span } = await submitBid();
+
+  expect(span.attributes).toMatchObject({ orderId: "order-1" });
 });
 
 test("traces showing an accepted bid, linked to the bid's span", async () => {
-  vi.spyOn(api, "post").mockResolvedValue({});
+  vi.spyOn(api, "post").mockResolvedValue({ orderId: "order-1" });
 
   const { span, spans } = await submitBid();
 

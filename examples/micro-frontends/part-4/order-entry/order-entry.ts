@@ -34,7 +34,8 @@ export const orderEntry: MicroFrontendDefinition<
       setState({ isSubmitting: true });
       try {
         // Runs the request in the span, so it carries the bid's trace context
-        await span.run(() => services.orders.submitBid(bid));
+        const orderId = await span.run(() => services.orders.submitBid(bid));
+        span.setAttribute("orderId", orderId);
         setState({ bids: [...getState().bids, bid], lastBidSpan: span });
         shell.notifications.success(`Bid submitted at ${price}`);
         shell.telemetry.count("order-entry.bids-submitted");

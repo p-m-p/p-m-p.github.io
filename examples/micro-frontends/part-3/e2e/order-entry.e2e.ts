@@ -2,8 +2,8 @@
 import { expect, test } from "./fixtures";
 
 test.describe("bid submission", () => {
-  test.beforeEach(async ({ mount }) => {
-    await mount();
+  test.beforeEach(async ({ open }) => {
+    await open();
   });
 
   test("submits a bid up to the instrument's quantity limit", async ({

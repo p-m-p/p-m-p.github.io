@@ -4,6 +4,8 @@ import { api } from "@shell/api";
 import { messages } from "@shell/messages";
 import { notifications } from "@shell/notifications";
 import { orderEntryPortContext } from "../order-entry/controller";
+// Defines the <order-entry> element
+import "../order-entry/order-entry";
 import type { Bid, OrderEntryPort, OrderEntryState } from "../order-entry/port";
 import { createStore } from "./create-store";
 
