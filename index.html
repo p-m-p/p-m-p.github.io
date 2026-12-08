@@ -295,40 +295,14 @@
   margin: 0 0 var(--spacing-md);
 }
 
-/* Contributions to other projects, as compact cards */
-.contributions {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--spacing-md);
+.projects-columns {
   display: grid;
-  gap: var(--spacing-sm);
-
-  @media (min-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  gap: var(--spacing-xl);
+  margin: 0 0 var(--spacing-xl);
 }
 
-.contribution {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--spacing-2xs) var(--spacing-md);
-  align-items: baseline;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-glass);
-  border: 1px solid var(--color-border-glass);
-  border-radius: 12px;
-}
-
-.contribution-project {
-  font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.contribution-stars {
+/* Stars on maintained projects and contributions */
+.stars {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2xs);
@@ -337,84 +311,63 @@
   font-variant-numeric: tabular-nums;
 }
 
-.contribution-description {
+/* Maintained projects and contributions, as lists */
+.open-source-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  column-gap: var(--spacing-2xl);
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.open-source-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr;
+  gap: var(--spacing-2xs) var(--spacing-md);
+  align-items: baseline;
+  padding: var(--spacing-sm) 0;
+  border-top: 1px solid var(--color-border-glass);
+
+  &:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  @media (min-width: 600px) {
+    &:nth-child(2) {
+      border-top: none;
+      padding-top: 0;
+    }
+  }
+}
+
+.open-source-name {
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.open-source-description {
   grid-column: 1 / -1;
   color: var(--color-text-secondary);
   font-size: 0.875rem;
   font-weight: 400;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .contributions-more {
   color: var(--color-text-secondary);
-  margin: 0 0 var(--spacing-xl);
-}
-
-/* Project Tiles */
-.project-tiles {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--spacing-lg);
-  display: grid;
-  gap: var(--spacing-md);
-}
-
-.project-tile {
-  display: flex;
-  flex-direction: column;
-  background: var(--color-bg-glass);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--color-border-glass);
-  border-radius: 16px;
-  padding: var(--spacing-lg);
-  box-shadow: var(--glass-shadow);
-}
-
-.project-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0 0 var(--spacing-xs);
-
-  a {
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-}
-
-.project-description {
-  color: var(--color-text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  margin: 0 0 var(--spacing-md);
-}
-
-.project-meta {
-  display: flex;
-  gap: var(--spacing-md);
-  margin-top: auto;
-}
-
-.project-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2xs);
   font-size: 0.875rem;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-
-  &.project-stars svg {
-    color: lch(75% 70 85);
-  }
-
-  &.project-forks {
-    color: var(--color-neutral-400);
-
-    svg {
-      color: var(--color-neutral-400);
-    }
-  }
+  margin: var(--spacing-sm) 0 0;
 }
 
 .projects-link,
@@ -553,10 +506,6 @@
     gap: var(--spacing-3xl);
   }
 
-  .project-tiles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .recent-posts-list {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -600,7 +549,6 @@
 }
 
 @supports (animation-timeline: view()) {
-  .project-tile,
   .recent-post,
   .expertise-list li {
     animation: fade-in-up 1s ease-out both;
@@ -610,7 +558,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-tile,
   .recent-post,
   .expertise-list li {
     animation: none;
@@ -1229,75 +1176,69 @@ a {
     <h2>Open Source</h2>
     <p class="projects-intro">I maintain web component libraries and developer tools, and contribute fixes to the open source projects I use.</p>
 
-    <h3 class="projects-heading">Projects I maintain</h3>
-    <ul class="project-tiles">
-      <li class="project-tile">
-        <h4 class="project-title">
-          <a href="https://github.com/p-m-p/slider">@boxslider</a>
-        </h4>
-        <p class="project-description">A zero-dependency, lightweight content slider with multiple transition effects for modern browsers.</p>
-        <div class="project-meta">
-          <a href="https://github.com/p-m-p/slider/stargazers" class="project-stat project-stars">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>892</span>
-          </a>
-          <a href="https://github.com/p-m-p/slider/forks" class="project-stat project-forks">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"></path><path d="M12 12v3"></path></svg>
-            <span>229</span>
-          </a>
-        </div>
-      </li>
-      <li class="project-tile">
-        <h4 class="project-title">
-          <a href="https://github.com/p-m-p/parsonic">@parsonic</a>
-        </h4>
-        <p class="project-description">Standalone web components for common website patterns including copy-to-clipboard, share buttons, and theme switching.</p>
-        <div class="project-meta">
-          <a href="https://github.com/p-m-p/parsonic/stargazers" class="project-stat project-stars">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span>4</span>
-          </a>
-        </div>
-      </li>
-    </ul>
+    <div class="projects-columns">
+      <div>
+        <h3 class="projects-heading">Projects I maintain</h3>
+        <ul class="open-source-list">
+          <li class="open-source-item">
+            <a href="https://github.com/p-m-p/slider" class="open-source-name">@boxslider</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              892<span class="visually-hidden"> stars</span>
+            </span>
+            <p class="open-source-description">A zero-dependency, lightweight content slider with multiple transition effects for modern browsers.</p>
+          </li>
+          <li class="open-source-item">
+            <a href="https://github.com/p-m-p/parsonic" class="open-source-name">@parsonic</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              4<span class="visually-hidden"> stars</span>
+            </span>
+            <p class="open-source-description">Standalone web components for common website patterns including copy-to-clipboard, share buttons, and theme switching.</p>
+          </li>
+        </ul>
+      </div>
 
-    <h3 class="projects-heading">Contributions</h3>
-    <ul class="contributions">
-      <li class="contribution">
-        <a href="https://github.com/meta/docusaurus" class="contribution-project">Docusaurus</a>
-        <span class="contribution-stars">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          66.9k<span class="visually-hidden"> stars</span>
-        </span>
-        <a href="https://github.com/meta/docusaurus/pull/11224" class="contribution-description">Made the feedback widget render with the site&#39;s theme</a>
-      </li>
-      <li class="contribution">
-        <a href="https://github.com/emotion-js/emotion" class="contribution-project">Emotion</a>
-        <span class="contribution-stars">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          18.1k<span class="visually-hidden"> stars</span>
-        </span>
-        <a href="https://github.com/emotion-js/emotion/pull/2905" class="contribution-description">Detected Vitest when warning that Emotion is loaded twice</a>
-      </li>
-      <li class="contribution">
-        <a href="https://github.com/open-wc/custom-elements-manifest" class="contribution-project">Custom Elements Manifest</a>
-        <span class="contribution-stars">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          323<span class="visually-hidden"> stars</span>
-        </span>
-        <a href="https://github.com/open-wc/custom-elements-manifest/pull/290" class="contribution-description">Added a default package.json config for the analyzer</a>
-      </li>
-      <li class="contribution">
-        <a href="https://github.com/nestjs/passport" class="contribution-project">NestJS Passport</a>
-        <span class="contribution-stars">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          563<span class="visually-hidden"> stars</span>
-        </span>
-        <a href="https://github.com/nestjs/passport/pull/205" class="contribution-description">Fixed the length of the strategy&#39;s callback function</a>
-      </li>
-    </ul>
-    <p class="contributions-more">Also contributed to <a href="https://github.com/meta/stylex/pull/437">StyleX</a>, <a href="https://github.com/vim-airline/vim-airline/pull/114">vim-airline</a>, <a href="https://github.com/tdegrunt/jsonschema/pull/122">jsonschema</a>, <a href="https://github.com/yeoman/generator/pull/462">Yeoman generator</a> and <a href="https://github.com/alphagov/govuk_elements/pull/46">GOV.UK Elements</a>.
-    </p>
+      <div>
+        <h3 class="projects-heading">Contributions</h3>
+        <ul class="open-source-list">
+          <li class="open-source-item">
+            <a href="https://github.com/meta/docusaurus" class="open-source-name">Docusaurus</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              66.9k<span class="visually-hidden"> stars</span>
+            </span>
+            <a href="https://github.com/meta/docusaurus/pull/11224" class="open-source-description">Made the feedback widget render with the site&#39;s theme</a>
+          </li>
+          <li class="open-source-item">
+            <a href="https://github.com/emotion-js/emotion" class="open-source-name">Emotion</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              18.1k<span class="visually-hidden"> stars</span>
+            </span>
+            <a href="https://github.com/emotion-js/emotion/pull/2905" class="open-source-description">Detected Vitest when warning that Emotion is loaded twice</a>
+          </li>
+          <li class="open-source-item">
+            <a href="https://github.com/open-wc/custom-elements-manifest" class="open-source-name">Custom Elements Manifest</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              323<span class="visually-hidden"> stars</span>
+            </span>
+            <a href="https://github.com/open-wc/custom-elements-manifest/pull/290" class="open-source-description">Added a default package.json config for the analyzer</a>
+          </li>
+          <li class="open-source-item">
+            <a href="https://github.com/nestjs/passport" class="open-source-name">NestJS Passport</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              563<span class="visually-hidden"> stars</span>
+            </span>
+            <a href="https://github.com/nestjs/passport/pull/205" class="open-source-description">Fixed the length of the strategy&#39;s callback function</a>
+          </li>
+        </ul>
+        <p class="contributions-more">Also contributed to <a href="https://github.com/meta/stylex/pull/437">StyleX</a>, <a href="https://github.com/vim-airline/vim-airline/pull/114">vim-airline</a>, <a href="https://github.com/tdegrunt/jsonschema/pull/122">jsonschema</a>, <a href="https://github.com/yeoman/generator/pull/462">Yeoman generator</a> and <a href="https://github.com/alphagov/govuk_elements/pull/46">GOV.UK Elements</a>.
+        </p>
+      </div>
+    </div>
 
     <a href="https://github.com/p-m-p" class="projects-link">
       View all projects on GitHub
