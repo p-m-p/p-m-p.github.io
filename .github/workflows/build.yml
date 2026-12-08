@@ -52,6 +52,9 @@ jobs:
           git push || true
 
       - run: pnpm run build
+        env:
+          # For the GitHub API's higher rate limit, for the open source stars
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: JamesIves/github-pages-deploy-action@releases/v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
