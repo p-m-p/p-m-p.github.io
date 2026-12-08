@@ -88,51 +88,47 @@ layout: layouts/base.njk
     <h2>Open Source</h2>
     <p class="projects-intro">I maintain web component libraries and developer tools, and contribute fixes to the open source projects I use.</p>
 
-    <h3 class="projects-heading">Projects I maintain</h3>
-    <ul class="project-tiles">
-      {%- for project in projects %}
-      <li class="project-tile">
-        <h4 class="project-title">
-          <a href="{{ project.url }}">{{ project.title }}</a>
-        </h4>
-        <p class="project-description">{{ project.description }}</p>
-        <div class="project-meta">
-          <a href="{{ project.url }}/stargazers" class="project-stat project-stars">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>{{ project.stars }}</span>
-          </a>
-          {%- if project.forks > 0 %}
-          <a href="{{ project.url }}/forks" class="project-stat project-forks">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
-            <span>{{ project.forks }}</span>
-          </a>
-          {%- endif %}
-        </div>
-      </li>
-      {%- endfor %}
-    </ul>
+    <div class="projects-columns">
+      <div>
+        <h3 class="projects-heading">Projects I maintain</h3>
+        <ul class="open-source-list">
+          {%- for project in projects %}
+          <li class="open-source-item">
+            <a href="{{ project.url }}" class="open-source-name">{{ project.title }}</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {{ project.stars | compactNumber }}<span class="visually-hidden"> stars</span>
+            </span>
+            <p class="open-source-description">{{ project.description }}</p>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
 
-    <h3 class="projects-heading">Contributions</h3>
-    <ul class="contributions">
-      {%- for contribution in contributions | head(4) %}
-      <li class="contribution">
-        <a href="{{ contribution.url }}" class="contribution-project">{{ contribution.title }}</a>
-        <span class="contribution-stars">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          {{ contribution.stars | compactNumber }}<span class="visually-hidden"> stars</span>
-        </span>
-        <a href="{{ contribution.pullRequest }}" class="contribution-description">{{ contribution.contribution }}</a>
-      </li>
-      {%- endfor %}
-    </ul>
-    {%- set moreContributions = contributions | head(-(contributions.length - 4)) %}
-    {%- if moreContributions.length %}
-    <p class="contributions-more">Also contributed to
-      {%- for contribution in moreContributions %}
-      {{- " and " if loop.last else ("" if loop.first else ", ") }}{% if loop.first %} {% endif %}<a href="{{ contribution.pullRequest }}">{{ contribution.title }}</a>
-      {%- endfor %}.
-    </p>
-    {%- endif %}
+      <div>
+        <h3 class="projects-heading">Contributions</h3>
+        <ul class="open-source-list">
+          {%- for contribution in contributions | head(4) %}
+          <li class="open-source-item">
+            <a href="{{ contribution.url }}" class="open-source-name">{{ contribution.title }}</a>
+            <span class="stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              {{ contribution.stars | compactNumber }}<span class="visually-hidden"> stars</span>
+            </span>
+            <a href="{{ contribution.pullRequest }}" class="open-source-description">{{ contribution.contribution }}</a>
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- set moreContributions = contributions | head(-(contributions.length - 4)) %}
+        {%- if moreContributions.length %}
+        <p class="contributions-more">Also contributed to
+          {%- for contribution in moreContributions %}
+          {{- " and " if loop.last else ("" if loop.first else ", ") }}{% if loop.first %} {% endif %}<a href="{{ contribution.pullRequest }}">{{ contribution.title }}</a>
+          {%- endfor %}.
+        </p>
+        {%- endif %}
+      </div>
+    </div>
 
     <a href="https://github.com/p-m-p" class="projects-link">
       View all projects on GitHub
