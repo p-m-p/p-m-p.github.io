@@ -1009,7 +1009,10 @@ theme-switch {
     margin: 0;
   }
 
+  /* A block of its own, as a named view transition element can't wrap across
+     lines */
   a {
+    display: inline-block;
     font-weight: 400;
   }
 
@@ -1335,10 +1338,10 @@ theme-switch {
   <p class="entry-kicker">Series · 4 parts</p>
   <h3 class="recent-post-title entry-series-title">Hexagonal architecture for micro-frontends</h3>
   <ol class="entry-series-parts">
-    <li><a href="/blog/ports-and-adapters-for-micro-frontends/">Ports and adapters for micro-frontends</a></li>
-    <li><a href="/blog/building-a-base-micro-frontend-with-ports-and-adapters/">Building a base micro-frontend with ports and adapters</a></li>
-    <li><a href="/blog/developing-and-testing-micro-frontends-in-isolation/">Developing and testing micro-frontends in isolation</a></li>
-    <li><a href="/blog/asserting-on-telemetry-in-micro-frontend-tests/">Asserting on telemetry in micro-frontend tests</a></li>
+    <li><a href="/blog/ports-and-adapters-for-micro-frontends/" style="view-transition-name: ports-and-adapters-for-micro-frontends">Ports and adapters for micro-frontends</a></li>
+    <li><a href="/blog/building-a-base-micro-frontend-with-ports-and-adapters/" style="view-transition-name: building-a-base-micro-frontend-with-ports-and-adapters">Building a base micro-frontend with ports and adapters</a></li>
+    <li><a href="/blog/developing-and-testing-micro-frontends-in-isolation/" style="view-transition-name: developing-and-testing-micro-frontends-in-isolation">Developing and testing micro-frontends in isolation</a></li>
+    <li><a href="/blog/asserting-on-telemetry-in-micro-frontend-tests/" style="view-transition-name: asserting-on-telemetry-in-micro-frontend-tests">Asserting on telemetry in micro-frontend tests</a></li>
   </ol>
   <div class="recent-post-date">Latest part <time datetime="2026-12-08">08 December 2026</time></div>
 </li>
