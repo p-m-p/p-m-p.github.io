@@ -198,8 +198,8 @@ importers:
         specifier: ^5.0.0
         version: 5.0.2
       '@parsonic/all':
-        specifier: 1.1.3
-        version: 1.1.3
+        specifier: 1.1.4
+        version: 1.1.4
       luxon:
         specifier: ^3.5.0
         version: 3.7.2
@@ -1099,8 +1099,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@parsonic/all@1.1.3':
-    resolution: {integrity: sha512-0Norn5fah2aqhA2p49Alf/QVBmsBAKTciXXPFtUIR0wgn7KLScmmdLBgOZuYH+gnuuwYTwOvNNlqLMGvp3tOhw==}
+  '@parsonic/all@1.1.4':
+    resolution: {integrity: sha512-wWe7UGpp2iSRyAeuLVQKrPPG5yGi+YbuOyiRovXdjJvie8CX+aijWzxtzdFhzBti6wK2Wm09HnXn92zrPiN2lg==}
 
   '@parsonic/back-to-top@1.3.1':
     resolution: {integrity: sha512-fLR0r7YfnXPMC2m7lGt0ynJ7E2unvQoQnyrQWX2QqqwfT0K0K1ZrlrLXBaUi6vcNSYaOUiPgL6DPUvmZ0NJDmA==}
@@ -1117,8 +1117,8 @@ packages:
   '@parsonic/share-button@1.4.1':
     resolution: {integrity: sha512-aUZJf9t0jTAzzvjPLyDtc7k4J9hYe5BD0JTCuM9UnF25C7ceye0h0br+bFc1XpVETpiCm5SSG0IQoE93wy2YLQ==}
 
-  '@parsonic/theme-switch@1.2.2':
-    resolution: {integrity: sha512-CvZTMUnGpTt+psiLEhgmIBQACZXDbWnvdekDV9FGII5jYjuiyurZMRxpF65Z7eY5RxZ6OF4Q7OyWLS3fB81zfw==}
+  '@parsonic/theme-switch@1.3.0':
+    resolution: {integrity: sha512-LCU1YZaDsrbTIEhbg35TROuDN7+8rvw/EvWzoFpx/ta70U5IuFdcNtzTLPqNmTavZn8lbGJZe/Ht5oYW6xNbGg==}
 
   '@playwright/test@1.65.2':
     resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
@@ -3976,12 +3976,12 @@ snapshots:
   '@oxc-resolver/binding-win32-x64-msvc@11.21.2':
     optional: true
 
-  '@parsonic/all@1.1.3':
+  '@parsonic/all@1.1.4':
     dependencies:
       '@parsonic/back-to-top': 1.3.1
       '@parsonic/copy-to-clipboard': 1.5.0
       '@parsonic/share-button': 1.4.1
-      '@parsonic/theme-switch': 1.2.2
+      '@parsonic/theme-switch': 1.3.0
 
   '@parsonic/back-to-top@1.3.1': {}
 
@@ -3994,7 +3994,7 @@ snapshots:
 
   '@parsonic/share-button@1.4.1': {}
 
-  '@parsonic/theme-switch@1.2.2': {}
+  '@parsonic/theme-switch@1.3.0': {}
 
   '@playwright/test@1.65.2':
     dependencies:

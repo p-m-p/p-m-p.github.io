@@ -12,6 +12,15 @@ title: Phil Parsons
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {#- Set the theme before the page renders, from the visitor's choice or their system setting #}
+  <script>
+    try { var theme = localStorage.getItem("theme"); } catch {}
+    document.documentElement.dataset.theme =
+      theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.addEventListener("themeSwitch", (ev) => {
+      try { localStorage.setItem("theme", ev.detail.theme); } catch {}
+    });
+  </script>
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ pageDescription }}">
   <meta name="author" content="{{ metadata.title }}">
@@ -52,6 +61,13 @@ title: Phil Parsons
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
   {{ content | safe }}
+  {#- Before the deferred components script, so the switch starts on the current theme #}
+  <script>
+    for (const themeSwitch of document.querySelectorAll("theme-switch")) {
+      themeSwitch.dataset.theme = document.documentElement.dataset.theme;
+    }
+  </script>
+  <script src="/js/parsonic.js" defer></script>
 </body>
 
 </html>

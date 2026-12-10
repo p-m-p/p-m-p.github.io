@@ -255,7 +255,7 @@ figure {
     }
   }
 
-  @media (prefers-color-scheme: light) {
+  :root[data-theme="light"] & {
     color: white;
   }
 }
