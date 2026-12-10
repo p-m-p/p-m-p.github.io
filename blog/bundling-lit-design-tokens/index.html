@@ -5,6 +5,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try { var theme = localStorage.getItem("theme"); } catch {}
+    document.documentElement.dataset.theme =
+      theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.addEventListener("themeSwitch", (ev) => {
+      try { localStorage.setItem("theme", ev.detail.theme); } catch {}
+    });
+  </script>
   <title>Bundling design tokens for Lit web components</title>
   <meta name="description" content="Building a design token pipeline that keeps component styles isolated and supports light-dark colour schemes requires balancing automation with developer experience. This post demonstrates a Style Dictionary approach that exports JavaScript tokens for Lit elements that maintains CSS as the source of truth for styling.">
   <meta name="author" content="Phil Parsons">
@@ -289,7 +297,7 @@ figure {
     }
   }
 
-  @media (prefers-color-scheme: light) {
+  :root[data-theme="light"] & {
     color: white;
   }
 }
@@ -939,6 +947,7 @@ a {
 }
 
 .site-header-headshot {
+  view-transition-name: headshot;
   display: block;
   width: 36px;
   height: 36px;
@@ -966,7 +975,11 @@ a {
   display: flex;
   margin-left: auto;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
+
+  @media (min-width: 400px) {
+    gap: var(--spacing-sm);
+  }
 
   @media (min-width: 480px) {
     gap: var(--spacing-md);
@@ -998,6 +1011,13 @@ a {
   padding: 0;
   margin: 0;
 
+  /* The feed link makes way for the theme switch on the smallest screens */
+  @media (width < 400px) {
+    li:has(a[href$=".xml"]) {
+      display: none;
+    }
+  }
+
   a {
     display: flex;
     align-items: center;
@@ -1023,6 +1043,62 @@ a {
 
   svg {
     display: block;
+  }
+}
+
+/* One round button, showing the theme it switches to */
+theme-switch {
+  --ts-button-bar-background: var(--color-bg-glass);
+  --ts-button-color: var(--color-icon);
+  --ts-button-icon-size: 18px;
+  --ts-button-padding: 8px;
+  --ts-lozenge-background: transparent;
+
+  border: 1px solid var(--color-border-glass);
+  border-radius: 50%;
+  backdrop-filter: var(--glass-blur);
+  /* Clip the switch's sliding pill, which moves outside the single button */
+  overflow: clip;
+  transition: background 0.2s;
+
+  &::part(button) {
+    opacity: 1;
+  }
+
+  &::part(dark-button) {
+    position: absolute;
+    inset: 0;
+  }
+
+  &[data-theme="dark"]::part(dark-button),
+  &[data-theme="light"]::part(light-button) {
+    visibility: hidden;
+  }
+
+  &:hover {
+    background: var(--color-primary-500);
+    --ts-button-color: white;
+  }
+
+  &::part(icon) {
+    transition:
+      rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover::part(light-icon) {
+    rotate: 90deg;
+    scale: 1.15;
+  }
+
+  &:hover::part(dark-icon) {
+    scale: 1.15;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::part(icon) {
+      transition: none;
+    }
   }
 }
 
@@ -1065,52 +1141,50 @@ a {
   }
 }
 
-/* Light Theme */
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
+/* Light theme, chosen with the theme switch or the system setting */
+:root[data-theme="light"] {
+  color-scheme: light;
 
-    --color-accent: lch(50% 45 185);
+  --color-accent: lch(50% 45 185);
 
-    --color-primary-50: lch(from var(--color-accent) 97% 15 h);
-    --color-primary-100: lch(from var(--color-accent) 94% 25 h);
-    --color-primary-200: lch(from var(--color-accent) 88% 35 h);
-    --color-primary-300: lch(from var(--color-accent) 78% 45 h);
-    --color-primary-400: lch(from var(--color-accent) 45% c h);
-    --color-primary-500: lch(from var(--color-accent) l c h);
-    --color-primary-600: lch(from var(--color-accent) 40% c h);
-    --color-primary-700: lch(from var(--color-accent) 35% c h);
-    --color-primary-800: lch(from var(--color-accent) 28% c h);
-    --color-primary-900: lch(from var(--color-accent) 22% 40 h);
-    --color-primary-950: lch(from var(--color-accent) 15% 25 h);
+  --color-primary-50: lch(from var(--color-accent) 97% 15 h);
+  --color-primary-100: lch(from var(--color-accent) 94% 25 h);
+  --color-primary-200: lch(from var(--color-accent) 88% 35 h);
+  --color-primary-300: lch(from var(--color-accent) 78% 45 h);
+  --color-primary-400: lch(from var(--color-accent) 45% c h);
+  --color-primary-500: lch(from var(--color-accent) l c h);
+  --color-primary-600: lch(from var(--color-accent) 40% c h);
+  --color-primary-700: lch(from var(--color-accent) 35% c h);
+  --color-primary-800: lch(from var(--color-accent) 28% c h);
+  --color-primary-900: lch(from var(--color-accent) 22% 40 h);
+  --color-primary-950: lch(from var(--color-accent) 15% 25 h);
 
-    --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
-    --color-border-glass: rgba(0, 0, 0, 0.1);
+  --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
+  --color-border-glass: rgba(0, 0, 0, 0.1);
 
-    --color-bg-primary: lch(98% 1 80);
-    --color-bg-secondary: lch(95% 2 80);
-    --color-bg-glass: rgba(255, 255, 255, 0.25);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
-    --color-bg-action: var(--color-neutral-200);
-    --color-bg-action-hover: var(--color-primary-200);
+  --color-bg-primary: lch(98% 1 80);
+  --color-bg-secondary: lch(95% 2 80);
+  --color-bg-glass: rgba(255, 255, 255, 0.25);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  --color-bg-action: var(--color-neutral-200);
+  --color-bg-action-hover: var(--color-primary-200);
 
-    --color-link: var(--color-primary-600);
-    --color-link-hover: var(--color-primary-700);
-    --color-link-underline: var(--color-primary-400);
-    --color-link-hover-underline: var(--color-primary-500);
-    --color-link-visited: var(--color-primary-700);
-    --color-link-visited-underline: var(--color-primary-400);
-    --color-link-focus: var(--color-link-hover);
-    --color-link-focus-underline: var(--color-link-hover);
+  --color-link: var(--color-primary-600);
+  --color-link-hover: var(--color-primary-700);
+  --color-link-underline: var(--color-primary-400);
+  --color-link-hover-underline: var(--color-primary-500);
+  --color-link-visited: var(--color-primary-700);
+  --color-link-visited-underline: var(--color-primary-400);
+  --color-link-focus: var(--color-link-hover);
+  --color-link-focus-underline: var(--color-link-hover);
 
-    --color-icon: var(--color-primary-600);
-    --color-icon-hover: var(--color-primary-700);
+  --color-icon: var(--color-primary-600);
+  --color-icon-hover: var(--color-primary-700);
 
-    --color-text-primary: var(--color-black);
-    --color-text-secondary: var(--color-neutral-600);
+  --color-text-primary: var(--color-black);
+  --color-text-secondary: var(--color-neutral-600);
 
-    --codeblock-bg: rgba(20, 20, 25, 0.9);
-  }
+  --codeblock-bg: rgba(20, 20, 25, 0.9);
 
   body {
     background:
@@ -1210,6 +1284,7 @@ a {
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
         </a></li>
       </ul>
+      <theme-switch data-strategy="attribute" data-transition="" data-label="Theme"></theme-switch>
     </nav>
   </div>
 </header>
@@ -1702,8 +1777,13 @@ component.</p>
 
   
 
-<script src="/js/parsonic.js" defer=""></script>
 
+  <script>
+    for (const themeSwitch of document.querySelectorAll("theme-switch")) {
+      themeSwitch.dataset.theme = document.documentElement.dataset.theme;
+    }
+  </script>
+  <script src="/js/parsonic.js" defer=""></script>
 </body>
 
 </html>
