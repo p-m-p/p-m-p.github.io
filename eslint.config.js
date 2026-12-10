@@ -24,7 +24,10 @@ export default [
     rules: {
       ...importPlugin.configs.recommended.rules,
       // Resolves through package exports, which the node resolver doesn't read
-      "import/no-unresolved": ["error", { ignore: ["^typescript-eslint$"] }],
+      "import/no-unresolved": [
+        "error",
+        { ignore: ["^typescript-eslint$", "^eslint-plugin-unicorn$"] },
+      ],
     },
     settings: {
       "import/resolver": {
