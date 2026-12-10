@@ -7,7 +7,7 @@
   <h{{ headingLevel }} class="{{ prefix }}-title entry-series-title">{{ entry.series }}</h{{ headingLevel }}>
   <ol class="entry-series-parts">
     {%- for part in entry.parts %}
-    <li><a href="{{ part.url }}">{{ part.data.title }}</a></li>
+    <li><a href="{{ part.url }}" style="view-transition-name: {{ part.data.title | slugify }}">{{ part.data.title }}</a></li>
     {%- endfor %}
   </ol>
   <div class="{{ prefix }}-date">Latest part <time datetime="{{ entry.post.date | htmlDateString }}">{{ entry.post.date | readableDate }}</time></div>
