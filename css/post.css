@@ -47,6 +47,10 @@ figcaption {
   font-size: 3rem;
   font-weight: 700;
   line-height: 1.1;
+  /* Ends a word too long for the line, such as a function name on a phone,
+     with an ellipsis */
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 
 .post-meta {
