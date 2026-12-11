@@ -1,5 +1,5 @@
 ---
-title: Running two versions of a design system with scoped registries
+title: Isolating micro-frontends with scoped custom element registries
 description:
   Scoped custom element registries give each micro-frontend its own registry, so
   two versions of a design system's web components can run on one page and teams
@@ -9,7 +9,6 @@ draft: true
 tags:
   - posts
   - web components
-  - lit
   - typescript
   - architecture
 ---
@@ -22,8 +21,7 @@ make together.
 
 Scoped custom element registries remove that limit. A shadow root can have a
 registry of its own, so two micro-frontends can each define `<ds-button>` from a
-different version of the design system. They're supported in Chrome and Edge
-146, Safari 26 and Firefox 159, which makes them Baseline newly available.
+different version of the design system.
 
 ## One registry for the page
 
@@ -32,11 +30,11 @@ When a second micro-frontend defines an element that's already defined,
 
 - **Checking before defining:** guarding `define` with `customElements.get`
   stops the error, but the first micro-frontend to load decides the version
-  everyone gets. A micro-frontend built against version 3 can end up running
-  version 2 without any error.
-- **Putting the version in the tag name:** `<ds-button-v3>` doesn't clash, but
-  every selector, style and test that refers to the element has to change with
-  each major version.
+  everyone gets. A micro-frontend built against a newer version can end up
+  running an older one without any error.
+- **Putting the version in the tag name:** a versioned tag such as
+  `<ds-button-v3>` doesn't clash, but every selector, style and test that refers
+  to the element has to change with each major version.
 - **Pinning one version for the page:** the shell decides the version and every
   micro-frontend upgrades with it. That's the coupling between teams that
   micro-frontends are meant to remove.
@@ -48,18 +46,18 @@ design system's elements in it, and attaches its shadow root with that registry.
 Elements in the shadow root are looked up in the micro-frontend's registry
 instead of the global one.
 
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/01-a-registry-per-micro-frontend.ts" %}
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/01-a-registry-per-micro-frontend.ts" %}
 
 Each micro-frontend bundles the version of the design system in its own
-`package.json`, so one micro-frontend can be on version 2 and the other on
-version 3. The same tag name in each shadow root is a different class.
+`package.json`, so the micro-frontends can be on different versions. The same
+tag name in each shadow root is a different class.
 
 For this to work, the design system can't define its elements as a side effect
 of being imported. It exports a function that defines them in a registry it's
 given, and uses the global registry when it's given none, for apps that don't
 need scoping.
 
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/02-defining-elements-in-a-registry.ts" %}
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/02-defining-elements-in-a-registry.ts" %}
 
 A scoped registry doesn't fall back to the global one. If the shell defines an
 element globally, a micro-frontend that renders it has to define it in its own
@@ -81,22 +79,23 @@ Every element knows the registry it was defined from, in its
 `customElementRegistry` property. The design system's base class passes it on
 when it attaches the shadow root.
 
-Lit needs one more step, as the version current at the time of writing doesn't
-support scoped registries itself. Lit renders a template by cloning it with
-`document.importNode`, which creates elements from the global registry. Its
-`creationScope` render option replaces that, so the base class clones templates
-with the component's registry too.
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/03-passing-the-registry-on.ts" %}
 
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/03-passing-the-registry-on.ts" %}
+Markup a component sets with `innerHTML` is then parsed with that registry. A
+template is different. A clone of its content takes the global registry when
+it's appended, even to a scoped shadow root, so components that render from a
+template clone it with `document.importNode` and their registry instead.
 
-Components extend the base class, and the elements in their templates come from
-the registry they were defined in, whichever micro-frontend that is.
-
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/04-passing-the-registry-on.ts" %}
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/04-passing-the-registry-on.ts" %}
 
 The same applies to elements a component creates in code.
 `document.createElement` uses the global registry, so components pass theirs:
-`document.createElement("ds-icon", { customElementRegistry })`.
+`document.createElement("ds-icon", { customElementRegistry: this.registry })`.
+
+Libraries that render templates need the same change. Lit clones its templates
+with `document.importNode` too, and at the time of writing its
+[support for scoped registries](https://github.com/lit/lit/pull/5246) is still
+in review.
 
 ## Rendering on the server
 
@@ -104,25 +103,28 @@ A micro-frontend rendered on the server uses declarative shadow DOM. The
 `shadowrootcustomelementregistry` attribute marks the shadow root as one that
 gets a scoped registry, and leaves its elements undefined until it has one.
 
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/05-server-rendering-into-a-scoped-registry.html" %}
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/05-server-rendering-into-a-scoped-registry.html" %}
 
 The micro-frontend's script creates the registry and calls `initialize` with the
 shadow root, which upgrades the elements already in it.
 
-{% example "running-two-versions-of-a-design-system-with-scoped-registries/06-server-rendering-into-a-scoped-registry.ts" %}
+{% example "isolating-micro-frontends-with-scoped-custom-element-registries/06-server-rendering-into-a-scoped-registry.ts" %}
 
 ## What scoping doesn't isolate
 
 Registries isolate the elements, but not everything a design system depends on.
 
-**Design tokens:** CSS custom properties inherit through shadow roots. If
-version 3 renames a token or changes what it means, the two versions read the
-same properties from the page differently. Each micro-frontend should set its
-own version's tokens on its host element, rather than both relying on the
-page's.
+**Design tokens:** CSS custom properties inherit through shadow roots. If a new
+version renames a token or changes what it means, the two versions read the same
+properties from the page differently. Each micro-frontend should set its own
+version's tokens on its host element, rather than both relying on the page's.
 
 **Download size:** two versions of the design system are twice the JavaScript.
-That's a fair price while teams migrate, but not one to pay for good.
+Sharing the design system between micro-frontends, with module federation or
+import maps, keeps that to one copy for each major version in use. Sharing it a
+component at a time, with each micro-frontend defining only the elements it
+renders, keeps each copy to the components the page uses. Even then, a second
+version is a fair price while teams migrate, but not one to pay for good.
 
 That's the way to think about scoped registries for a design system: they make a
 major version a migration each team makes when it's ready, rather than a release
