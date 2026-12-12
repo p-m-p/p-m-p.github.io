@@ -4,13 +4,13 @@ description:
   Scoped custom element registries give each micro-frontend its own registry, so
   two versions of a design system's web components can run on one page and teams
   can upgrade on their own schedule.
-date: 2026-12-10
-draft: true
+date: 2026-12-12
 tags:
   - posts
   - web components
   - typescript
   - architecture
+social_card: isolating-micro-frontends-with-scoped-custom-element-registries.jpg
 ---
 
 A page has one custom element registry, and an element can only be defined in it
