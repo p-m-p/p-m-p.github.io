@@ -1,6 +1,7 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { transform } from "lightningcss";
 import { DateTime } from "luxon";
 import codeExamples, {
   copyableCode,
@@ -33,7 +34,17 @@ export default function eleventyConfig(eleventyConfig) {
     "node_modules/@parsonic/all/min.js.map": "js/min.js.map",
   });
 
-  eleventyConfig.addBundle("css");
+  // Minified, as the styles are inlined in every page
+  eleventyConfig.addBundle("css", {
+    transforms: [
+      (css) =>
+        transform({
+          filename: "bundle.css",
+          code: Buffer.from(css),
+          minify: true,
+        }).code.toString(),
+    ],
+  });
   eleventyConfig.addWatchTarget("css");
 
   // Code samples live in /examples so they can be linted, type-checked and

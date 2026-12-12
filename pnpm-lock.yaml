@@ -231,6 +231,9 @@ importers:
       globals:
         specifier: ^17.0.0
         version: 17.15.0
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       prettier:
         specifier: 3.10.2
         version: 3.10.2

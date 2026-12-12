@@ -498,27 +498,6 @@ theme-switch {
   }
 }
 
-/* A series in a list of posts */
-.entry-kicker {
-  color: var(--color-text-accent);
-  margin: 0 0 var(--spacing-2xs);
-}
-
-.entry-series-parts {
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-  margin: 0;
-  padding-left: var(--spacing-md);
-
-  li + li {
-    margin-top: var(--spacing-2xs);
-  }
-
-  a {
-    font-weight: 400;
-  }
-}
-
 /* Links to a post's topics */
 .topic-list {
   display: flex;
@@ -546,11 +525,6 @@ theme-switch {
       }
     }
   }
-}
-
-/* A series' title isn't a link, its parts are */
-.entry-series-title {
-  color: var(--color-text-primary);
 }
 
 /* Content that fades in as it scrolls into view */
