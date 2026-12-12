@@ -151,6 +151,7 @@
     var(--color-primary-800)
   );
   --color-bg-popover: light-dark(var(--color-white), var(--color-black));
+  --color-bg-header: light-dark(lch(98% 1 185 / 75%), lch(8% 3 80 / 75%));
   --color-backdrop: rgb(0 0 0 / 40%);
   /* Code blocks stay dark in both themes */
   --codeblock-bg: light-dark(rgb(20 20 25 / 90%), rgb(255 255 255 / 5%));

@@ -23,6 +23,64 @@ back-to-top {
   --btt-button-color: var(--color-text-primary);
 }
 
+/* The header stays at the top of a post, and fades in a background once the
+   post scrolls under it */
+html {
+  /* Keeps a heading that's linked to clear of the header */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  timeline-scope: --post-content;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid transparent;
+
+  @supports (animation-timeline: scroll()) {
+    animation-name: header-background;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll();
+    animation-range: 0 8rem;
+
+    /* Reading progress, along the bottom edge */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--color-bg-accent);
+      transform-origin: left;
+      animation-name: reading-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --post-content;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes header-background {
+  from {
+    backdrop-filter: blur(0);
+  }
+  to {
+    background: var(--color-bg-header);
+    backdrop-filter: var(--glass-blur);
+    border-bottom-color: var(--color-border-glass);
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
 figcaption {
   font-size: 0.875rem;
   text-align: center;
@@ -68,6 +126,8 @@ figcaption {
 
 .post-content {
   color: var(--color-text-secondary);
+  /* The reading progress in the header follows it */
+  view-timeline: --post-content;
 
   blockquote {
     border-left: solid 4px var(--color-border-primary);
