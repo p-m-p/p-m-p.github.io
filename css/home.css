@@ -443,7 +443,9 @@
 @supports (animation-timeline: view()) {
   .recent-post,
   .expertise-list li {
-    animation: fade-in-up 1s ease-out both;
+    animation-name: fade-in-up;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0% cover 30%;
   }

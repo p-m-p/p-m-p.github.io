@@ -35,7 +35,9 @@ export default function eleventyConfig(eleventyConfig) {
     "node_modules/@parsonic/all/min.js.map": "js/min.js.map",
   });
 
-  // Minified, as the styles are inlined in every page
+  // Minified, as the styles are inlined in every page. Scroll-driven animations
+  // use the animation longhands, as lightningcss folds animation-timeline into
+  // the animation shorthand, which browsers then ignore
   eleventyConfig.addBundle("css", {
     transforms: [
       (css) =>
