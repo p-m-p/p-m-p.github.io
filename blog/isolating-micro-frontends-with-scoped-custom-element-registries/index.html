@@ -1,0 +1,372 @@
+
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try { var theme = localStorage.getItem("theme"); } catch {}
+    document.documentElement.dataset.theme =
+      theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.addEventListener("themeSwitch", (ev) => {
+      try { localStorage.setItem("theme", ev.detail.theme); } catch {}
+    });
+  </script>
+  <title>Isolating micro-frontends with scoped custom element registries</title>
+  <meta name="description" content="Scoped custom element registries give each micro-frontend its own registry, so two versions of a design system&#39;s web components can run on one page and teams can upgrade on their own schedule.">
+  <meta name="author" content="Phil Parsons">
+  <link rel="canonical" href="https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Phil Parsons">
+  <meta property="og:url" content="https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/">
+  <meta property="og:title" content="Isolating micro-frontends with scoped custom element registries">
+  <meta property="og:description" content="Scoped custom element registries give each micro-frontend its own registry, so two versions of a design system&#39;s web components can run on one page and teams can upgrade on their own schedule.">
+  <meta property="og:image" content="https://philparsons.co.uk/img/socialcard/isolating-micro-frontends-with-scoped-custom-element-registries.jpg">
+  <meta property="article:published_time" content="2026-12-12">
+  <meta property="article:author" content="Phil Parsons">
+  <meta property="article:tag" content="web components">
+  <meta property="article:tag" content="typescript">
+  <meta property="article:tag" content="architecture">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Isolating micro-frontends with scoped custom element registries">
+  <meta name="twitter:description" content="Scoped custom element registries give each micro-frontend its own registry, so two versions of a design system&#39;s web components can run on one page and teams can upgrade on their own schedule.">
+  <meta name="twitter:image" content="https://philparsons.co.uk/img/socialcard/isolating-micro-frontends-with-scoped-custom-element-registries.jpg">
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Isolating micro-frontends with scoped custom element registries","description":"Scoped custom element registries give each micro-frontend its own registry, so two versions of a design system's web components can run on one page and teams can upgrade on their own schedule.","url":"https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/","mainEntityOfPage":"https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/","image":"https://philparsons.co.uk/img/socialcard/isolating-micro-frontends-with-scoped-custom-element-registries.jpg","datePublished":"2026-12-12","keywords":"web components, typescript, architecture","author":{"@type":"Person","name":"Phil Parsons","url":"https://philparsons.co.uk/","jobTitle":"Principal Engineer","sameAs":["https://github.com/p-m-p","https://linkedin.com/in/phil-parsons-webdev"]}}</script>
+
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="Phil Parsons">
+  <style>:root{color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%;--color-neutral:lch(50% 5 80);--color-accent:lch(65% 55 165);--color-white:lch(98% 1 80);--color-black:lch(8% 3 80);--color-primary-50:lch(from var(--color-accent) 97% 15 h);--color-primary-100:lch(from var(--color-accent) 94% 25 h);--color-primary-200:lch(from var(--color-accent) 88% 35 h);--color-primary-300:lch(from var(--color-accent) 78% 45 h);--color-primary-400:lch(from var(--color-accent) 70% c h);--color-primary-500:lch(from var(--color-accent) l c h);--color-primary-600:lch(from var(--color-accent) 55% c h);--color-primary-700:lch(from var(--color-accent) 45% c h);--color-primary-800:lch(from var(--color-accent) 35% c h);--color-primary-900:lch(from var(--color-accent) 25% 40 h);--color-primary-950:lch(from var(--color-accent) 15% 25 h);--color-neutral-50:lch(from var(--color-neutral) 97% 2 h);--color-neutral-100:lch(from var(--color-neutral) 94% 3 h);--color-neutral-200:lch(from var(--color-neutral) 88% 4 h);--color-neutral-300:lch(from var(--color-neutral) 78% 5 h);--color-neutral-400:lch(from var(--color-neutral) 65% c h);--color-neutral-500:lch(from var(--color-neutral) l c h);--color-neutral-600:lch(from var(--color-neutral) 40% c h);--color-neutral-700:lch(from var(--color-neutral) 30% 6 h);--color-neutral-800:lch(from var(--color-neutral) 20% 6 h);--color-neutral-900:lch(from var(--color-neutral) 14% 5 h);--color-neutral-950:lch(from var(--color-neutral) 10% 4 h);--color-text-primary:var(--color-white);--color-text-secondary:var(--color-neutral-300);--color-text-muted:var(--color-neutral-400);--color-text-accent:var(--color-primary-400);--color-text-on-accent:white;--color-link:var(--color-primary-400);--color-link-hover:var(--color-primary-300);--color-link-underline:var(--color-primary-600);--color-link-hover-underline:var(--color-primary-400);--color-link-visited:var(--color-primary-500);--color-link-visited-underline:var(--color-primary-700);--color-link-focus:var(--color-link-hover);--color-link-focus-underline:var(--color-link-hover);--color-icon:var(--color-primary-400);--color-icon-hover:var(--color-primary-300);--page-background:radial-gradient(ellipse at 70% 20%, lch(from var(--color-accent) 30% 40 h / .3) 0%, transparent 50%), radial-gradient(ellipse at 20% 80%, lch(from var(--color-neutral) 20% 10 h / .5) 0%, transparent 40%), linear-gradient(160deg, lch(12% 5 80) 0%, lch(6% 3 80) 100%);--color-bg-secondary:lch(from var(--color-neutral) 12% 4 h);--color-bg-glass:#ffffff0d;--color-bg-accent:var(--color-primary-500);--color-bg-accent-hover:var(--color-primary-600);--color-bg-action:var(--color-neutral-800);--color-bg-action-hover:var(--color-primary-800);--color-bg-popover:var(--color-black);--color-backdrop:#0006;--codeblock-bg:var(--color-bg-glass);--color-border-primary:lch(from var(--color-accent) 40% 20 h / .3);--color-border-glass:#ffffff1a;--color-border-accent:var(--color-primary-500);--color-border-hover:var(--color-primary-600);--glass-blur:blur(12px);--glass-shadow:0 8px 32px #0003;--shadow-raised:0 20px 60px #0006;--size-1:.25rem;--size-2:.5rem;--size-3:.75rem;--size-4:1rem;--size-5:1.25rem;--size-6:1.5rem;--size-7:1.75rem;--size-8:2rem;--spacing-2xs:var(--size-1);--spacing-xs:var(--size-2);--spacing-sm:var(--size-3);--spacing-md:var(--size-4);--spacing-lg:var(--size-5);--spacing-xl:var(--size-6);--spacing-2xl:var(--size-7);--spacing-3xl:var(--size-8)}:root[data-theme=light]{color-scheme:light;--color-accent:lch(50% 45 185);--color-primary-400:lch(from var(--color-accent) 45% c h);--color-primary-500:lch(from var(--color-accent) l c h);--color-primary-600:lch(from var(--color-accent) 40% c h);--color-primary-700:lch(from var(--color-accent) 35% c h);--color-primary-800:lch(from var(--color-accent) 28% c h);--color-border-primary:lch(from var(--color-accent) 50% 20 h / .3);--color-border-glass:#0000001a;--color-bg-secondary:lch(95% 2 80);--color-bg-glass:#ffffff40;--glass-shadow:0 8px 32px #0000000f;--color-bg-action:var(--color-neutral-200);--color-bg-action-hover:var(--color-primary-200);--color-link:var(--color-primary-600);--color-link-hover:var(--color-primary-700);--color-link-underline:var(--color-primary-400);--color-link-hover-underline:var(--color-primary-500);--color-link-visited:var(--color-primary-700);--color-link-visited-underline:var(--color-primary-400);--color-icon:var(--color-primary-600);--color-icon-hover:var(--color-primary-700);--color-text-primary:var(--color-black);--color-text-secondary:var(--color-neutral-600);--color-bg-popover:var(--color-white);--page-background:radial-gradient(ellipse at 70% 20%, lch(90% 25 185/.4) 0%, transparent 50%), radial-gradient(ellipse at 20% 80%, lch(92% 20 185/.35) 0%, transparent 40%), linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);--codeblock-bg:#141419e6}*,:before,:after{box-sizing:border-box;margin:0}body{background:var(--page-background);color:var(--color-text-primary);font-optical-sizing:auto;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;background-attachment:fixed;min-height:100vh;font-family:Noto Sans,sans-serif;font-size:16px;font-style:normal;font-weight:400;line-height:1.5}a{color:var(--color-link);text-underline-offset:.25rem;text-decoration:underline;text-decoration-color:var(--color-link-underline);font-weight:500;transition:text-decoration-color .2s,color .2s;position:relative;&:visited{color:var(--color-link-visited);text-decoration-color:var(--color-link-visited-underline);font-weight:400}&:focus-visible{color:var(--color-link-focus);text-decoration-color:var(--color-link-focus-underline)}&:active{top:.125rem}@media (hover:hover){&:hover{color:var(--color-link-hover);text-decoration-color:var(--color-link-hover-underline)}}}@view-transition{navigation:auto}.skip-link{top:var(--spacing-sm);left:var(--spacing-sm);z-index:10;padding:var(--spacing-xs) var(--spacing-sm);background:var(--color-bg-accent);color:var(--color-text-on-accent);border-radius:8px;position:absolute;transform:translateY(-200%);&:focus{transform:none}}.visually-hidden{clip-path:inset(50%);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.container{max-width:1024px;padding:0 var(--spacing-md);margin:0 auto}.icon-button{--icon-button-size:36px;width:var(--icon-button-size);height:var(--icon-button-size);background:var(--color-bg-glass);backdrop-filter:var(--glass-blur);border:1px solid var(--color-border-glass);color:var(--color-icon);border-radius:50%;justify-content:center;align-items:center;transition:transform .2s,background .2s,color .2s;display:flex;@media (hover:hover){&:hover{background:var(--color-bg-accent);color:var(--color-text-on-accent);transform:translateY(-2px)}}& svg{display:block}}.label{color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;font-size:.75rem;font-weight:600}.site-header{padding:var(--spacing-md) 0;& .container{justify-content:space-between;align-items:center;gap:var(--spacing-md);display:flex}}.site-header-link{align-items:center;gap:var(--spacing-sm);color:var(--color-text-primary);text-decoration:none;display:flex;&:visited{color:var(--color-text-primary)}@media (hover:hover){&:hover{color:var(--color-text-accent)}}}.site-header-headshot{view-transition-name:headshot;object-fit:cover;outline:2px solid var(--color-border-accent);outline-offset:1px;border-radius:50%;width:36px;height:36px;display:block}.site-header-name{font-size:1.25rem;font-weight:700;@media (width<480px){clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}}.site-header-nav{align-items:center;gap:var(--spacing-xs);margin-left:auto;display:flex;@media (width>=400px){gap:var(--spacing-sm)}@media (width>=480px){gap:var(--spacing-md)}&>a{color:var(--color-text-secondary);text-decoration:none;transition:color .2s;&:visited{color:var(--color-text-secondary)}@media (hover:hover){&:hover{color:var(--color-text-accent)}}&[aria-current]{color:var(--color-text-primary)}}}.site-header-social{gap:var(--spacing-xs);margin:0;padding:0;list-style:none;display:flex;@media (width<400px){& li:has(a[href$=\.xml]){display:none}}}theme-switch{--ts-button-bar-background:var(--color-bg-glass);--ts-button-color:var(--color-icon);--ts-button-icon-size:18px;--ts-button-padding:8px;--ts-lozenge-background:transparent;border:1px solid var(--color-border-glass);backdrop-filter:var(--glass-blur);border-radius:50%;transition:background .2s;overflow:clip;&::part(button){opacity:1}&::part(dark-button){position:absolute;inset:0}&[data-theme=dark]::part(dark-button),&[data-theme=light]::part(light-button){visibility:hidden}&::part(icon){transition:rotate .5s cubic-bezier(.22,1,.36,1),scale .5s cubic-bezier(.22,1,.36,1)}@media (hover:hover){&:hover{background:var(--color-bg-accent);--ts-button-color:var(--color-text-on-accent)}&:hover::part(light-icon){rotate:90deg;scale:1.15}&:hover::part(dark-icon){scale:1.15}}@media (prefers-reduced-motion:reduce){&::part(icon){transition:none}}}.site-footer{padding:var(--spacing-2xl) 0;text-align:center;color:var(--color-text-secondary);border-top:1px solid var(--color-border-glass);font-size:.875rem;& .container{justify-content:center;align-items:center;gap:var(--spacing-xs);flex-direction:column;display:flex}& span[aria-hidden]{display:none}& p{margin:0}& a{font-weight:400}@media (width>=600px){& .container{gap:var(--spacing-md);flex-direction:row}& span[aria-hidden]{display:inline}}}.topic-list{gap:var(--spacing-xs);flex-wrap:wrap;margin:0;padding:0;list-style:none;display:flex;& a{padding:var(--spacing-2xs) var(--spacing-sm);border:1px solid var(--color-border-glass);background:var(--color-bg-glass);color:var(--color-text-secondary);border-radius:999px;font-size:.875rem;font-weight:400;text-decoration:none;display:block;@media (hover:hover){&:hover{border-color:var(--color-border-hover);color:var(--color-text-accent)}}}}@keyframes fade-in-up{0%{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}.ctc-image{@media (hover:hover){&::part(button){opacity:0;transition:opacity .15s}&:hover::part(button){opacity:1}}}copy-to-clipboard{--ctc-button-color:var(--color-white);--ctc-button-background:var(--color-neutral-700)}back-to-top{--btt-button-background:var(--color-bg-action);--btt-button-background-hover:var(--color-bg-action-hover);--btt-button-color:var(--color-text-primary)}figcaption{text-align:center;font-size:.875rem}.post{max-width:100%;overflow:clip}.post-header{background:var(--color-bg-glass);backdrop-filter:var(--glass-blur);border-top:1px solid var(--color-border-glass);border-bottom:1px solid var(--color-border-glass);box-shadow:var(--glass-shadow);margin:0 0 var(--spacing-md);padding:var(--spacing-md) 0 0}.post-title{text-overflow:ellipsis;font-size:3rem;font-weight:700;line-height:1.1;overflow-x:clip}.post-meta{align-items:baseline;gap:var(--spacing-md);padding:var(--spacing-md) 0 var(--spacing-xs);justify-content:right;display:flex}.post-date{color:var(--color-text-secondary);font-size:.875rem}.post-content{color:var(--color-text-secondary);& blockquote{border-left:solid 4px var(--color-border-primary);padding:var(--spacing-xs) var(--spacing-md);margin:0 0 var(--spacing-md);font-style:italic;& p{margin-bottom:0}}& p,& ol,& ul{margin:0 0 var(--spacing-md);text-wrap:pretty}& ol,& ul{padding:0 0 0 var(--spacing-xl)}& li{margin:0 0 var(--spacing-sm)}& p code{font-size:.875rem}& h2,& h3,& h4{color:var(--color-text-primary);margin:var(--spacing-2xl) 0 var(--spacing-md);text-wrap:pretty;font-weight:600}& h2{font-size:1.75rem;line-height:1.2}& h3{font-size:1.25rem;line-height:1.4}& h4{font-size:1rem;line-height:1.4}& pre{margin:0 0 var(--spacing-xl);padding:var(--spacing-sm);font-size:.875rem;overflow:auto}& img{background:var(--color-bg-secondary);max-width:100%;height:auto;padding:var(--spacing-md);margin:0 auto}}figure{background:var(--color-bg-glass);backdrop-filter:var(--glass-blur);border:1px solid var(--color-border-glass);box-shadow:var(--glass-shadow);margin:0 0 var(--spacing-md);padding:var(--spacing-md);text-align:center;border-radius:.5rem}.post-content figure img{background:0 0;padding:0}.post-description{font-size:1.125rem;font-style:italic;line-height:1.4}.post-series{background:var(--color-bg-glass);border:1px solid var(--color-border-glass);margin:var(--spacing-md) 0 var(--spacing-lg);padding:var(--spacing-md);border-radius:.75rem}.post-series-label,.post-read-next-label{color:var(--color-text-secondary);letter-spacing:.1em;margin:0 0 var(--spacing-xs);font-size:.75rem;font-weight:600}.post-series-list{margin:0;padding-inline-start:1.5em;& li{margin:var(--spacing-xs) 0 0}& [aria-current=page]{font-weight:600}}.post-series-upcoming{color:var(--color-text-secondary)}.post-series-upcoming-label{font-size:.875em;font-style:italic}#share-fallback{background:var(--color-bg-popover);min-width:280px;padding:var(--spacing-3xl);border:none;border-radius:1rem;top:50%;left:50%;transform:translate(-50%,-50%);&::backdrop{background:var(--color-backdrop)}}.share-fallback-title{margin:0 0 var(--spacing-xs);font-size:1.25rem}.share-fallback-links{gap:var(--spacing-xs);flex-flow:column;margin:0;padding:0;list-style:none;display:flex;& a,& a:visited,& a:hover{color:var(--color-text-primary);text-decoration:none}}.share-btn{background:var(--color-bg-accent);color:var(--color-black);cursor:pointer;align-items:center;gap:var(--spacing-xs);padding:var(--spacing-2xs) var(--spacing-sm);border:none;border-radius:999px;font-size:.875rem;font-weight:600;line-height:1;transition:background .2s,color .2s;display:inline-flex;@media (hover:hover){&:hover{background:var(--color-bg-accent-hover)}}:root[data-theme=light] &{color:var(--color-text-on-accent)}}@media (width>=600px){.post-header{padding:var(--spacing-xl) 0 0;margin:0 0 var(--spacing-xl)}}@media (width>=1024px){.post-header{padding:var(--spacing-2xl) 0 0;margin:0 0 var(--spacing-2xl)}.post-content{font-size:1.125rem;& p,& ol,& ul{margin-bottom:var(--spacing-lg)}& p{& code{font-size:1rem}}& h2,& h3,& h4{margin-top:var(--spacing-3xl)}& pre{padding:var(--spacing-md);margin-bottom:var(--spacing-2xl)}& h2{font-size:2rem}}.post-title{font-size:4rem}.post-description{font-size:1.5rem}}@supports (animation-timeline:view()){.post-content pre{animation:1s ease-out both fade-in-up view();animation-range:entry cover 30%}}.post-read-next{background:var(--color-bg-glass);backdrop-filter:var(--glass-blur);border-top:1px solid var(--color-border-glass);border-bottom:1px solid var(--color-border-glass);box-shadow:var(--glass-shadow);margin:var(--spacing-2xl) 0 0;padding:var(--spacing-md) 0}.post-read-next-label{margin-bottom:var(--spacing-sm)}.post-read-next-card{border:1px solid var(--color-border-glass);padding:var(--spacing-md);border-radius:.75rem}.post-read-next-title{color:var(--color-text-primary);margin:0 0 var(--spacing-xs);font-size:1.25rem;font-weight:600;line-height:1.3;& a{color:var(--color-text-primary);text-decoration:none;&:visited{color:var(--color-text-primary)}@media (hover:hover){&:hover{color:var(--color-link-hover);text-underline-offset:.25rem;text-decoration:underline}}}}.post-read-next-description{color:var(--color-text-secondary);margin:0;font-size:.9375rem;line-height:1.5}@media (width>=600px){.post-read-next{padding:var(--spacing-xl) 0}}@media (width>=1024px){.post-read-next{padding:var(--spacing-2xl) 0}.post-read-next-title{font-size:1.5rem}.post-read-next-description{font-size:1rem}}@media (prefers-reduced-motion:reduce){.post-content pre,.post-header{animation:none}}@keyframes zoom-title{to{opacity:.5;transform:rotate(-10deg)scale(1.5)}}@supports (animation-timeline:scroll()){.post-header{animation:linear both zoom-title scroll();animation-range:0 500px}}.post-topics{margin-top:var(--spacing-2xl);& .topic-list{margin:0;padding:0}& li{margin:0}}.post-author{align-items:flex-start;gap:var(--spacing-md);margin-top:var(--spacing-xl);padding:var(--spacing-lg);background:var(--color-bg-glass);backdrop-filter:var(--glass-blur);border:1px solid var(--color-border-glass);box-shadow:var(--glass-shadow);border-radius:16px;display:flex}.post-author picture{flex:none}.post-content .post-author-headshot{object-fit:cover;outline:2px solid var(--color-border-accent);outline-offset:2px;border-radius:50%;width:72px;height:72px;margin:0;padding:0;display:block}.post-content .post-author-name{margin:0 0 var(--spacing-xs);font-size:1.125rem}.post-content .post-author-bio{color:var(--color-text-secondary);margin:0}code[class*=language-],pre[class*=language-]{color:#f8f8f2;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;tab-size:4;hyphens:none;background:0 0;font-family:Consolas,Monaco,Andale Mono,Ubuntu Mono,monospace;line-height:1.5}:not(pre)>code[class*=language-],pre[class*=language-]{background:var(--codeblock-bg);backdrop-filter:var(--glass-blur);border:1px solid var(--color-border-glass);box-shadow:var(--glass-shadow);border-radius:12px}:not(pre)>code[class*=language-]{white-space:normal;border-radius:.3em;padding:.1em}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#d4d0ab}.token.punctuation{color:#fefefe}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#ffa07a}.token.boolean,.token.number{color:#00e0e0}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#abe338}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#00e0e0}.token.atrule,.token.attr-value,.token.function{color:gold}.token.keyword{color:#00e0e0}.token.regex,.token.important{color:gold}.token.important,.token.bold{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}pre[class*=language-diff-]>code{width:max-content;min-width:100%;display:block}pre[class*=language-diff-] .token.unchanged:not(.prefix),pre[class*=language-diff-] .token.inserted-sign,pre[class*=language-diff-] .token.deleted-sign{color:inherit;display:block}pre[class*=language-diff-] .token.inserted-sign{background:#abe33826}pre[class*=language-diff-] .token.deleted-sign{background:#ffa07a26}pre[class*=language-diff-] .token.prefix{user-select:none}pre[class*=language-diff-] .token.coord{color:var(--color-text-secondary);user-select:none}@media (forced-colors:active){code[class*=language-],pre[class*=language-]{color:canvastext;background:canvas}:not(pre)>code[class*=language-],pre[class*=language-]{background:canvas}.token.important{color:canvas;background:highlight;font-weight:400}.token.atrule,.token.attr-value,.token.function,.token.keyword,.token.operator,.token.selector{font-weight:700}.token.attr-value,.token.comment,.token.doctype,.token.function,.token.keyword,.token.operator,.token.property,.token.string{color:highlight}.token.attr-value,.token.url{font-weight:400}}</style>
+  <script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "86e36e0634bb461e84a1b6a61f287b46"}'></script>
+</head>
+
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="site-header-link">
+      <picture><source type="image/webp" srcset="/img/RFzYQ4PFD8-36.webp 36w, /img/RFzYQ4PFD8-72.webp 72w" sizes="36px"><img loading="lazy" decoding="async" src="/img/RFzYQ4PFD8-36.jpeg" alt="" class="site-header-headshot" width="72" height="72" srcset="/img/RFzYQ4PFD8-36.jpeg 36w, /img/RFzYQ4PFD8-72.jpeg 72w" sizes="36px"></picture>
+      <span class="site-header-name">Phil Parsons</span>
+    </a>
+    <nav class="site-header-nav" aria-label="Site">
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/#about">About</a>
+      <ul class="site-header-social">
+        <li><a href="https://github.com/p-m-p" class="icon-button" aria-label="GitHub">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+        </a></li>
+        <li><a href="https://linkedin.com/in/phil-parsons-webdev" class="icon-button" aria-label="LinkedIn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        </a></li>
+        <li><a href="/feed/feed.xml" class="icon-button" aria-label="RSS Feed">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>
+        </a></li>
+      </ul>
+      <theme-switch data-strategy="attribute" data-transition="" data-label="Theme"></theme-switch>
+    </nav>
+  </div>
+</header>
+
+
+<article class="post">
+  <header class="post-header">
+    <div class="container">
+      <h1 class="post-title" style="view-transition-name: isolating-micro-frontends-with-scoped-custom-element-registries">Isolating micro-frontends with scoped custom element registries</h1>
+
+      <div class="post-meta">
+        <div class="post-date"><time datetime="2026-12-12">12 December 2026</time></div>
+
+        <share-button>
+          <button class="share-btn" slot="button" popovertarget="share-fallback">
+            Share
+            <span class="share-btn-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"></polyline><path d="M4 18v-2a4 4 0 0 1 4-4h12"></path></svg>
+            </span>
+          </button>
+
+          <div popover="" id="share-fallback">
+            <h2 class="share-fallback-title">Share this post</h2>
+            <ul class="share-fallback-links">
+              <li>
+                <a href="https://bsky.app/intent/compose?text=Isolating%20micro-frontends%20with%20scoped%20custom%20element%20registries%20https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/">🦋 Share on Bluesky</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/shareArticle?url=https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/&title=Isolating%20micro-frontends%20with%20scoped%20custom%20element%20registries">🏢 Share on LinkedIn</a>
+              </li>
+              <li>
+                <a href="https://x.com/intent/post?url=https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/&text=Isolating%20micro-frontends%20with%20scoped%20custom%20element%20registries&via=phil_parsons">
+                  💩 Share on X
+                </a>
+              </li>
+            </ul>
+          </div>
+        </share-button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="post-content container">
+    <p class="post-description">Scoped custom element registries give each micro-frontend its own registry, so two versions of a design system&#39;s web components can run on one page and teams can upgrade on their own schedule.</p>
+    
+
+    <p>A page has one custom element registry, and an element can only be defined in it
+once. A design system built with web components defines its elements there, such
+as a <code>&lt;ds-button&gt;</code> that every part of the page uses for its buttons. That means
+every part of the page has to use the same version of the design system. When
+several teams' micro-frontends share a page, upgrading it becomes a release they
+all have to make together.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#scoped_custom_element_registries">Scoped custom element registries</a>
+remove that limit. A shadow root can have a registry of its own, so two
+micro-frontends can each define <code>&lt;ds-button&gt;</code> from a different version of the
+design system.</p>
+<h2>One registry for the page</h2>
+<p>When a second micro-frontend defines an element that's already defined,
+<code>customElements.define</code> throws. The usual workarounds each have a cost:</p>
+<ul>
+<li><strong>Checking before defining:</strong> guarding <code>define</code> with <code>customElements.get</code>
+stops the error, but the first micro-frontend to load decides the version
+everyone gets. A micro-frontend built against a newer version can end up
+running an older one without any error.</li>
+<li><strong>Putting the version in the tag name:</strong> a versioned tag such as
+<code>&lt;ds-button-v3&gt;</code> doesn't clash, but every selector, style and test that refers
+to the element has to change with each major version.</li>
+<li><strong>Pinning one version for the page:</strong> the shell decides the version and every
+micro-frontend upgrades with it. That's the coupling between teams that
+micro-frontends are meant to remove.</li>
+</ul>
+<h2>A registry for each micro-frontend</h2>
+<p>With scoped registries, each micro-frontend creates a registry, defines the
+design system's elements in it, and attaches its shadow root with that registry.
+Elements in the shadow root are looked up in the micro-frontend's registry
+instead of the global one.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// Each micro-frontend depends on the design system version in its own</span>
+<span class="token comment">// package.json, and imports only the elements it renders</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Button <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/button"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> defineElements <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/define"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> registry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">CustomElementRegistry</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">defineElements</span><span class="token punctuation">(</span>registry<span class="token punctuation">,</span> <span class="token punctuation">[</span>Button<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> root <span class="token operator">=</span> container<span class="token punctuation">.</span><span class="token function">attachShadow</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+    mode<span class="token operator">:</span> <span class="token string">"open"</span><span class="token punctuation">,</span>
+    customElementRegistry<span class="token operator">:</span> registry<span class="token punctuation">,</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  root<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">&lt;ds-button variant="primary">Place bid&lt;/ds-button></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>Each micro-frontend depends on the version of the design system in its own
+<code>package.json</code>, so the micro-frontends can be on different versions.
+Micro-frontends on the same version can share one copy of it and define the same
+classes in their registries. Only a micro-frontend on a different version
+defines a different class for the same element.</p>
+<p>For this to work, the design system can't define its elements as a side effect
+of being imported. Each element's module exports its class, with the tag name
+it's defined as and the elements it renders: a select that renders an icon
+declares <code>static dependencies = [Icon]</code>. A helper defines the elements a
+micro-frontend imports, and the elements they render, in the registry it's
+given. An app that doesn't need scoping gives it the global registry.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token comment">// An element's class, with the tag name it's defined as and the elements it</span>
+<span class="token comment">// renders</span>
+<span class="token keyword">export</span> <span class="token keyword">interface</span> <span class="token class-name">ElementClass</span> <span class="token keyword">extends</span> <span class="token class-name">CustomElementConstructor</span> <span class="token punctuation">{</span>
+  tagName<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+  dependencies<span class="token operator">?</span><span class="token operator">:</span> ElementClass<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">defineElements</span><span class="token punctuation">(</span>
+  registry<span class="token operator">:</span> CustomElementRegistry<span class="token punctuation">,</span>
+  elements<span class="token operator">:</span> ElementClass<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> element <span class="token keyword">of</span> elements<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>registry<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>element<span class="token punctuation">.</span>tagName<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      registry<span class="token punctuation">.</span><span class="token function">define</span><span class="token punctuation">(</span>element<span class="token punctuation">.</span>tagName<span class="token punctuation">,</span> element<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token function">defineElements</span><span class="token punctuation">(</span>registry<span class="token punctuation">,</span> element<span class="token punctuation">.</span>dependencies <span class="token operator">??</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>A micro-frontend then downloads and defines only the elements it renders, rather
+than the whole design system for each version on the page.</p>
+<p>A scoped registry doesn't fall back to the global one. If the shell defines an
+element globally, a micro-frontend that renders it has to define it in its own
+registry too. That's the point of the isolation, but it means every element a
+micro-frontend renders is a dependency it declares.</p>
+<h2>Passing the registry on</h2>
+<p>The design system's components need a change too. A shadow root uses the global
+registry unless it's given one, and that includes the shadow roots the design
+system's own components attach.</p>
+<p>A select that renders an icon in its shadow root is a good example. When the
+select is defined in a micro-frontend's registry, the icon has to come from the
+same registry. If the select attaches its shadow root without one, the icon
+looks for a global definition, doesn't find it, and never renders.</p>
+<p>Every element knows the registry it was defined from, in its
+<code>customElementRegistry</code> property. The design system's base class passes it on
+when it attaches the shadow root.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">DesignSystemElement</span> <span class="token keyword">extends</span> <span class="token class-name">HTMLElement</span> <span class="token punctuation">{</span>
+  <span class="token comment">// The registry the element was defined from, or the global one</span>
+  <span class="token keyword">protected</span> registry <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>customElementRegistry <span class="token operator">??</span> customElements<span class="token punctuation">;</span>
+
+  <span class="token function">constructor</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">attachShadow</span><span class="token punctuation">(</span><span class="token punctuation">{</span> mode<span class="token operator">:</span> <span class="token string">"open"</span><span class="token punctuation">,</span> customElementRegistry<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>registry <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>Markup a component sets with <code>innerHTML</code> is then parsed with that registry. A
+template is different. A clone of its content takes the global registry when
+it's appended, even to a scoped shadow root, so components that render from a
+template clone it with <code>document.importNode</code> and their registry instead.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">import</span> <span class="token punctuation">{</span> DesignSystemElement <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./design-system-element.js"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> Icon <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"./icon.js"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> template <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span><span class="token string">"template"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+template<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
+  &lt;button part="trigger">
+    &lt;slot name="value">&lt;/slot>
+    &lt;ds-icon name="chevron-down">&lt;/ds-icon>
+  &lt;/button>
+  &lt;div popover>&lt;slot>&lt;/slot>&lt;/div>
+</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">class</span> <span class="token class-name">Select</span> <span class="token keyword">extends</span> <span class="token class-name">DesignSystemElement</span> <span class="token punctuation">{</span>
+  <span class="token keyword">static</span> tagName <span class="token operator">=</span> <span class="token string">"ds-select"</span><span class="token punctuation">;</span>
+  <span class="token keyword">static</span> dependencies <span class="token operator">=</span> <span class="token punctuation">[</span>Icon<span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+  <span class="token function">connectedCallback</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> content <span class="token operator">=</span> document<span class="token punctuation">.</span><span class="token function">importNode</span><span class="token punctuation">(</span>template<span class="token punctuation">.</span>content<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+      customElementRegistry<span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">.</span>registry<span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">this</span><span class="token punctuation">.</span>shadowRoot<span class="token operator">!</span><span class="token punctuation">.</span><span class="token function">replaceChildren</span><span class="token punctuation">(</span>content<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<p>The same applies to elements a component creates in code.
+<code>document.createElement</code> uses the global registry, so components pass theirs:
+<code>document.createElement(&quot;ds-icon&quot;, { customElementRegistry: this.registry })</code>.</p>
+<p>Libraries that render templates need the same change. Lit clones its templates
+with <code>document.importNode</code> too, and at the time of writing its
+<a href="https://github.com/lit/lit/pull/5246">support for scoped registries</a> is still
+in review.</p>
+<h2>Rendering on the server</h2>
+<p>A micro-frontend rendered on the server uses declarative shadow DOM. The
+<code>shadowrootcustomelementregistry</code> attribute marks the shadow root as one that
+gets a scoped registry, and leaves its elements undefined until it has one.</p>
+<copy-to-clipboard><pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>order-entry<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>template</span> <span class="token attr-name">shadowrootmode</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>open<span class="token punctuation">"</span></span> <span class="token attr-name">shadowrootcustomelementregistry</span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ds-button</span> <span class="token attr-name">variant</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>primary<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Place bid<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>ds-button</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>template</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span></code></pre></copy-to-clipboard>
+<p>The micro-frontend's script creates the registry and calls <code>initialize</code> with the
+shadow root, which upgrades the elements already in it.</p>
+<copy-to-clipboard><pre class="language-ts"><code class="language-ts"><span class="token keyword">import</span> <span class="token punctuation">{</span> Button <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/button"</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> defineElements <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/define"</span><span class="token punctuation">;</span>
+
+<span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">hydrateOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> registry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">CustomElementRegistry</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">defineElements</span><span class="token punctuation">(</span>registry<span class="token punctuation">,</span> <span class="token punctuation">[</span>Button<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  registry<span class="token punctuation">.</span><span class="token function">initialize</span><span class="token punctuation">(</span>container<span class="token punctuation">.</span>shadowRoot<span class="token operator">!</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre></copy-to-clipboard>
+<h2>What scoping doesn't isolate</h2>
+<p>Registries isolate the elements, but not everything a design system depends on.</p>
+<p><strong>Design tokens:</strong> CSS custom properties inherit through shadow roots. If a new
+version renames a token or changes what it means, the two versions read the same
+properties from the page differently. The design system can export each
+version's tokens as a constructed stylesheet that sets them on <code>:host</code>, rather
+than on <code>:root</code>. Each micro-frontend adopts it in its shadow root, and the
+values set on its host override the ones it inherits from the page.</p>
+<copy-to-clipboard data-text="// Each micro-frontend depends on the design system version in its own
+// package.json, and imports only the elements it renders
+import { Button } from &quot;@ds/components/button&quot;;
+import { defineElements } from &quot;@ds/components/define&quot;;
+// A constructed stylesheet that sets this version's tokens on :host
+import { tokens } from &quot;@ds/tokens&quot;;
+
+export function mountOrderEntry(container: HTMLElement) {
+  const registry = new CustomElementRegistry();
+    mode: &quot;open&quot;,
+    customElementRegistry: registry,
+  });
+  root.adoptedStyleSheets = [tokens];
+  root.innerHTML = `&lt;ds-button variant=&quot;primary&quot;&gt;Place bid&lt;/ds-button&gt;`;
+}"><pre class="language-diff-ts"><code class="language-diff-ts"><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span><span class="token comment">// Each micro-frontend depends on the design system version in its own</span>
+<span class="token prefix unchanged"> </span><span class="token comment">// package.json, and imports only the elements it renders</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> Button <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/button"</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token keyword">import</span> <span class="token punctuation">{</span> defineElements <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/components/define"</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span><span class="token comment">// A constructed stylesheet that sets this version's tokens on :host</span>
+<span class="token prefix inserted">+</span><span class="token keyword">import</span> <span class="token punctuation">{</span> tokens <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@ds/tokens"</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>
+<span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">function</span> <span class="token function">mountOrderEntry</span><span class="token punctuation">(</span>container<span class="token operator">:</span> HTMLElement<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+<span class="token prefix unchanged"> </span>  <span class="token keyword">const</span> registry <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">CustomElementRegistry</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>    mode<span class="token operator">:</span> <span class="token string">"open"</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    customElementRegistry<span class="token operator">:</span> registry<span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token inserted-sign inserted language-ts"><span class="token prefix inserted">+</span>  root<span class="token punctuation">.</span>adoptedStyleSheets <span class="token operator">=</span> <span class="token punctuation">[</span>tokens<span class="token punctuation">]</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-ts"><span class="token prefix unchanged"> </span>  root<span class="token punctuation">.</span>innerHTML <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">&lt;ds-button variant="primary">Place bid&lt;/ds-button></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span><span class="token punctuation">}</span>
+</span></code></pre></copy-to-clipboard>
+<p>Micro-frontends that share one copy of a version share its stylesheet too, as a
+constructed stylesheet can be adopted by any number of shadow roots.</p>
+<p><strong>Download size:</strong> two versions of the design system are twice the JavaScript.
+Sharing the design system between micro-frontends, with module federation or
+import maps, keeps that to one copy for each major version in use. Importing
+elements one at a time, as the micro-frontends above do, keeps each copy to the
+elements the app renders. Even then, a second version is a fair price while
+teams migrate, but not one to pay for good.</p>
+<p>That's the way to think about scoped registries for a design system: they make a
+major version a migration each team makes when it's ready, rather than a release
+every team has to make on the same day. Once every micro-frontend is on the new
+version, the app should be back to one.</p>
+
+    <nav class="post-topics" aria-label="Topics">
+      <ul class="topic-list">
+        <li><a href="/blog/topics/web-components/">web components</a></li>
+        <li><a href="/blog/topics/typescript/">typescript</a></li>
+        <li><a href="/blog/topics/architecture/">architecture</a></li>
+      </ul>
+    </nav>
+
+    <aside class="post-author" aria-labelledby="post-author-name">
+      <picture><source type="image/webp" srcset="/img/RFzYQ4PFD8-72.webp 72w, /img/RFzYQ4PFD8-144.webp 144w" sizes="72px"><img loading="lazy" decoding="async" src="/img/RFzYQ4PFD8-72.jpeg" alt="" class="post-author-headshot" width="144" height="144" srcset="/img/RFzYQ4PFD8-72.jpeg 72w, /img/RFzYQ4PFD8-144.jpeg 144w" sizes="72px"></picture>
+      <div>
+        <h2 id="post-author-name" class="post-author-name">Written by Phil Parsons</h2>
+        <p class="post-author-bio">Principal Engineer in London, leading front-end architecture and design systems for over 15 years. <a href="/">More about me</a>, or <a href="https://linkedin.com/in/phil-parsons-webdev">get in touch on LinkedIn</a>.</p>
+      </div>
+    </aside>
+  </main>
+  <aside class="post-read-next">
+    <div class="container">
+      <h2 class="post-read-next-label">Read next</h2>
+      <div class="post-read-next-card">
+        <h3 class="post-read-next-title"><a href="/blog/ports-and-adapters-for-micro-frontends/">Ports and adapters for micro-frontends</a></h3>
+        <p class="post-read-next-description">A micro-frontend coupled to its shell is hard to test and reuse. Hexagonal architecture defines it by what it needs, so the same micro-frontend can run in a production shell, Storybook and a test harness.</p>
+      </div>
+    </div>
+  </aside>
+
+</article>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; Phil Parsons</p>
+    <span aria-hidden="true">&middot;</span>
+    <p xmlns:cc="http://creativecommons.org/ns#">Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer">CC BY 4.0</a></p>
+  </div>
+</footer>
+
+
+<back-to-top data-scroll-behavior="smooth"></back-to-top>
+
+
+  
+
+
+  <script>
+    for (const themeSwitch of document.querySelectorAll("theme-switch")) {
+      themeSwitch.dataset.theme = document.documentElement.dataset.theme;
+    }
+  </script>
+  <script src="/js/parsonic.js" defer=""></script>
+</body>
+
+</html>
