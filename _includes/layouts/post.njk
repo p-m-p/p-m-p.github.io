@@ -17,7 +17,8 @@ layout: layouts/base.njk
           <button class="share-btn" slot="button" popovertarget="share-fallback">
             Share
             <span class="share-btn-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
+              <svg class="share-btn-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
+              <svg class="share-btn-check" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
           </button>
 
@@ -38,6 +39,7 @@ layout: layouts/base.njk
             </ul>
           </div>
         </share-button>
+        <span id="share-status" class="visually-hidden" role="status"></span>
       </div>
     </div>
   </header>
@@ -86,6 +88,22 @@ layout: layouts/base.njk
 {% include "footer.njk" %}
 
 <back-to-top data-scroll-behavior="smooth"></back-to-top>
+
+<script>
+  // Confirms a share with a check on the button for a moment, and tells screen
+  // readers
+  document.addEventListener("shareResult", (event) => {
+    if (event.detail.result !== "success") return;
+    const button = event.target.querySelector(".share-btn");
+    const status = document.getElementById("share-status");
+    button.dataset.shared = "";
+    status.textContent = "Shared";
+    setTimeout(() => {
+      delete button.dataset.shared;
+      status.textContent = "";
+    }, 2000);
+  });
+</script>
 
 {% block script %}
   {% if script %}

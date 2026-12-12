@@ -292,12 +292,58 @@ figure {
   padding: var(--spacing-2xs) var(--spacing-sm);
   transition:
     background 200ms,
-    color 200ms;
+    color 200ms,
+    scale 100ms;
+
+  &:active {
+    scale: 0.95;
+  }
 
   @media (hover: hover) {
     &:hover {
       background: var(--color-bg-accent-hover);
     }
+
+    &:hover .share-btn-arrow {
+      translate: 3px 0;
+    }
+  }
+}
+
+/* The arrow, and the check that replaces it for a moment after a share */
+.share-btn-icon {
+  display: grid;
+
+  svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms,
+      translate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.share-btn-check {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.share-btn[data-shared] {
+  .share-btn-arrow {
+    opacity: 0;
+    translate: 12px 0;
+  }
+
+  .share-btn-check {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-btn,
+  .share-btn-icon svg {
+    transition-property: background, color, opacity;
   }
 }
 
