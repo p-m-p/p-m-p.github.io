@@ -170,7 +170,8 @@ figure {
   padding: var(--spacing-md);
 }
 
-.post-series-label {
+.post-series-label,
+.post-read-next-label {
   color: var(--color-text-secondary);
   font-size: 0.75rem;
   font-weight: 600;
@@ -317,17 +318,6 @@ figure {
   }
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @supports (animation-timeline: view()) {
   .post-content pre {
     animation: fade-in-up 1s ease-out both;
@@ -347,11 +337,7 @@ figure {
 }
 
 .post-read-next-label {
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  margin: 0 0 var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
 }
 
 .post-read-next-card {

@@ -3,7 +3,7 @@
     class names -#}
 <li class="{{ prefix }}">
   {%- if entry.series %}
-  <p class="entry-kicker">Series · {{ entry.parts.length }} parts</p>
+  <p class="label entry-kicker">Series · {{ entry.parts.length }} parts</p>
   <h{{ headingLevel }} class="{{ prefix }}-title entry-series-title">{{ entry.series }}</h{{ headingLevel }}>
   <ol class="entry-series-parts">
     {%- for part in entry.parts %}

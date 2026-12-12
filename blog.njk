@@ -14,7 +14,7 @@ permalink: /blog/
   </header>
 
   <nav class="blog-topics" aria-labelledby="blog-topics-heading">
-    <h2 id="blog-topics-heading" class="blog-topics-heading">Topics</h2>
+    <h2 id="blog-topics-heading" class="label blog-topics-heading">Topics</h2>
     <ul class="topic-list">
       {%- for topic in collections.topics %}{% if topic.count > 1 %}
       <li><a href="/blog/topics/{{ topic.name | slugify }}/">{{ topic.name }} <span class="visually-hidden">({{ topic.count }} posts)</span></a></li>

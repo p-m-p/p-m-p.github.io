@@ -26,11 +26,6 @@
 }
 
 .blog-topics-heading {
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   margin: 0 0 var(--spacing-sm);
 }
 
@@ -79,7 +74,7 @@
   margin-top: var(--spacing-xs);
 }
 
-@media (min-width: 600px) {
+@media (width >= 600px) {
   .page-header h1 {
     font-size: 3rem;
   }
@@ -89,7 +84,7 @@
   }
 }
 
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   .page-header {
     padding: calc(var(--spacing-3xl) * 1.5) 0;
     margin-bottom: var(--spacing-2xl);
