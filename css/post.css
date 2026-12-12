@@ -23,39 +23,6 @@ back-to-top {
   --btt-button-color: var(--color-text-primary);
 }
 
-/* The header stays at the top of a post, and fades in a background once the
-   post scrolls under it */
-html {
-  /* Keeps a heading that's linked to clear of the header */
-  scroll-padding-top: 5rem;
-}
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid transparent;
-
-  @supports (animation-timeline: scroll()) {
-    animation-name: header-background;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll();
-    animation-range: 0 8rem;
-  }
-}
-
-@keyframes header-background {
-  from {
-    backdrop-filter: blur(0);
-  }
-  to {
-    background: var(--color-bg-header);
-    backdrop-filter: var(--glass-blur);
-    border-bottom-color: var(--color-border-glass);
-  }
-}
-
 /* Section headings link to themselves. A # shows on hover or focus, and a
    check once the link is copied */
 .heading-link {
