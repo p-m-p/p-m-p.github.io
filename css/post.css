@@ -249,7 +249,7 @@ figure {
   background: var(--color-bg-accent);
   border: none;
   border-radius: 999px;
-  color: var(--color-black);
+  color: light-dark(var(--color-text-on-accent), var(--color-black));
   cursor: pointer;
   display: inline-flex;
   font-weight: 600;
@@ -265,10 +265,6 @@ figure {
     &:hover {
       background: var(--color-bg-accent-hover);
     }
-  }
-
-  :root[data-theme="light"] & {
-    color: var(--color-text-on-accent);
   }
 }
 
