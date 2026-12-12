@@ -74,6 +74,7 @@
   --color-bg-popover: var(--color-black);
   --color-backdrop: rgb(0 0 0 / 40%);
   --codeblock-bg: var(--color-bg-glass);
+  --color-bg-code-inline: rgb(255 255 255 / 8%);
 
   /* Borders, blur and shadows */
   --color-border-primary: lch(from var(--color-accent) 40% 20 h / 0.3);
@@ -83,6 +84,9 @@
   --glass-blur: blur(12px);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   --shadow-raised: 0 20px 60px rgba(0, 0, 0, 0.4);
+
+  /* Fonts */
+  --font-mono: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
 
   /* Sizes and spacing */
   --size-1: 0.25rem;
@@ -153,6 +157,7 @@
     linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
 
   --codeblock-bg: rgba(20, 20, 25, 0.9);
+  --color-bg-code-inline: rgb(0 0 0 / 5%);
 }
 
 *,

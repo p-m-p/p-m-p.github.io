@@ -96,8 +96,15 @@ figcaption {
     margin: 0 0 var(--spacing-sm);
   }
 
-  p code {
-    font-size: 0.875rem;
+  /* Code in a sentence, a little smaller than the text around it, as monospace
+     letters are wider */
+  :not(pre) > code {
+    background: var(--color-bg-code-inline);
+    border: 1px solid var(--color-border-glass);
+    border-radius: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.1em 0.3em;
   }
 
   h2,
@@ -285,12 +292,6 @@ figure {
     ol,
     ul {
       margin-bottom: var(--spacing-lg);
-    }
-
-    p {
-      code {
-        font-size: 1rem;
-      }
     }
 
     h2,
