@@ -13,15 +13,17 @@ tags:
   - architecture
 ---
 
-A page has one custom element registry, and a tag name can only be defined in it
-once. For a design system built with web components, that means every part of
-the page has to use the same version of it. When several teams' micro-frontends
-share a page, upgrading the design system becomes a release they all have to
-make together.
+A page has one custom element registry, and an element can only be defined in it
+once. A design system built with web components defines its elements there, such
+as a `<ds-button>` that every part of the page uses for its buttons. That means
+every part of the page has to use the same version of the design system. When
+several teams' micro-frontends share a page, upgrading it becomes a release they
+all have to make together.
 
-Scoped custom element registries remove that limit. A shadow root can have a
-registry of its own, so two micro-frontends can each define `<ds-button>` from a
-different version of the design system.
+[Scoped custom element registries](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#scoped_custom_element_registries)
+remove that limit. A shadow root can have a registry of its own, so two
+micro-frontends can each define `<ds-button>` from a different version of the
+design system.
 
 ## One registry for the page
 
@@ -48,16 +50,23 @@ instead of the global one.
 
 {% example "isolating-micro-frontends-with-scoped-custom-element-registries/01-a-registry-per-micro-frontend.ts" %}
 
-Each micro-frontend bundles the version of the design system in its own
-`package.json`, so the micro-frontends can be on different versions. The same
-tag name in each shadow root is a different class.
+Each micro-frontend depends on the version of the design system in its own
+`package.json`, so the micro-frontends can be on different versions.
+Micro-frontends on the same version can share one copy of it and define the same
+classes in their registries. Only a micro-frontend on a different version
+defines a different class for the same element.
 
 For this to work, the design system can't define its elements as a side effect
-of being imported. It exports a function that defines them in a registry it's
-given, and uses the global registry when it's given none, for apps that don't
-need scoping.
+of being imported. Each element's module exports its class, with the tag name
+it's defined as and the elements it renders: a select that renders an icon
+declares `static dependencies = [Icon]`. A helper defines the elements a
+micro-frontend imports, and the elements they render, in the registry it's
+given. An app that doesn't need scoping gives it the global registry.
 
 {% example "isolating-micro-frontends-with-scoped-custom-element-registries/02-defining-elements-in-a-registry.ts" %}
+
+A micro-frontend then downloads and defines only the elements it renders, rather
+than the whole design system for each version on the page.
 
 A scoped registry doesn't fall back to the global one. If the shell defines an
 element globally, a micro-frontend that renders it has to define it in its own
@@ -116,17 +125,24 @@ Registries isolate the elements, but not everything a design system depends on.
 
 **Design tokens:** CSS custom properties inherit through shadow roots. If a new
 version renames a token or changes what it means, the two versions read the same
-properties from the page differently. Each micro-frontend should set its own
-version's tokens on its host element, rather than both relying on the page's.
+properties from the page differently. The design system can export each
+version's tokens as a constructed stylesheet that sets them on `:host`, rather
+than on `:root`. Each micro-frontend adopts it in its shadow root, and the
+values set on its host override the ones it inherits from the page.
+
+{% exampleDiff "isolating-micro-frontends-with-scoped-custom-element-registries/01-a-registry-per-micro-frontend.ts", "isolating-micro-frontends-with-scoped-custom-element-registries/07-design-tokens-for-each-version.ts" %}
+
+Micro-frontends that share one copy of a version share its stylesheet too, as a
+constructed stylesheet can be adopted by any number of shadow roots.
 
 **Download size:** two versions of the design system are twice the JavaScript.
 Sharing the design system between micro-frontends, with module federation or
-import maps, keeps that to one copy for each major version in use. Sharing it a
-component at a time, with each micro-frontend defining only the elements it
-renders, keeps each copy to the components the page uses. Even then, a second
-version is a fair price while teams migrate, but not one to pay for good.
+import maps, keeps that to one copy for each major version in use. Importing
+elements one at a time, as the micro-frontends above do, keeps each copy to the
+elements the app renders. Even then, a second version is a fair price while
+teams migrate, but not one to pay for good.
 
 That's the way to think about scoped registries for a design system: they make a
 major version a migration each team makes when it's ready, rather than a release
 every team has to make on the same day. Once every micro-frontend is on the new
-version, the page should be back to one.
+version, the app should be back to one.

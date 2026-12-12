@@ -1,11 +1,18 @@
-import { Button } from "./button.js";
-import { Icon } from "./icon.js";
-import { Select } from "./select.js";
+// An element's class, with the tag name it's defined as and the elements it
+// renders
+export interface ElementClass extends CustomElementConstructor {
+  tagName: string;
+  dependencies?: ElementClass[];
+}
 
 export function defineElements(
-  registry: CustomElementRegistry = customElements,
+  registry: CustomElementRegistry,
+  elements: ElementClass[],
 ) {
-  registry.define("ds-button", Button);
-  registry.define("ds-icon", Icon);
-  registry.define("ds-select", Select);
+  for (const element of elements) {
+    if (!registry.get(element.tagName)) {
+      registry.define(element.tagName, element);
+    }
+    defineElements(registry, element.dependencies ?? []);
+  }
 }
