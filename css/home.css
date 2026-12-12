@@ -20,7 +20,7 @@
   font-size: 1.125rem;
   font-style: italic;
   font-weight: 500;
-  color: var(--color-primary-400);
+  color: var(--color-text-accent);
   margin: 0 0 var(--spacing-2xs);
 }
 
@@ -35,7 +35,7 @@
 .tagline {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--color-primary-400);
+  color: var(--color-text-accent);
   margin: 0 0 var(--spacing-md);
 }
 
@@ -61,9 +61,9 @@
   height: 200px;
   border-radius: 50%;
   object-fit: cover;
-  outline: 8px solid var(--color-primary-500);
+  outline: 8px solid var(--color-border-accent);
   outline-offset: var(--size-1);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-raised);
 }
 
 .social-links {
@@ -94,8 +94,8 @@
     @media (hover: hover) {
       &:hover {
         transform: translateY(-3px);
-        background: var(--color-primary-500);
-        color: white;
+        background: var(--color-bg-accent);
+        color: var(--color-text-on-accent);
       }
     }
   }
@@ -217,7 +217,7 @@
     font-size: clamp(1.75rem, 5vw, 2.5rem);
     font-weight: 800;
     line-height: 1;
-    color: var(--color-primary-400);
+    color: var(--color-text-accent);
     background: var(--color-bg-glass);
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--color-border-glass);
@@ -228,7 +228,7 @@
   .stat-label {
     display: block;
     font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
-    color: var(--color-neutral-400);
+    color: var(--color-text-muted);
     margin-top: var(--spacing-xs);
     white-space: nowrap;
   }
@@ -398,8 +398,8 @@
   @media (hover: hover) {
     &:hover {
       transform: translateY(-2px);
-      background: var(--color-primary-500);
-      color: white;
+      background: var(--color-bg-accent);
+      color: var(--color-text-on-accent);
     }
   }
 
@@ -431,7 +431,7 @@
 
   @media (hover: hover) {
     &:hover {
-      border-color: var(--color-primary-600);
+      border-color: var(--color-border-hover);
       transform: translateY(-2px);
     }
   }
@@ -465,7 +465,7 @@
 }
 
 .recent-post-date {
-  color: var(--color-neutral-400);
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   margin-top: auto;
   padding-top: var(--spacing-sm);

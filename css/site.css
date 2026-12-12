@@ -69,6 +69,31 @@
   --color-text-primary: var(--color-white);
   --color-text-secondary: var(--color-neutral-300);
 
+  --color-text-accent: var(--color-primary-400);
+  --color-text-muted: var(--color-neutral-400);
+  --color-text-on-accent: white;
+
+  --color-bg-accent: var(--color-primary-500);
+  --color-bg-accent-hover: var(--color-primary-600);
+  --color-bg-popover: var(--color-black);
+  --color-backdrop: rgb(0 0 0 / 40%);
+  --color-border-accent: var(--color-primary-500);
+  --color-border-hover: var(--color-primary-600);
+  --shadow-raised: 0 20px 60px rgba(0, 0, 0, 0.4);
+
+  --page-background:
+    radial-gradient(
+      ellipse at 70% 20%,
+      lch(from var(--color-accent) 30% 40 h / 0.3) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      lch(from var(--color-neutral) 20% 10 h / 0.5) 0%,
+      transparent 40%
+    ),
+    linear-gradient(160deg, lch(12% 5 80) 0%, lch(6% 3 80) 100%);
+
   --spacing-2xs: var(--size-1);
   --spacing-xs: var(--size-2);
   --spacing-sm: var(--size-3);
@@ -89,18 +114,7 @@
 }
 
 body {
-  background:
-    radial-gradient(
-      ellipse at 70% 20%,
-      lch(from var(--color-accent) 30% 40 h / 0.3) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse at 20% 80%,
-      lch(from var(--color-neutral) 20% 10 h / 0.5) 0%,
-      transparent 40%
-    ),
-    linear-gradient(160deg, lch(12% 5 80) 0%, lch(6% 3 80) 100%);
+  background: var(--page-background);
   background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: "Noto Sans", sans-serif;
@@ -159,8 +173,8 @@ a {
   left: var(--spacing-sm);
   z-index: 10;
   padding: var(--spacing-xs) var(--spacing-sm);
-  background: var(--color-primary-500);
-  color: white;
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
   border-radius: 8px;
   transform: translateY(-200%);
 
@@ -212,7 +226,7 @@ a {
 
   @media (hover: hover) {
     &:hover {
-      color: var(--color-primary-400);
+      color: var(--color-text-accent);
     }
   }
 }
@@ -224,7 +238,7 @@ a {
   height: 36px;
   border-radius: 50%;
   object-fit: cover;
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--color-border-accent);
   outline-offset: 1px;
 }
 
@@ -267,7 +281,7 @@ a {
 
     @media (hover: hover) {
       &:hover {
-        color: var(--color-primary-400);
+        color: var(--color-text-accent);
       }
     }
 
@@ -310,8 +324,8 @@ a {
     @media (hover: hover) {
       &:hover {
         transform: translateY(-2px);
-        background: var(--color-primary-500);
-        color: white;
+        background: var(--color-bg-accent);
+        color: var(--color-text-on-accent);
       }
     }
   }
@@ -360,8 +374,8 @@ theme-switch {
      hover get it */
   @media (hover: hover) {
     &:hover {
-      background: var(--color-primary-500);
-      --ts-button-color: white;
+      background: var(--color-bg-accent);
+      --ts-button-color: var(--color-text-on-accent);
     }
 
     &:hover::part(light-icon) {
@@ -429,17 +443,11 @@ theme-switch {
 
   --color-accent: lch(50% 45 185);
 
-  --color-primary-50: lch(from var(--color-accent) 97% 15 h);
-  --color-primary-100: lch(from var(--color-accent) 94% 25 h);
-  --color-primary-200: lch(from var(--color-accent) 88% 35 h);
-  --color-primary-300: lch(from var(--color-accent) 78% 45 h);
   --color-primary-400: lch(from var(--color-accent) 45% c h);
   --color-primary-500: lch(from var(--color-accent) l c h);
   --color-primary-600: lch(from var(--color-accent) 40% c h);
   --color-primary-700: lch(from var(--color-accent) 35% c h);
   --color-primary-800: lch(from var(--color-accent) 28% c h);
-  --color-primary-900: lch(from var(--color-accent) 22% 40 h);
-  --color-primary-950: lch(from var(--color-accent) 15% 25 h);
 
   --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
   --color-border-glass: rgba(0, 0, 0, 0.1);
@@ -456,8 +464,6 @@ theme-switch {
   --color-link-hover-underline: var(--color-primary-500);
   --color-link-visited: var(--color-primary-700);
   --color-link-visited-underline: var(--color-primary-400);
-  --color-link-focus: var(--color-link-hover);
-  --color-link-focus-underline: var(--color-link-hover);
 
   --color-icon: var(--color-primary-600);
   --color-icon-hover: var(--color-primary-700);
@@ -465,27 +471,27 @@ theme-switch {
   --color-text-primary: var(--color-black);
   --color-text-secondary: var(--color-neutral-600);
 
-  --codeblock-bg: rgba(20, 20, 25, 0.9);
+  --color-bg-popover: var(--color-white);
 
-  body {
-    background:
-      radial-gradient(
-        ellipse at 70% 20%,
-        lch(90% 25 185 / 0.4) 0%,
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse at 20% 80%,
-        lch(92% 20 185 / 0.35) 0%,
-        transparent 40%
-      ),
-      linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
-  }
+  --page-background:
+    radial-gradient(
+      ellipse at 70% 20%,
+      lch(90% 25 185 / 0.4) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      lch(92% 20 185 / 0.35) 0%,
+      transparent 40%
+    ),
+    linear-gradient(160deg, lch(99% 1 185) 0%, lch(97% 2 185) 100%);
+
+  --codeblock-bg: rgba(20, 20, 25, 0.9);
 }
 
 /* A series in a list of posts */
 .entry-kicker {
-  color: var(--color-primary-400);
+  color: var(--color-text-accent);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -530,8 +536,8 @@ theme-switch {
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--color-primary-600);
-        color: var(--color-primary-400);
+        border-color: var(--color-border-hover);
+        color: var(--color-text-accent);
       }
     }
   }

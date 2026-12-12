@@ -201,7 +201,7 @@ figure {
 }
 
 #share-fallback {
-  background: black;
+  background: var(--color-bg-popover);
   border: none;
   border-radius: 1rem;
   left: 50%;
@@ -211,7 +211,7 @@ figure {
   transform: translate(-50%, -50%);
 
   &::backdrop {
-    background: rgb(0 0 0 / 40%);
+    background: var(--color-backdrop);
   }
 }
 
@@ -231,14 +231,14 @@ figure {
   a,
   a:visited,
   a:hover {
-    color: white;
+    color: var(--color-text-primary);
     text-decoration: none;
   }
 }
 
 .share-btn {
   align-items: center;
-  background: var(--color-primary-500);
+  background: var(--color-bg-accent);
   border: none;
   border-radius: 999px;
   color: var(--color-black);
@@ -255,12 +255,12 @@ figure {
 
   @media (hover: hover) {
     &:hover {
-      background: var(--color-primary-600);
+      background: var(--color-bg-accent-hover);
     }
   }
 
   :root[data-theme="light"] & {
-    color: white;
+    color: var(--color-text-on-accent);
   }
 }
 
@@ -473,7 +473,7 @@ figure {
   padding: 0;
   border-radius: 50%;
   object-fit: cover;
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--color-border-accent);
   outline-offset: 2px;
 }
 
