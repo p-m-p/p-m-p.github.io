@@ -54,8 +54,9 @@ This is an Eleventy (11ty) static site generator blog built with:
 
 - Blog posts use `layouts/post.njk` layout and are tagged as "posts"
 - Posts support `draft: true` frontmatter (excluded from builds)
-- Posts can declare a `social_card:` frontmatter field pointing to an image in
-  `/img/socialcard/`
+- A post's social card is `/img/socialcard/<slug>.jpg`, which CI generates and
+  commits for published posts that don't have one. Pages without a card use
+  `home.jpg`
 - Image optimization is automatic via eleventy-img plugin
 - Syntax highlighting with copy-to-clipboard functionality
 

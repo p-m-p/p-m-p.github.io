@@ -12,7 +12,6 @@ tags:
   - typescript
   - react
 date: 2025-01-28
-social_card: custom-elements-in-a-world-of-frameworks.jpg
 ---
 
 ## An argument for custom elements

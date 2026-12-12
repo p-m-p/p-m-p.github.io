@@ -10,7 +10,6 @@ tags:
   - html
   - css
 date: 2025-06-10
-social_card: building-scrollable-tabs-with-css.jpg
 ---
 
 ## Carousel? Nah, scrollable tabs!

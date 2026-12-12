@@ -11,7 +11,6 @@ tags:
   - javascript
   - performance
 date: 2025-11-14
-social_card: shared-worker-websocket-connections.jpg
 ---
 
 ## Using a SharedWorker to share a WebSocket connection

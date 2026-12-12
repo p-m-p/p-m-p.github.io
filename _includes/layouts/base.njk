@@ -4,8 +4,8 @@ title: Phil Parsons
 {%- set pageTitle = title or metadata.title %}
 {%- set pageDescription = description or metadata.description %}
 {%- set canonicalUrl = metadata.url + page.url %}
-{%- set socialImage = metadata.url + "/img/socialcard/" + (social_card or "home.jpg") %}
 {%- set isPost = "posts" in (tags or []) %}
+{%- set socialImage = metadata.url + "/img/socialcard/" + ((page.fileSlug | socialCard) if isPost else "home.jpg") %}
 <!doctype html>
 <html lang="en-GB">
 

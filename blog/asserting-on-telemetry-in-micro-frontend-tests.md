@@ -14,7 +14,6 @@ tags:
 series:
   name: Hexagonal architecture for micro-frontends
   part: 4
-social_card: asserting-on-telemetry-in-micro-frontend-tests.jpg
 ---
 
 In [part 3](/blog/developing-and-testing-micro-frontends-in-isolation/) order

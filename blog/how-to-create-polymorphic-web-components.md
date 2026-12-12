@@ -5,7 +5,6 @@ description:
   elements. This post explores how to use a tab element within a tabbed
   navigation section with a Next.js link component.
 date: 2025-01-05
-social_card: how-to-create-polymorphic-web-components.jpg
 tags:
   - posts
   - web components

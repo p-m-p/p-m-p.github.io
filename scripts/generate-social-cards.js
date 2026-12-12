@@ -1,5 +1,5 @@
 import { launch } from "puppeteer";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import process from "node:process";
@@ -21,32 +21,15 @@ async function getPostsFromBlogDirectory() {
     const titleMatch = content.match(/^title:\s*(.+)$/m);
     if (!titleMatch) continue;
 
-    const hasSocialCard = /^social_card:/m.test(content);
-
     // Handle multi-line titles (remove quotes if present)
     let title = titleMatch[1].trim();
     if (title.startsWith('"') || title.startsWith("'")) {
       title = title.slice(1, -1);
     }
-    posts.push({ slug, title, hasSocialCard });
+    posts.push({ slug, title });
   }
 
   return posts;
-}
-
-async function addSocialCardToFrontmatter(slug) {
-  const filePath = path.join(blogDirectory, `${slug}.md`);
-  const content = await readFile(filePath, "utf8");
-
-  // Find the closing --- of frontmatter and insert social_card before it
-  const updated = content.replace(
-    /^(---\n[\s\S]*?)(---)/m,
-    (_, frontmatter, closing) =>
-      `${frontmatter}social_card: ${slug}.jpg\n${closing}`,
-  );
-
-  await writeFile(filePath, updated, "utf8");
-  console.log(`  Added social_card to ${slug}.md`);
 }
 
 async function generateCard(type, options = {}) {
@@ -296,9 +279,6 @@ if (specificSlug) {
       type: "jpeg",
       quality: 90,
     });
-    if (!post.hasSocialCard) {
-      await addSocialCardToFrontmatter(post.slug);
-    }
   } else {
     console.error(`Post not found: ${specificSlug}`);
   }
@@ -312,9 +292,6 @@ if (specificSlug) {
       type: "jpeg",
       quality: 90,
     });
-    if (!post.hasSocialCard) {
-      await addSocialCardToFrontmatter(post.slug);
-    }
   }
 } else {
   console.log("Use --all to generate all post cards, or specify a slug");

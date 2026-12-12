@@ -1,6 +1,7 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { existsSync } from "node:fs";
 import { transform } from "lightningcss";
 import { DateTime } from "luxon";
 import codeExamples, {
@@ -59,6 +60,12 @@ export default function eleventyConfig(eleventyConfig) {
     "examples/practical-web-component-reactivity-patterns/demo":
       "js/practical-web-component-reactivity-patterns",
   });
+
+  // A post's social card, named after its slug, or the home page's until CI
+  // has generated one
+  eleventyConfig.addFilter("socialCard", (slug) =>
+    existsSync(`img/socialcard/${slug}.jpg`) ? `${slug}.jpg` : "home.jpg",
+  );
 
   eleventyConfig.addFilter("htmlDateString", (dateObject) => {
     return DateTime.fromJSDate(dateObject, { zone: "utc" }).toFormat(

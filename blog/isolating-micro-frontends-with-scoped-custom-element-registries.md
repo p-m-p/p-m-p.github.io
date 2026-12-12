@@ -10,7 +10,6 @@ tags:
   - web components
   - typescript
   - architecture
-social_card: isolating-micro-frontends-with-scoped-custom-element-registries.jpg
 ---
 
 A page has one custom element registry, and an element can only be defined in it

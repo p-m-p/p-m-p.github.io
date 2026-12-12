@@ -14,7 +14,6 @@ tags:
 series:
   name: Hexagonal architecture for micro-frontends
   part: 2
-social_card: building-a-base-micro-frontend-with-ports-and-adapters.jpg
 ---
 
 In the [first post](/blog/ports-and-adapters-for-micro-frontends/) in this

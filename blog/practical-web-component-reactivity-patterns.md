@@ -11,7 +11,6 @@ tags:
   - javascript
   - html
 script: /practical-web-component-reactivity-patterns/index.js
-social_card: practical-web-component-reactivity-patterns.jpg
 ---
 
 ## Keeping HTML element attributes and properties in sync
