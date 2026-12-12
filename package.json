@@ -36,6 +36,7 @@
     "eslint-plugin-unicorn": "^80.0.0",
     "globals": "^17.0.0",
     "lightningcss": "^1.33.0",
+    "markdown-it-anchor": "^10.1.0",
     "prettier": "3.10.2",
     "prettier-plugin-jinja-template": "^2.0.0",
     "puppeteer": "^26.0.0",

@@ -39,7 +39,7 @@ layout: layouts/base.njk
             </ul>
           </div>
         </share-button>
-        <span id="share-status" class="visually-hidden" role="status"></span>
+        <span id="post-status" class="visually-hidden" role="status"></span>
       </div>
     </div>
   </header>
@@ -90,18 +90,38 @@ layout: layouts/base.njk
 <back-to-top data-scroll-behavior="smooth"></back-to-top>
 
 <script>
-  // Confirms a share with a check on the button for a moment, and tells screen
-  // readers
-  document.addEventListener("shareResult", (event) => {
-    if (event.detail.result !== "success") return;
-    const button = event.target.querySelector(".share-btn");
-    const status = document.getElementById("share-status");
-    button.dataset.shared = "";
-    status.textContent = "Shared";
+  // Confirms an action on an element for a moment, and tells screen readers
+  function confirm(element, message) {
+    const status = document.getElementById("post-status");
+    element.dataset.confirmed = "";
+    status.textContent = message;
     setTimeout(() => {
-      delete button.dataset.shared;
+      // Gives the confirmation time to animate out
+      element.dataset.confirmed = "leaving";
       status.textContent = "";
+      setTimeout(() => delete element.dataset.confirmed, 200);
     }, 2000);
+  }
+
+  document.addEventListener("shareResult", (event) => {
+    if (event.detail.result === "success") {
+      confirm(event.target.querySelector(".share-btn"), "Shared");
+    }
+  });
+
+  // Clicking a section heading copies a link to the section
+  document.querySelector(".post-content").addEventListener("click", async (event) => {
+    const link = event.target.closest(".heading-link");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    history.replaceState(null, "", link.hash);
+    try {
+      await navigator.clipboard.writeText(link.href);
+      confirm(link, "Link copied");
+    } catch {
+      // Without the clipboard, the link still goes to the section
+      location.hash = link.hash;
+    }
   });
 </script>
 

@@ -4,6 +4,7 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { existsSync } from "node:fs";
 import { transform } from "lightningcss";
 import { DateTime } from "luxon";
+import markdownItAnchor from "markdown-it-anchor";
 import codeExamples, {
   copyableCode,
 } from "@parsonic/eleventy-plugin-code-examples";
@@ -293,6 +294,17 @@ export default function eleventyConfig(eleventyConfig) {
 
   eleventyConfig.addPlugin(syntaxHighlight);
   eleventyConfig.amendLibrary("md", (mdLibrary) => {
+    // Section headings link to themselves, so a link to a section can be copied
+    mdLibrary.use(markdownItAnchor, {
+      level: [2, 3],
+      slugify: eleventyConfig.getFilter("slugify"),
+      tabIndex: false,
+      permalink: markdownItAnchor.permalink.headerLink({
+        class: "heading-link",
+        safariReaderFix: true,
+      }),
+    });
+
     const defaultRender = mdLibrary.renderer.rules.fence;
 
     mdLibrary.renderer.rules.fence = function fence(...arguments_) {

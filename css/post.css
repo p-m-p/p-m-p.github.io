@@ -56,6 +56,91 @@ html {
   }
 }
 
+/* Section headings link to themselves. A # shows on hover or focus, and a
+   check once the link is copied */
+.heading-link {
+  &,
+  &:visited,
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+  }
+
+  &:active {
+    top: 0;
+  }
+
+  &::after {
+    content: "#" / "";
+    display: inline-block;
+    color: var(--color-text-accent);
+    margin-inline-start: 0.3em;
+    opacity: 0;
+    transition: opacity 200ms;
+    /* Pops the # back in after the check */
+    animation: hash-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:focus-visible::after,
+  &[data-confirmed]::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* The same check as the share button, in place of the # */
+  &[data-confirmed]::after {
+    content: "" / "";
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    vertical-align: 0.05em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    animation: check-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &[data-confirmed="leaving"]::after {
+    animation: check-out 200ms ease-in forwards;
+  }
+}
+
+/* The same frames under two names, so the animation restarts when the # and
+   the check swap */
+@keyframes hash-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes check-out {
+  to {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading-link::after {
+    animation: none;
+  }
+}
+
 figcaption {
   font-size: 0.875rem;
   text-align: center;
@@ -328,7 +413,7 @@ figure {
   scale: 0.5;
 }
 
-.share-btn[data-shared] {
+.share-btn[data-confirmed] {
   .share-btn-arrow {
     opacity: 0;
     translate: 12px 0;
