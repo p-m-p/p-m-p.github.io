@@ -35,8 +35,6 @@
   --color-neutral-900: lch(from var(--color-neutral) 14% 5 h);
   --color-neutral-950: lch(from var(--color-neutral) 10% 4 h);
 
-  --size-0: 0;
-  --size-0-5: 0.125rem;
   --size-1: 0.25rem;
   --size-2: 0.5rem;
   --size-3: 0.75rem;
@@ -45,15 +43,10 @@
   --size-6: 1.5rem;
   --size-7: 1.75rem;
   --size-8: 2rem;
-  --size-9: 2.25rem;
-  --size-10: 2.5rem;
-  --size-11: 2.75rem;
-  --size-12: 3rem;
 
   --color-border-primary: lch(from var(--color-accent) 40% 20 h / 0.3);
   --color-border-glass: rgba(255, 255, 255, 0.1);
 
-  --color-bg-primary: var(--color-black);
   --color-bg-secondary: lch(from var(--color-neutral) 12% 4 h);
   --color-bg-glass: rgba(255, 255, 255, 0.05);
   --glass-blur: blur(12px);
@@ -195,21 +188,6 @@ a {
   padding: 0 var(--spacing-md);
 }
 
-.glass {
-  background: var(--color-bg-glass);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--color-border-glass);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-card {
-  background: var(--color-bg-glass);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--color-border-glass);
-  border-radius: 16px;
-  box-shadow: var(--glass-shadow);
-}
-
 .site-header {
   padding: var(--spacing-md) 0;
 
@@ -232,8 +210,10 @@ a {
     color: var(--color-text-primary);
   }
 
-  &:hover {
-    color: var(--color-primary-400);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-primary-400);
+    }
   }
 }
 
@@ -285,8 +265,10 @@ a {
       color: var(--color-text-secondary);
     }
 
-    &:hover {
-      color: var(--color-primary-400);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-primary-400);
+      }
     }
 
     &[aria-current] {
@@ -325,10 +307,12 @@ a {
       background 0.2s,
       color 0.2s;
 
-    &:hover {
-      transform: translateY(-2px);
-      background: var(--color-primary-500);
-      color: white;
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+        background: var(--color-primary-500);
+        color: white;
+      }
     }
   }
 
@@ -460,7 +444,6 @@ theme-switch {
   --color-border-primary: lch(from var(--color-accent) 50% 20 h / 0.3);
   --color-border-glass: rgba(0, 0, 0, 0.1);
 
-  --color-bg-primary: lch(98% 1 80);
   --color-bg-secondary: lch(95% 2 80);
   --color-bg-glass: rgba(255, 255, 255, 0.25);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
@@ -545,9 +528,11 @@ theme-switch {
     font-weight: 400;
     text-decoration: none;
 
-    &:hover {
-      border-color: var(--color-primary-600);
-      color: var(--color-primary-400);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-primary-600);
+        color: var(--color-primary-400);
+      }
     }
   }
 }

@@ -91,22 +91,13 @@
       background 0.2s,
       color 0.2s;
 
-    &:hover {
-      transform: translateY(-3px);
-      background: var(--color-primary-500);
-      color: white;
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-3px);
+        background: var(--color-primary-500);
+        color: white;
+      }
     }
-  }
-}
-
-/* Section Titles */
-.section-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin: 0 0 var(--spacing-lg);
-
-  span {
-    color: var(--color-primary-400);
   }
 }
 
@@ -196,9 +187,11 @@
       color 0.2s;
   }
 
-  &:hover svg {
-    transform: translateX(4px);
-    color: var(--color-icon-hover);
+  @media (hover: hover) {
+    &:hover svg {
+      transform: translateX(4px);
+      color: var(--color-icon-hover);
+    }
   }
 }
 
@@ -323,8 +316,10 @@
   font-weight: 600;
   text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
@@ -357,9 +352,11 @@
       color 0.2s;
   }
 
-  &:hover svg {
-    transform: translateX(4px);
-    color: var(--color-icon-hover);
+  @media (hover: hover) {
+    &:hover svg {
+      transform: translateX(4px);
+      color: var(--color-icon-hover);
+    }
   }
 }
 
@@ -398,10 +395,12 @@
     background 0.2s,
     color 0.2s;
 
-  &:hover {
-    transform: translateY(-2px);
-    background: var(--color-primary-500);
-    color: white;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      background: var(--color-primary-500);
+      color: white;
+    }
   }
 
   svg {
@@ -430,9 +429,11 @@
     border-color 0.2s,
     transform 0.2s;
 
-  &:hover {
-    border-color: var(--color-primary-600);
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-primary-600);
+      transform: translateY(-2px);
+    }
   }
 }
 
@@ -445,8 +446,10 @@
   a {
     text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 }
@@ -470,10 +473,6 @@
 
 /* Responsive */
 @media (min-width: 600px) {
-  .container {
-    padding: var(--spacing-xl);
-  }
-
   .expertise-list {
     grid-template-columns: repeat(3, 1fr);
     gap: var(--spacing-3xl);
@@ -538,10 +537,6 @@
 }
 
 @media (min-width: 1024px) {
-  .container {
-    padding: var(--spacing-2xl);
-  }
-
   .expertise,
   .experience,
   .projects,

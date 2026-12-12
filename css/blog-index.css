@@ -55,8 +55,10 @@
   a {
     text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
+    @media (hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 }
@@ -78,10 +80,6 @@
 }
 
 @media (min-width: 600px) {
-  .container {
-    padding: var(--spacing-xl);
-  }
-
   .page-header h1 {
     font-size: 3rem;
   }
@@ -92,10 +90,6 @@
 }
 
 @media (min-width: 1024px) {
-  .container {
-    padding: var(--spacing-2xl);
-  }
-
   .page-header {
     padding: calc(var(--spacing-3xl) * 1.5) 0;
     margin-bottom: var(--spacing-2xl);
