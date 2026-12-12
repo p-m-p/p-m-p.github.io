@@ -1075,24 +1075,28 @@ theme-switch {
     visibility: hidden;
   }
 
-  &:hover {
-    background: var(--color-primary-500);
-    --ts-button-color: white;
-  }
-
   &::part(icon) {
     transition:
       rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
       scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  &:hover::part(light-icon) {
-    rotate: 90deg;
-    scale: 1.15;
-  }
+  /* Touch screens keep the hover state after a tap, so only devices that
+     hover get it */
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-primary-500);
+      --ts-button-color: white;
+    }
 
-  &:hover::part(dark-icon) {
-    scale: 1.15;
+    &:hover::part(light-icon) {
+      rotate: 90deg;
+      scale: 1.15;
+    }
+
+    &:hover::part(dark-icon) {
+      scale: 1.15;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
