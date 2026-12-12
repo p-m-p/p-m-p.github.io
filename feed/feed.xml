@@ -26,7 +26,7 @@ all have to make together.&lt;/p&gt;
 remove that limit. A shadow root can have a registry of its own, so two
 micro-frontends can each define &lt;code&gt;&amp;lt;ds-button&amp;gt;&lt;/code&gt; from a different version of the
 design system.&lt;/p&gt;
-&lt;h2&gt;One registry for the page&lt;/h2&gt;
+&lt;h2 id=&quot;one-registry-for-the-page&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/#one-registry-for-the-page&quot;&gt;&lt;span&gt;One registry for the page&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;When a second micro-frontend defines an element that&#39;s already defined,
 &lt;code&gt;customElements.define&lt;/code&gt; throws. The usual workarounds each have a cost:&lt;/p&gt;
 &lt;ul&gt;
@@ -41,7 +41,7 @@ to the element has to change with each major version.&lt;/li&gt;
 micro-frontend upgrades with it. That&#39;s the coupling between teams that
 micro-frontends are meant to remove.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;A registry for each micro-frontend&lt;/h2&gt;
+&lt;h2 id=&quot;a-registry-for-each-micro-frontend&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/#a-registry-for-each-micro-frontend&quot;&gt;&lt;span&gt;A registry for each micro-frontend&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With scoped registries, each micro-frontend creates a registry, defines the
 design system&#39;s elements in it, and attaches its shadow root with that registry.
 Elements in the shadow root are looked up in the micro-frontend&#39;s registry
@@ -96,7 +96,7 @@ than the whole design system for each version on the page.&lt;/p&gt;
 element globally, a micro-frontend that renders it has to define it in its own
 registry too. That&#39;s the point of the isolation, but it means every element a
 micro-frontend renders is a dependency it declares.&lt;/p&gt;
-&lt;h2&gt;Passing the registry on&lt;/h2&gt;
+&lt;h2 id=&quot;passing-the-registry-on&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/#passing-the-registry-on&quot;&gt;&lt;span&gt;Passing the registry on&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The design system&#39;s components need a change too. A shadow root uses the global
 registry unless it&#39;s given one, and that includes the shadow roots the design
 system&#39;s own components attach.&lt;/p&gt;
@@ -150,7 +150,7 @@ template&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;innerHTML 
 with &lt;code&gt;document.importNode&lt;/code&gt; too, and at the time of writing its
 &lt;a href=&quot;https://github.com/lit/lit/pull/5246&quot;&gt;support for scoped registries&lt;/a&gt; is still
 in review.&lt;/p&gt;
-&lt;h2&gt;Rendering on the server&lt;/h2&gt;
+&lt;h2 id=&quot;rendering-on-the-server&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/#rendering-on-the-server&quot;&gt;&lt;span&gt;Rendering on the server&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;A micro-frontend rendered on the server uses declarative shadow DOM. The
 &lt;code&gt;shadowrootcustomelementregistry&lt;/code&gt; attribute marks the shadow root as one that
 gets a scoped registry, and leaves its elements undefined until it has one.&lt;/p&gt;
@@ -169,7 +169,7 @@ shadow root, which upgrades the elements already in it.&lt;/p&gt;
   &lt;span class=&quot;token function&quot;&gt;defineElements&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;registry&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;[&lt;/span&gt;Button&lt;span class=&quot;token punctuation&quot;&gt;]&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   registry&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;initialize&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;container&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;shadowRoot&lt;span class=&quot;token operator&quot;&gt;!&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;What scoping doesn&#39;t isolate&lt;/h2&gt;
+&lt;h2 id=&quot;what-scoping-doesnt-isolate&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-micro-frontends-with-scoped-custom-element-registries/#what-scoping-doesnt-isolate&quot;&gt;&lt;span&gt;What scoping doesn&#39;t isolate&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Registries isolate the elements, but not everything a design system depends on.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Design tokens:&lt;/strong&gt; CSS custom properties inherit through shadow roots. If a new
 version renames a token or changes what it means, the two versions read the same
@@ -238,7 +238,7 @@ starts for its request and to the update that shows the bid, so load testing
 shows slow rendering in order entry next to the rest of the request. In the
 harness, the same spans stay in the page, and the harness checks them against
 performance budgets after every spec.&lt;/p&gt;
-&lt;h2&gt;Everything outside the micro-frontend is a port&lt;/h2&gt;
+&lt;h2 id=&quot;everything-outside-the-micro-frontend-is-a-port&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#everything-outside-the-micro-frontend-is-a-port&quot;&gt;&lt;span&gt;Everything outside the micro-frontend is a port&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Order entry already reaches the API, notifications and the other micro-frontends
 through its port. Telemetry is no different. Order entry shouldn&#39;t import an
 OpenTelemetry SDK any more than it imports the shell&#39;s REST client.&lt;/p&gt;
@@ -246,7 +246,7 @@ OpenTelemetry SDK any more than it imports the shell&#39;s REST client.&lt;/p&gt
 spans of its own, the harness would check signals that only exist there. Order
 entry reports what it does through the port, and each host only decides where
 that goes.&lt;/p&gt;
-&lt;h2&gt;A telemetry port&lt;/h2&gt;
+&lt;h2 id=&quot;a-telemetry-port&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#a-telemetry-port&quot;&gt;&lt;span&gt;A telemetry port&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Telemetry joins the shell services every host supplies, and order entry&#39;s
 elements also get it through the port.&lt;/p&gt;
 &lt;copy-to-clipboard data-text=&quot;// micro-frontend/port.ts
@@ -493,7 +493,7 @@ next to the actions.&lt;/p&gt;
 a WebSocket instead. The service puts its trace context on the message, and the
 grid&#39;s render span links to it, so the bid&#39;s trace still leads to the row that
 shows it.&lt;/p&gt;
-&lt;h2&gt;Adapters for telemetry&lt;/h2&gt;
+&lt;h2 id=&quot;adapters-for-telemetry&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#adapters-for-telemetry&quot;&gt;&lt;span&gt;Adapters for telemetry&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The shell and the harness both run the port on OpenTelemetry, through a host
 module like part 3&#39;s services, and only differ in where the telemetry goes. The
 shell exports it to the collector with the rest of the app&#39;s.&lt;/p&gt;
@@ -576,7 +576,7 @@ OpenTelemetry at all.&lt;/p&gt;
     &lt;/figcaption&gt;
   &lt;/figure&gt;
 &lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Catching performance regressions&lt;/h2&gt;
+&lt;h2 id=&quot;catching-performance-regressions&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#catching-performance-regressions&quot;&gt;&lt;span&gt;Catching performance regressions&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The specs from part 3 don&#39;t change, and none of them assert on telemetry. They
 check what the user sees, in either tier. Telemetry is the tier&#39;s business, so a
 tier can now check what it collected once a spec has passed.&lt;/p&gt;
@@ -622,7 +622,7 @@ aren&#39;t a measure of how fast order entry is for a user. They catch the chang
 that makes a render ten times slower, not ten per cent slower.&lt;/p&gt;
 &lt;p&gt;The budgets don&#39;t replace load testing the deployed app: they make sure a major
 regression fails the build before it gets there.&lt;/p&gt;
-&lt;h2&gt;Metrics and error codes&lt;/h2&gt;
+&lt;h2 id=&quot;metrics-and-error-codes&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#metrics-and-error-codes&quot;&gt;&lt;span&gt;Metrics and error codes&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Order entry&#39;s unit tests cover the error codes. With the shell&#39;s REST client
 stubbed, they assert the whole chain: the error code on the span, the count with
 its code, and the notification the user sees.&lt;/p&gt;
@@ -650,7 +650,7 @@ agent to diagnose too: it can query the traces for a code and follow the links
 to the service that returned it. Asserting the codes in the tests keeps them
 stable, so a change to order entry&#39;s error handling can&#39;t quietly break an alert
 or a diagnosis.&lt;/p&gt;
-&lt;h2&gt;The cost&lt;/h2&gt;
+&lt;h2 id=&quot;the-cost&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#the-cost&quot;&gt;&lt;span&gt;The cost&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Telemetry behind a port isn&#39;t free:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Names become a contract.&lt;/strong&gt; Span names, attributes, counts and error codes
@@ -665,7 +665,7 @@ backend with no link to the bid.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Timing assertions need care.&lt;/strong&gt; Budgets that are too tight make flaky tests,
 and budgets that are too loose catch nothing.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;Wrapping up&lt;/h2&gt;
+&lt;h2 id=&quot;wrapping-up&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/asserting-on-telemetry-in-micro-frontend-tests/#wrapping-up&quot;&gt;&lt;span&gt;Wrapping up&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Over four parts, order entry went from a component that imported the shell to a
 micro-frontend defined by what it needs. Everything outside it is behind a port:
 the API, the shell&#39;s notifications and messages, and now telemetry. A base
@@ -695,7 +695,7 @@ touch a network, and the test harness runs the app&#39;s services against a mock
 backend. Then we&#39;ll write end-to-end specs that run against both the harness and
 the deployed app, with setup functions that let each tier use its own test data,
 and look at what that costs.&lt;/p&gt;
-&lt;h2&gt;Storybook without a backend&lt;/h2&gt;
+&lt;h2 id=&quot;storybook-without-a-backend&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/#storybook-without-a-backend&quot;&gt;&lt;span&gt;Storybook without a backend&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;In part 1 a story could only fix order entry&#39;s state. Now it can supply services
 instead, so order entry&#39;s own logic runs. A story renders order entry with
 &lt;code&gt;createMicroFrontend&lt;/code&gt; from part 2, the same factory the shell adapter uses. A
@@ -810,7 +810,7 @@ actions panel. &lt;code&gt;TickingPrice&lt;/code&gt; streams a new price every h
 useful when working on the price element in isolation.&lt;/p&gt;
 &lt;p&gt;A story can&#39;t drift from the real behaviour, because it doesn&#39;t have a copy of
 it. If &lt;code&gt;submitBid&lt;/code&gt; changes, the stories change with it.&lt;/p&gt;
-&lt;h2&gt;The test harness&lt;/h2&gt;
+&lt;h2 id=&quot;the-test-harness&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/#the-test-harness&quot;&gt;&lt;span&gt;The test harness&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The harness is a page that runs order entry on its own, with the same services
 as the app. These are the services the shell adapter defined inline in part 2,
 moved into a module of their own so the harness runs them rather than a copy.
@@ -894,7 +894,7 @@ globalThis&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;harness 
     publish&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;typeof&lt;/span&gt; publish&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Two tiers of end-to-end tests&lt;/h2&gt;
+&lt;h2 id=&quot;two-tiers-of-end-to-end-tests&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/#two-tiers-of-end-to-end-tests&quot;&gt;&lt;span&gt;Two tiers of end-to-end tests&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With a harness and a shell to run order entry in, end-to-end tests can run in
 two tiers:&lt;/p&gt;
 &lt;ul&gt;
@@ -1143,7 +1143,7 @@ test&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class
     &lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Test data in each tier&lt;/h2&gt;
+&lt;h2 id=&quot;test-data-in-each-tier&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/#test-data-in-each-tier&quot;&gt;&lt;span&gt;Test data in each tier&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Part 2 ended on the cost of keeping the test data in step between the tiers. The
 same specs run in both tiers, so their assertions have to hold against the
 mocked backend and the real one. Swapping the backend behind order entry is
@@ -1164,7 +1164,7 @@ submitting a bid.&lt;/p&gt;
 returns, and each tier&#39;s setup needs data to return. Tier 2 depends on the
 environment having an instrument it can use and an API that reports its limits,
 and a spec that needs a new kind of state needs a setup function in every tier.&lt;/p&gt;
-&lt;h2&gt;What&#39;s next&lt;/h2&gt;
+&lt;h2 id=&quot;whats-next&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/developing-and-testing-micro-frontends-in-isolation/#whats-next&quot;&gt;&lt;span&gt;What&#39;s next&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Order entry now runs in three hosts with an adapter for each, and its end-to-end
 specs run in two tiers through one driver. The trade-off is more indirection: a
 port and an adapter for every host, and &lt;code&gt;open&lt;/code&gt; and setup functions for every
@@ -1189,7 +1189,7 @@ connecting the micro-frontend to its host.&lt;/p&gt;
 app can share. It splits the port into what the elements use and what the host
 provides, and a factory does the wiring, so each micro-frontend only describes
 its own state, actions and services.&lt;/p&gt;
-&lt;h2&gt;The adapter does too much&lt;/h2&gt;
+&lt;h2 id=&quot;the-adapter-does-too-much&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#the-adapter-does-too-much&quot;&gt;&lt;span&gt;The adapter does too much&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The shell adapter from part 1 creates the store, sets &lt;code&gt;isSubmitting&lt;/code&gt; while a bid
 is in flight, calls the API, notifies the user of the outcome and updates the
 instrument when a message arrives from another micro-frontend. Only the API call
@@ -1210,7 +1210,7 @@ an adapter supplies.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;The behaviour moves into the micro-frontend, and the adapter only supplies the
 services it depends on.&lt;/p&gt;
-&lt;h2&gt;A port with two sides&lt;/h2&gt;
+&lt;h2 id=&quot;a-port-with-two-sides&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#a-port-with-two-sides&quot;&gt;&lt;span&gt;A port with two sides&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Hexagonal architecture has two kinds of port. Driving ports are for whatever
 uses the application, such as a UI or a test, and driven ports are for whatever
 the application uses, such as a database or another service. The port in part 1
@@ -1318,7 +1318,7 @@ store.&lt;/p&gt;
 to submit a bid and receive prices, and the port doesn&#39;t say how to do either.
 The shell adapter uses the shell&#39;s REST API, Storybook can return canned prices
 and the test harness points at a mocked backend.&lt;/p&gt;
-&lt;h2&gt;Defining a micro-frontend&lt;/h2&gt;
+&lt;h2 id=&quot;defining-a-micro-frontend&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#defining-a-micro-frontend&quot;&gt;&lt;span&gt;Defining a micro-frontend&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With the port split in two, the behaviour that was in the part 1 adapter can
 move into the micro-frontend. Each micro-frontend describes itself with a
 definition: the element to create, the context its elements read the port from,
@@ -1415,7 +1415,7 @@ only keeps prices for the selected instrument.&lt;/p&gt;
 &lt;p&gt;This is how order entry behaves in every host, written once. It&#39;s also plain
 TypeScript, so you can test it by calling &lt;code&gt;actions&lt;/code&gt; and &lt;code&gt;connect&lt;/code&gt; with fake
 services and a store, with no elements, DOM or host involved.&lt;/p&gt;
-&lt;h2&gt;Creating micro-frontends with a factory&lt;/h2&gt;
+&lt;h2 id=&quot;creating-micro-frontends-with-a-factory&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#creating-micro-frontends-with-a-factory&quot;&gt;&lt;span&gt;Creating micro-frontends with a factory&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The factory puts a micro-frontend&#39;s definition and an adapter together.&lt;/p&gt;
 &lt;copy-to-clipboard&gt;&lt;pre class=&quot;language-ts&quot;&gt;&lt;code class=&quot;language-ts&quot;&gt;&lt;span class=&quot;token comment&quot;&gt;// micro-frontend/create.ts&lt;/span&gt;
 &lt;span class=&quot;token keyword&quot;&gt;import&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt; ContextProvider &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;from&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;@lit/context&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
@@ -1467,7 +1467,7 @@ themselves.&lt;/p&gt;
     &lt;/figcaption&gt;
   &lt;/figure&gt;
 &lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Controllers that select state&lt;/h2&gt;
+&lt;h2 id=&quot;controllers-that-select-state&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#controllers-that-select-state&quot;&gt;&lt;span&gt;Controllers that select state&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;We wrote the part 1 controller for order entry. It requested an update whenever
 the store changed, which was fine while the form used every property in the
 state. With a live price in the state, the form would update on every tick even
@@ -1653,7 +1653,7 @@ because of things that happen outside the elements, a price service and a
 message from another micro-frontend, so the state can&#39;t live in an element.
 Keeping it in a store the micro-frontend owns means every element subscribes to
 the same state, and each one only updates for the part it shows.&lt;/p&gt;
-&lt;h2&gt;The shell adapter, again&lt;/h2&gt;
+&lt;h2 id=&quot;the-shell-adapter-again&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#the-shell-adapter-again&quot;&gt;&lt;span&gt;The shell adapter, again&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With the behaviour in the micro-frontend, the shell adapter from part 1 keeps
 only the parts that are specific to the shell.&lt;/p&gt;
 &lt;copy-to-clipboard data-text=&quot;// shell-adapter/mount-order-entry.ts
@@ -1748,7 +1748,7 @@ shell opened it with. There&#39;s no store, no context and no &lt;code&gt;isSubm
 nothing in it describes how order entry behaves. Storybook supplies its own
 services in the same way, and the test harness uses these ones against a mocked
 backend.&lt;/p&gt;
-&lt;h2&gt;What&#39;s next&lt;/h2&gt;
+&lt;h2 id=&quot;whats-next&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-a-base-micro-frontend-with-ports-and-adapters/#whats-next&quot;&gt;&lt;span&gt;What&#39;s next&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Order entry is now defined once, and an adapter only has to supply the services
 it needs. In part 3 we&#39;ll write the other two adapters. Storybook gets services
 that never touch a network, so a story can show a bid mid-submission or a
@@ -1773,7 +1773,7 @@ these micro-frontends so that teams can develop and test them in isolation.&lt;/
 runs. In this post I&#39;ll introduce the pattern with a single micro-frontend, from
 the problem it solves through to running it in the shell.&lt;/p&gt;
 &lt;!-- vale write-good.Passive = YES --&gt;
-&lt;h2&gt;The problem with micro-frontends that know where they live&lt;/h2&gt;
+&lt;h2 id=&quot;the-problem-with-micro-frontends-that-know-where-they-live&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#the-problem-with-micro-frontends-that-know-where-they-live&quot;&gt;&lt;span&gt;The problem with micro-frontends that know where they live&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;I&#39;ll use a trading app as an illustration of the concepts covered in these
 posts, but the ideas are portable to any large web app. Within it the
 micro-frontends need to interact with each other and with the shell, the app
@@ -1847,7 +1847,7 @@ rewrite the form.&lt;/p&gt;
 &lt;p&gt;With an interface defined at the edges of the micro-frontends that abstracts
 state changes coming in and actions going out, teams can develop and test them
 without the shell, and run them in more than one host.&lt;/p&gt;
-&lt;h2&gt;Hexagonal architecture in front-end terms&lt;/h2&gt;
+&lt;h2 id=&quot;hexagonal-architecture-in-front-end-terms&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#hexagonal-architecture-in-front-end-terms&quot;&gt;&lt;span&gt;Hexagonal architecture in front-end terms&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;!-- vale write-good.Passive = NO --&gt;
 &lt;p&gt;Alistair Cockburn described
 &lt;a href=&quot;https://alistair.cockburn.us/hexagonal-architecture&quot;&gt;hexagonal architecture&lt;/a&gt;,
@@ -1892,7 +1892,7 @@ meaning, it just leaves room to draw an adapter for each host.&lt;/p&gt;
     &lt;/figcaption&gt;
   &lt;/figure&gt;
 &lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Defining the port&lt;/h2&gt;
+&lt;h2 id=&quot;defining-the-port&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#defining-the-port&quot;&gt;&lt;span&gt;Defining the port&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Notifying the user and calling the API are both consequences of submitting a
 bid, and neither needs the form. If they move out to the adapter then order
 entry only needs two things from the outside: the state to render and the
@@ -1930,7 +1930,7 @@ elsewhere in the shell, and the micro-frontend subscribes to the changes.&lt;/p&
 whatever the form needs to know about it comes back through the state. If the
 form needed to show an inline error, for example, that would be another property
 on &lt;code&gt;OrderEntryState&lt;/code&gt;.&lt;/p&gt;
-&lt;h3&gt;A controller for state and actions&lt;/h3&gt;
+&lt;h3 id=&quot;a-controller-for-state-and-actions&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#a-controller-for-state-and-actions&quot;&gt;&lt;span&gt;A controller for state and actions&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The port is plain TypeScript with no dependency on Lit. To use it from the
 element, &lt;a href=&quot;https://lit.dev/docs/data/context/&quot;&gt;context&lt;/a&gt; provides the port and a
 &lt;a href=&quot;https://lit.dev/docs/composition/controllers/&quot;&gt;reactive controller&lt;/a&gt; connects it
@@ -2066,7 +2066,7 @@ export class OrderEntry extends LitElement {
 &lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;  &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h3&gt;An adapter for the shell&lt;/h3&gt;
+&lt;h3 id=&quot;an-adapter-for-the-shell&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#an-adapter-for-the-shell&quot;&gt;&lt;span&gt;An adapter for the shell&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The code we removed from &lt;code&gt;OrderEntry&lt;/code&gt; hasn&#39;t gone away, it&#39;s moved to the
 adapter for the production shell. This is the only place that knows about the
 shell&#39;s packages and the API route.&lt;/p&gt;
@@ -2144,7 +2144,7 @@ micro-frontend before mounting it.&lt;/p&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
 &lt;p&gt;The shell calls &lt;code&gt;mountOrderEntry&lt;/code&gt; with the element it has set aside for the
 micro-frontend and the micro-frontend runs as it did before.&lt;/p&gt;
-&lt;h2&gt;Why the API client belongs in the adapter&lt;/h2&gt;
+&lt;h2 id=&quot;why-the-api-client-belongs-in-the-adapter&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#why-the-api-client-belongs-in-the-adapter&quot;&gt;&lt;span&gt;Why the API client belongs in the adapter&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;In the first version of &lt;code&gt;OrderEntry&lt;/code&gt; the micro-frontend knew the API route, the
 shape of the request and which client to send it with. The shell configured that
 client with the endpoint and authentication, so the micro-frontend depended on
@@ -2169,7 +2169,7 @@ have to do anything.&lt;/p&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
 &lt;p&gt;An API client is one way of fulfilling the port, not a dependency of the
 micro-frontend.&lt;/p&gt;
-&lt;h2&gt;One micro-frontend, three hosts&lt;/h2&gt;
+&lt;h2 id=&quot;one-micro-frontend-three-hosts&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#one-micro-frontend-three-hosts&quot;&gt;&lt;span&gt;One micro-frontend, three hosts&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The same &lt;code&gt;OrderEntry&lt;/code&gt; element and controller run in each host. The only thing
 that changes is the adapter wrapped around them.&lt;/p&gt;
 &lt;ul&gt;
@@ -2184,7 +2184,7 @@ Every action and state change passes through the port, so the harness can also
 check what order entry reports, such as how long a bid takes, against
 performance budgets.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;What&#39;s next&lt;/h2&gt;
+&lt;h2 id=&quot;whats-next&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#whats-next&quot;&gt;&lt;span&gt;What&#39;s next&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Order entry is a single element, so one controller is enough to connect it to
 its port. That doesn&#39;t hold up for long though. An app has many micro-frontends,
 each with its own port, and we&#39;d end up writing the same wiring every time:
@@ -2203,7 +2203,7 @@ building them.&lt;/p&gt;
     <link href="https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/" />
     <updated>2026-03-01T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/</id>
-    <content type="html">&lt;h2&gt;The hidden cost of state updates&lt;/h2&gt;
+    <content type="html">&lt;h2 id=&quot;the-hidden-cost-of-state-updates&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#the-hidden-cost-of-state-updates&quot;&gt;&lt;span&gt;The hidden cost of state updates&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;As described in the &lt;a href=&quot;https://react.dev/learn/render-and-commit&quot;&gt;React docs&lt;/a&gt;,
 component renders happen in a three-stage process: trigger, render and commit.&lt;/p&gt;
 &lt;ul&gt;
@@ -2215,7 +2215,7 @@ update.&lt;/li&gt;
 &lt;p&gt;Most developers focus on stage 3 when discussing performance and fail to
 understand the cost of stage 2 or how the trigger in stage 1 affects app
 performance.&lt;/p&gt;
-&lt;h2&gt;A shopping list example&lt;/h2&gt;
+&lt;h2 id=&quot;a-shopping-list-example&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#a-shopping-list-example&quot;&gt;&lt;span&gt;A shopping list example&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;A simple shopping or to-do list app works well for demonstrating the hidden cost
 of state updates when app state lacks proper structure. Here, a simple hierarchy
 of components has a parent &lt;code&gt;ShoppingList&lt;/code&gt; and children &lt;code&gt;ShoppingItem&lt;/code&gt; with items
@@ -2227,7 +2227,7 @@ represented as an array of objects.&lt;/p&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;]&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
 &lt;p&gt;The list contains 100 items and a user toggles the done status of the item as
 they shop.&lt;/p&gt;
-&lt;h2&gt;Approach 1: State in the parent component&lt;/h2&gt;
+&lt;h2 id=&quot;approach-1-state-in-the-parent-component&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#approach-1-state-in-the-parent-component&quot;&gt;&lt;span&gt;Approach 1: State in the parent component&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;In this approach, the parent &lt;code&gt;ShoppingList&lt;/code&gt; component holds the done state in a
 Map and passes it down as props to the &lt;code&gt;ShoppingItem&lt;/code&gt; children. The items
 themselves come from the API and don&#39;t change. Using &lt;code&gt;useCallback&lt;/code&gt; caches the
@@ -2286,7 +2286,7 @@ toggle function between renders and &lt;code&gt;memo&lt;/code&gt; keeps the &lt;
 &lt;p&gt;This approach ticks the React performance checkboxes with &lt;code&gt;memo&lt;/code&gt; on the
 &lt;code&gt;ShoppingItem&lt;/code&gt; component to skip rendering if the item props don&#39;t change and
 &lt;code&gt;useCallback&lt;/code&gt; to cache the toggle function, so where does it fall short?&lt;/p&gt;
-&lt;h3&gt;The problem&lt;/h3&gt;
+&lt;h3 id=&quot;the-problem&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#the-problem&quot;&gt;&lt;span&gt;The problem&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;When you toggle an item, the state in the parent shopping list changes. React
 reconciles the subtree checking every &lt;code&gt;ShoppingItem&lt;/code&gt; component for prop changes.
 The DOM barely changes, but the item mapping and done state lookup happens for
@@ -2299,7 +2299,7 @@ compounds into significant performance issues.&lt;/p&gt;
     Performance trace for toggling one item with parent state
   &lt;/figcaption&gt;
 &lt;/figure&gt;
-&lt;h2&gt;Approach 2: External store with useSyncExternalStore&lt;/h2&gt;
+&lt;h2 id=&quot;approach-2-external-store-with-usesyncexternalstore&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#approach-2-external-store-with-usesyncexternalstore&quot;&gt;&lt;span&gt;Approach 2: External store with useSyncExternalStore&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Instead of pushing state down from a parent, each &lt;code&gt;ShoppingItem&lt;/code&gt; component can
 subscribe to targeted updates from an external store and only re-render when its
 specific data changes. React&#39;s &lt;code&gt;useSyncExternalStore&lt;/code&gt; provides a hook that
@@ -2394,7 +2394,7 @@ and notifies subscribers when an item changes.&lt;/p&gt;
     &lt;/span&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;/&lt;/span&gt;li&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h3&gt;The result&lt;/h3&gt;
+&lt;h3 id=&quot;the-result&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/isolating-react-component-updates-with-usesyncexternalstore/#the-result&quot;&gt;&lt;span&gt;The result&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;This approach requires more code than the parent state version, but the
 separation of concerns improves. When you toggle an item, only that specific
 &lt;code&gt;ShoppingItem&lt;/code&gt; component re-renders because only that component subscribes to
@@ -2413,7 +2413,7 @@ more efficient update process.&lt;/p&gt;
     <link href="https://philparsons.co.uk/blog/shared-worker-websocket-connections/" />
     <updated>2025-11-14T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/shared-worker-websocket-connections/</id>
-    <content type="html">&lt;h2&gt;Using a SharedWorker to share a WebSocket connection&lt;/h2&gt;
+    <content type="html">&lt;h2 id=&quot;using-a-sharedworker-to-share-a-websocket-connection&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/shared-worker-websocket-connections/#using-a-sharedworker-to-share-a-websocket-connection&quot;&gt;&lt;span&gt;Using a SharedWorker to share a WebSocket connection&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Consider an online shopping site that uses a WebSocket connection to notify
 users of events such as order updates, the number of people viewing the same
 item or the status of promotional deals. Users may typically open a few browser
@@ -2452,7 +2452,7 @@ messages from the worker when events occur.&lt;/p&gt;
     &lt;span class=&quot;token function&quot;&gt;connectSocket&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Handling client disconnects&lt;/h2&gt;
+&lt;h2 id=&quot;handling-client-disconnects&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/shared-worker-websocket-connections/#handling-client-disconnects&quot;&gt;&lt;span&gt;Handling client disconnects&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The MessagePort API doesn&#39;t provide an event for a disconnect. This means that
 if a user closes a tab, removing the associated MessagePort from the set of
 &lt;code&gt;connections&lt;/code&gt; becomes problematic.&lt;/p&gt;
@@ -2490,7 +2490,7 @@ MessagePort from the connections set.&lt;/p&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
 &lt;p&gt;This works in most cases but is not totally reliable. More on how to deal with
 that later.&lt;/p&gt;
-&lt;h2&gt;Closing the WebSocket connection on visibility change&lt;/h2&gt;
+&lt;h2 id=&quot;closing-the-websocket-connection-on-visibility-change&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/shared-worker-websocket-connections/#closing-the-websocket-connection-on-visibility-change&quot;&gt;&lt;span&gt;Closing the WebSocket connection on visibility change&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;When the tab becomes invisible, such as when the user switches to another
 website tab or minimises the browser, the WebSocket connection might become
 unnecessary. To optimise resource usage further, the client can notify the
@@ -2557,7 +2557,7 @@ addEventListener(&amp;quot;connect&amp;quot;, (event) =&amp;gt; {
 &lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;  port&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;start&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Handling dead connections that never send a disconnect&lt;/h2&gt;
+&lt;h2 id=&quot;handling-dead-connections-that-never-send-a-disconnect&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/shared-worker-websocket-connections/#handling-dead-connections-that-never-send-a-disconnect&quot;&gt;&lt;span&gt;Handling dead connections that never send a disconnect&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The &lt;code&gt;beforeunload&lt;/code&gt; event is not a totally reliable way to detect and close the
 port connection. To ensure the cleanup of closed ports from the connections set,
 a heartbeat mechanism becomes necessary. The heartbeat periodically sends a
@@ -2607,7 +2607,7 @@ message before the next ping, remove it.&lt;/p&gt;
   port&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;addEventListener&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token string&quot;&gt;&quot;message&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt; handleMessage&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   port&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;start&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Combining these strategies into SharedWorker utilities&lt;/h2&gt;
+&lt;h2 id=&quot;combining-these-strategies-into-sharedworker-utilities&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/shared-worker-websocket-connections/#combining-these-strategies-into-sharedworker-utilities&quot;&gt;&lt;span&gt;Combining these strategies into SharedWorker utilities&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The &lt;a href=&quot;https://github.com/p-m-p/shared-worker-utils&quot;&gt;shared-worker-utils&lt;/a&gt; package implements these
 strategies in small helper classes. In a SharedWorker the PortManager handles
 connection management and tracks client state, tab visibility.&lt;/p&gt;
@@ -2672,7 +2672,7 @@ in the &lt;a href=&quot;https://github.com/p-m-p/shared-worker-utils/tree/main/p
     <link href="https://philparsons.co.uk/blog/bundling-lit-design-tokens/" />
     <updated>2025-09-21T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/bundling-lit-design-tokens/</id>
-    <content type="html">&lt;h2&gt;Pipeline structure and requirements&lt;/h2&gt;
+    <content type="html">&lt;h2 id=&quot;pipeline-structure-and-requirements&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#pipeline-structure-and-requirements&quot;&gt;&lt;span&gt;Pipeline structure and requirements&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The &lt;a href=&quot;https://styledictionary.com/&quot;&gt;Style Dictionary&lt;/a&gt; build transforms styles from design
 tokens in &lt;a href=&quot;https://www.designtokens.org/tr/drafts/&quot;&gt;JSON format&lt;/a&gt; through to code for use in &lt;a href=&quot;https://lit.dev/&quot;&gt;Lit&lt;/a&gt; web
 components. The library comes with built in formats to generate tokens for
@@ -2696,7 +2696,7 @@ through to code&lt;/li&gt;
 &lt;li&gt;Integration with TypeScript tooling and IDEs to provide autocompletion&lt;/li&gt;
 &lt;li&gt;Documentation of element CSS properties in the custom element manifest&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;Design token architecture&lt;/h2&gt;
+&lt;h2 id=&quot;design-token-architecture&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#design-token-architecture&quot;&gt;&lt;span&gt;Design token architecture&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;For this example the design tokens fall into &lt;a href=&quot;https://bradfrost.com/blog/post/creating-themeable-design-systems/&quot;&gt;three tiers&lt;/a&gt;.
 The first two tiers contain primitive and semantic tokens, while the third tier
 contains component tokens. The build process bundles the first two layers into a
@@ -2745,7 +2745,7 @@ variables using output references, the generated output looks like this:&lt;/p&g
   &lt;span class=&quot;token property&quot;&gt;--theme-color-primary-background&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token function&quot;&gt;var&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;--color-brand-green&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token property&quot;&gt;--button-primary-background&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token function&quot;&gt;var&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;--theme-color-primary-background&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Isolating component tokens&lt;/h2&gt;
+&lt;h2 id=&quot;isolating-component-tokens&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#isolating-component-tokens&quot;&gt;&lt;span&gt;Isolating component tokens&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Isolating the component tokens means they only get bundled or loaded when using
 that component within an app. While tools exist to remove unused CSS during the
 bundling phase, keeping component styles local to their module or package helps
@@ -2779,7 +2779,7 @@ file:&lt;/p&gt;
     &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Applying tokens to components&lt;/h2&gt;
+&lt;h2 id=&quot;applying-tokens-to-components&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#applying-tokens-to-components&quot;&gt;&lt;span&gt;Applying tokens to components&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Lit recommends &lt;a href=&quot;https://lit.dev/docs/components/styles/&quot;&gt;using the static style prop&lt;/a&gt; for component styles to
 achieve the best performance. Generating properties in CSS format doesn&#39;t align
 with this recommendation and lacks a strong link between the token and the
@@ -2909,7 +2909,7 @@ app root.&lt;/p&gt;
 &lt;/span&gt;&lt;span class=&quot;token unchanged language-css&quot;&gt;&lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;  &lt;span class=&quot;token property&quot;&gt;--button-primary-background&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; red&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token prefix unchanged&quot;&gt; &lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Using the light-dark function for colour schemes&lt;/h2&gt;
+&lt;h2 id=&quot;using-the-light-dark-function-for-colour-schemes&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#using-the-light-dark-function-for-colour-schemes&quot;&gt;&lt;span&gt;Using the light-dark function for colour schemes&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;To create light and dark themes, each token requires two different values. A few
 approaches exist to structure tokens for different colour schemes, but currently
 no standardised approach exists in the &lt;a href=&quot;https://www.designtokens.org/tr/drafts/&quot;&gt;token specification&lt;/a&gt; or Style
@@ -3001,14 +3001,14 @@ sheet.&lt;/p&gt;
 &lt;span class=&quot;token keyword&quot;&gt;await&lt;/span&gt; fs&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;writeFile&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token string&quot;&gt;&quot;dist/variables.css&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt; content&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;utf8&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
 &lt;p&gt;Applying a similar approach to the ECMAScript files for each component results
 in a single set of exports that works for both colour schemes.&lt;/p&gt;
-&lt;h2&gt;Build failures deliver fast feedback&lt;/h2&gt;
+&lt;h2 id=&quot;build-failures-deliver-fast-feedback&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#build-failures-deliver-fast-feedback&quot;&gt;&lt;span&gt;Build failures deliver fast feedback&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Feedback from &lt;a href=&quot;https://www.browserstack.com/percy/visual-regression-testing&quot;&gt;visual regression testing&lt;/a&gt; requires more time,
 tooling, and potential cost overhead than build pipeline failures that deliver
 more immediate feedback to developers.&lt;/p&gt;
 &lt;p&gt;This approach provides fast feedback and offers other benefits, such as
 flexibility in property naming (including changing the token prefix) and
 preventing unused or unimplemented variables from accumulating in the codebase.&lt;/p&gt;
-&lt;h2&gt;Automating CSS property documentation&lt;/h2&gt;
+&lt;h2 id=&quot;automating-css-property-documentation&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/bundling-lit-design-tokens/#automating-css-property-documentation&quot;&gt;&lt;span&gt;Automating CSS property documentation&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;The &lt;a href=&quot;https://custom-elements-manifest.open-wc.org/analyzer/getting-started/&quot;&gt;custom elements manifest&lt;/a&gt; analyzer generates component documentation
 using a framework plugin for Lit. To include CSS properties in the documentation
 requires &lt;code&gt;@cssproperty&lt;/code&gt; JS Doc tags for each property but instead of adding
@@ -3081,7 +3081,7 @@ component.&lt;/p&gt;
     <link href="https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/" />
     <updated>2025-06-10T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/</id>
-    <content type="html">&lt;h2&gt;Carousel? Nah, scrollable tabs!&lt;/h2&gt;
+    <content type="html">&lt;h2 id=&quot;carousel-nah-scrollable-tabs&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#carousel-nah-scrollable-tabs&quot;&gt;&lt;span&gt;Carousel? Nah, scrollable tabs!&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Recent examples of new experimental scroll features in the CSS &lt;a href=&quot;https://drafts.csswg.org/css-overflow-5/&quot;&gt;overflow
 module&lt;/a&gt; use the Carousel pattern as a demonstration. &lt;a href=&quot;https://developer.chrome.com/blog/carousels-with-css&quot;&gt;This
 post&lt;/a&gt; by Adam Argyle provides an in-depth explanation of the
@@ -3096,7 +3096,7 @@ have a native solution but we can at least ditch a good amount of JavaScript.&lt
 &lt;p&gt;Using the &lt;a href=&quot;https://mui.com/material-ui/react-tabs/#scrollable-tabs&quot;&gt;Scrollable Tabs&lt;/a&gt; Material Design component as an
 reference, we&#39;ll attempt to replicate the functionality with minimal JavaScript
 and explore some new and experimental CSS features that make it possible.&lt;/p&gt;
-&lt;h2&gt;Removing the horizontal scroll bar&lt;/h2&gt;
+&lt;h2 id=&quot;removing-the-horizontal-scroll-bar&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#removing-the-horizontal-scroll-bar&quot;&gt;&lt;span&gt;Removing the horizontal scroll bar&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;To start, we will create a basic tabs structure using flex box to align them
 with a horizontal overflow. When the list of tab buttons exceeds the available
 space they overflow and show a horizontal scroll bar.&lt;/p&gt;
@@ -3123,7 +3123,7 @@ space they overflow and show a horizontal scroll bar.&lt;/p&gt;
   &lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;&lt;/span&gt;button&lt;/span&gt; &lt;span class=&quot;token attr-name&quot;&gt;role&lt;/span&gt;&lt;span class=&quot;token attr-value&quot;&gt;&lt;span class=&quot;token punctuation attr-equals&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&quot;&lt;/span&gt;tab&lt;span class=&quot;token punctuation&quot;&gt;&quot;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;Tab nine&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;/&lt;/span&gt;button&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;
   &lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;&lt;/span&gt;button&lt;/span&gt; &lt;span class=&quot;token attr-name&quot;&gt;role&lt;/span&gt;&lt;span class=&quot;token attr-value&quot;&gt;&lt;span class=&quot;token punctuation attr-equals&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&quot;&lt;/span&gt;tab&lt;span class=&quot;token punctuation&quot;&gt;&quot;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;Tab ten&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;/&lt;/span&gt;button&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;/&lt;/span&gt;div&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Adding buttons to control scrolling&lt;/h2&gt;
+&lt;h2 id=&quot;adding-buttons-to-control-scrolling&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#adding-buttons-to-control-scrolling&quot;&gt;&lt;span&gt;Adding buttons to control scrolling&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Removing the scroll bar works okay on touch devices but for users with a mouse
 we need to add next and previous buttons.&lt;/p&gt;
 &lt;p&gt;The &lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/CSS/::scroll-button&quot;&gt;scroll-button&lt;/a&gt; psuedo-elements handle this for us. To add
@@ -3146,7 +3146,7 @@ style button states in the usual way.&lt;/p&gt;
 &lt;span class=&quot;token selector&quot;&gt;.tablist::scroll-button(*):hover&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
   &lt;span class=&quot;token property&quot;&gt;color&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token function&quot;&gt;rbg&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;0 0 0 / 95%&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Positioning the scroll buttons with anchor positioning&lt;/h2&gt;
+&lt;h2 id=&quot;positioning-the-scroll-buttons-with-anchor-positioning&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#positioning-the-scroll-buttons-with-anchor-positioning&quot;&gt;&lt;span&gt;Positioning the scroll buttons with anchor positioning&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;To position the scroll buttons to the start and end of the tab list we use
 &lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning&quot;&gt;anchor positioning&lt;/a&gt;. This allows us to align the buttons to
 the containing box of the tab list, outside of the content overflow.&lt;/p&gt;
@@ -3174,14 +3174,14 @@ anchor also helps us to centre-align the buttons with the tabs.&lt;/p&gt;
     &lt;span class=&quot;token property&quot;&gt;right&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token function&quot;&gt;anchor&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;end&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Animating the scroll behaviour&lt;/h2&gt;
+&lt;h2 id=&quot;animating-the-scroll-behaviour&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#animating-the-scroll-behaviour&quot;&gt;&lt;span&gt;Animating the scroll behaviour&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Clicking the scroll buttons jumps the tab list to the next position instantly.
 To animate the scroll we set the &lt;a href=&quot;https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior&quot;&gt;scroll-behavior&lt;/a&gt; property
 with a value of &lt;code&gt;smooth&lt;/code&gt; to add a smooth transition to the next set of tabs.&lt;/p&gt;
 &lt;copy-to-clipboard&gt;&lt;pre class=&quot;language-css&quot;&gt;&lt;code class=&quot;language-css&quot;&gt;&lt;span class=&quot;token selector&quot;&gt;.tablist&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
   &lt;span class=&quot;token property&quot;&gt;scroll-behavior&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;:&lt;/span&gt; smooth&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h2&gt;Putting it together, with a sprinkling of JavaScript&lt;/h2&gt;
+&lt;h2 id=&quot;putting-it-together-with-a-sprinkling-of-javascript&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/building-scrollable-tabs-with-css/#putting-it-together-with-a-sprinkling-of-javascript&quot;&gt;&lt;span&gt;Putting it together, with a sprinkling of JavaScript&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;When we put this all together we have a working set of scrollable tabs in less
 than 20 lines of CSS! We need a small amount of JavaScript to handle tab
 selection for the demo and to enable keyboard navigation. We create the animated
@@ -3389,7 +3389,7 @@ document.addEventListener(&#39;DOMContentLoaded&#39;, () =&gt; {
     <link href="https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/" />
     <updated>2025-04-27T00:00:00Z</updated>
     <id>https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/</id>
-    <content type="html">&lt;h2&gt;A shared benefit of TDD and AI assisted development&lt;/h2&gt;
+    <content type="html">&lt;h2 id=&quot;a-shared-benefit-of-tdd-and-ai-assisted-development&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#a-shared-benefit-of-tdd-and-ai-assisted-development&quot;&gt;&lt;span&gt;A shared benefit of TDD and AI assisted development&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With a traditional software development process like Test-Driven Development
 (TDD), instead of writing code first, we write tests that define the expected
 behaviour. A common approach for TDD named &lt;a href=&quot;https://www.jamesshore.com/v2/blog/2005/red-green-refactor&quot;&gt;Red → Green →
@@ -3407,7 +3407,7 @@ value comes from breaking down and delivering requirements in small increments.
 When generating code with AI we front-load the development process in a similar
 way by providing enough context and implementation detail in a prompt, a
 &lt;a href=&quot;https://andrewships.substack.com/p/prompt-driven-development&quot;&gt;Prompt-Driven Development&lt;/a&gt; workflow (PDD).&lt;/p&gt;
-&lt;h2&gt;A Comparison of TDD and PDD&lt;/h2&gt;
+&lt;h2 id=&quot;a-comparison-of-tdd-and-pdd&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#a-comparison-of-tdd-and-pdd&quot;&gt;&lt;span&gt;A Comparison of TDD and PDD&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Let&#39;s compare the process of adding a new function, using both TDD and PDD, from
 the following technical specification.&lt;/p&gt;
 &lt;blockquote&gt;
@@ -3416,7 +3416,7 @@ the module on first call and return the initialised module on repeat calls.
 The function should return a new function that returns the initialised module
 when called.&lt;/p&gt;
 &lt;/blockquote&gt;
-&lt;h3&gt;Writing tests and code with TDD&lt;/h3&gt;
+&lt;h3 id=&quot;writing-tests-and-code-with-tdd&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#writing-tests-and-code-with-tdd&quot;&gt;&lt;span&gt;Writing tests and code with TDD&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;With TDD we analyze the specification before creating the minimal code structure
 so that we can outline tests that define and assert the core functionality we
 intend to add in this iteration, the Red stage.&lt;/p&gt;
@@ -3464,7 +3464,7 @@ move from Red to Green.&lt;/p&gt;
 code reuse and readability. The example uses TypeScript so we&#39;d define some
 proper generic types for the module initialisation parameter and returned
 function here.&lt;/p&gt;
-&lt;h3&gt;Generating tests and code with PDD&lt;/h3&gt;
+&lt;h3 id=&quot;generating-tests-and-code-with-pdd&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#generating-tests-and-code-with-pdd&quot;&gt;&lt;span&gt;Generating tests and code with PDD&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;To generate the function and tests with AI we follow a similar process but focus
 first on the prompt rather than add any code or tests. Using an AI chat
 interface, &lt;a href=&quot;https://www.anthropic.com/claude&quot;&gt;Claude&lt;/a&gt; here, we provide the high level specification and
@@ -3525,12 +3525,12 @@ some context here to match existing standards.&lt;/p&gt;
     &lt;span class=&quot;token function&quot;&gt;expect&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;thirdResult&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;toEqual&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt; data&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;test&quot;&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/copy-to-clipboard&gt;
-&lt;h3&gt;Refactoring in both workflows&lt;/h3&gt;
+&lt;h3 id=&quot;refactoring-in-both-workflows&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#refactoring-in-both-workflows&quot;&gt;&lt;span&gt;Refactoring in both workflows&lt;/span&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;In both of the code examples we reached the green stage with tests that pass so
 can now start the refactoring process. It doesn&#39;t matter if we refactor with
 manual edits or code generation but we shouldn&#39;t need to touch the tests in
 either workflow unless for anything other than correction.&lt;/p&gt;
-&lt;h2&gt;Prompt → Generate → Refactor&lt;/h2&gt;
+&lt;h2 id=&quot;prompt-generate-refactor&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/the-relevance-of-tdd-in-an-ai-workflow/#prompt-generate-refactor&quot;&gt;&lt;span&gt;Prompt → Generate → Refactor&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;With AI code generation we document our thought process and design in the
 prompt. Due to the speed of development with AI the need to write tests first
 becomes less relevant but the iterative process of making changes in small, well
