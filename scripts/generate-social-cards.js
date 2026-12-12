@@ -243,6 +243,20 @@ async function generateCard(type, options = {}) {
   await page.setViewport({ width: 1200, height: 630 });
   await page.setContent(html, { waitUntil: "domcontentloaded" });
   await page.evaluateHandle("document.fonts.ready");
+
+  // Shrink a long post title until the author fits on the card
+  const title = await page.$(".post-title");
+  const footer = await page.$(".post-footer");
+  // 6rem, the largest size the title's clamp gives on the card
+  let size = 96;
+  while (title) {
+    const { y, height } = await footer.boundingBox();
+    if (y + height <= 630) break;
+    size -= 4;
+    await title.evaluate((element, fontSize) => {
+      element.style.fontSize = `${fontSize}px`;
+    }, size);
+  }
 }
 
 const arguments_ = process.argv.slice(2);
