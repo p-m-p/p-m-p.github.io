@@ -10,6 +10,8 @@ tags:
   - web components
   - javascript
   - html
+  - css
+  - performance
 ---
 
 ## What is FOUC and how does it apply to web components?

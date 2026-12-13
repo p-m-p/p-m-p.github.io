@@ -5,6 +5,10 @@ description:
   generation? Let's look at the concept of Prompt-Driven Development (PDD),
   where we guide AI by applying the principles of TDD.
 date: 2025-04-27
+tags:
+  - testing
+  - ai
+  - typescript
 ---
 
 ## A shared benefit of TDD and AI assisted development

@@ -5,6 +5,10 @@ description:
   half the story. The real cost often lies in reconciliation—React checking
   every component for changes even when they don't re-render.
 date: 2026-03-01
+tags:
+  - react
+  - performance
+  - javascript
 ---
 
 ## The hidden cost of state updates

@@ -6,7 +6,6 @@ description:
   ESM only exports there are a few things to consider.
 tags:
   - posts
-  - web
   - nodejs
   - typescript
 date: 2024-10-27

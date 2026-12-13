@@ -11,6 +11,7 @@ tags:
   - lit
   - typescript
   - architecture
+  - testing
 series:
   name: Hexagonal architecture for micro-frontends
   part: 3
