@@ -8,7 +8,7 @@ Falls back to cached data if API is unavailable
 import {
   USERNAME,
   projectDefinitions,
-  fetchRepositoryData as fetchRepositoryData,
+  fetchRepositoryData,
 } from "./projects-config.js";
 
 // Fallback data in case GitHub API is unavailable

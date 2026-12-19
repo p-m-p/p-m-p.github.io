@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
   projectDefinitions,
-  fetchRepositoryData as fetchRepositoryData,
+  fetchRepositoryData,
 } from "../_data/projects-config.js";
 
 const __filename = fileURLToPath(import.meta.url);

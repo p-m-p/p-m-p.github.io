@@ -8,8 +8,9 @@ code in this repository.
 - `pnpm run dev` - Start development server with live reload
 - `pnpm run build` - Build the site for production (runs clean first)
 - `pnpm run clean` - Remove the `_site` directory
-- `pnpm run format` - Format code with Prettier
-- `pnpm run lint` - Lint JavaScript files with ESLint
+- `pnpm run format` - Format code with Oxfmt, through Vite+ (`vp fmt`)
+- `pnpm run lint` - Lint JavaScript and TypeScript with Oxlint, through Vite+
+  (`vp lint`)
 - `pnpm run lint:fix` - Lint and auto-fix JavaScript files
 - `pnpm test` - Type-check and test the code examples in `/examples`
 - `vale --no-global --minAlertLevel=error blog` - Check prose with the
@@ -37,16 +38,17 @@ This is an Eleventy (11ty) static site generator blog built with:
   share a name. `{% exampleDiff "<from>", "<to>", "<region>" %}` shows a sample
   as a diff from an earlier one, for code that builds on a previous sample. Live
   demos that a post loads with `script:` in its front matter live in a `demo`
-  folder, which `.eleventy.js` copies to `/js/<post-slug>/`. ESLint lints the
-  JavaScript and TypeScript samples and Prettier formats them all. Folders with
-  a `package.json` are pnpm workspace packages that `pnpm test` type-checks and
+  folder, which `.eleventy.js` copies to `/js/<post-slug>/`. Oxlint lints the
+  JavaScript and TypeScript samples and Oxfmt formats them all. Folders with a
+  `package.json` are pnpm workspace packages that `pnpm test` type-checks and
   tests
 - **Output**: Generated site in `/_site/` directory
 
 ### Key Files
 
 - `.eleventy.js` - Main Eleventy configuration with plugins and filters
-- `eslint.config.js` - ESLint flat config with import and unicorn plugins
+- `vite.config.ts` - Vite+ config, with the Oxlint (`lint`) and Oxfmt (`fmt`)
+  settings
 - `_data/eleventyDataSchema.js` - Zod validation for frontmatter data
 - `blog/blog.11tydata.js` - Directory data for blog posts (sets layout and tags)
 
@@ -66,7 +68,7 @@ This is an Eleventy (11ty) static site generator blog built with:
 - `@11ty/eleventy-plugin-rss` - RSS/Atom feed generation
 - `@11ty/eleventy-plugin-syntaxhighlight` - Code syntax highlighting
 - `@parsonic/eleventy-plugin-code-examples` - The `example` and `exampleDiff`
-  shortcodes, with a filter that hides ESLint directives
+  shortcodes, with a filter that hides lint directives
 
 ## Package Manager
 
