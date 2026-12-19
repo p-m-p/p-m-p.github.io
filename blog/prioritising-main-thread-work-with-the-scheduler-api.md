@@ -1,11 +1,10 @@
 ---
 title: Prioritising main thread work with the Scheduler API
 description:
-  Everything on a page shares the browser's main thread. The Scheduler API lets
-  a page put what the user is waiting for first, by yielding to them, giving its
-  work a priority, and cancelling work that's out of date.
-date: 2026-12-15
-draft: true
+  The Scheduler API lets a page put what the user is waiting for first, by
+  breaking up long tasks, giving work a priority, and cancelling work that's out
+  of date.
+date: 2026-12-19
 tags:
   - posts
   - performance
@@ -23,25 +22,30 @@ person using the page can't. The [Prioritized Task Scheduling
 API][scheduling-api] lets a page tell the browser, with `scheduler.yield()`,
 `scheduler.postTask()` and `TaskController`.
 
-In a trading app, a profit and loss (P&L) report
-[micro-frontend](/blog/ports-and-adapters-for-micro-frontends/) might convert,
-group and total thousands of trades whenever someone changes how it's displayed,
-then render the results as a chart and a grid.
+This matters most on pages that work through a lot of data. Take a profit and
+loss (P&L) report in a trading app, built as a
+[micro-frontend](/blog/ports-and-adapters-for-micro-frontends/). When someone
+changes how the report is grouped, or the currency it's shown in, it converts,
+groups and totals thousands of trades, then renders the results as a chart and a
+grid. They expect to see the new report straight away, and the rest of the page
+to keep responding while it renders.
 
 ## Yielding to the browser
 
-A task can't be interrupted, so the browser can't paint or respond to input
-while it runs. [Interaction to Next Paint][inp] (INP) measures how long an
-interaction waits for the next frame the browser paints.
+Converting, grouping and totalling the trades doesn't need the page, so the
+report runs it in a worker, off the main thread. Rendering can't move, though.
+The chart and the grid both have to be rendered on the main thread, and
+rendering them in one task holds up painting and input until both are done.
+Anything someone does in the meantime, like choosing another option or entering
+an order elsewhere in the app, waits for the render to finish. [Interaction to
+Next Paint][inp] (INP) measures that wait, from the interaction to the next
+frame the browser paints.
 
-The report asks a worker for the updated data, so working it out doesn't block
-the main thread. Rendering the chart and the grid has to happen on the main
-thread, and rendering both in one task holds up painting and input until both
-are done.
-
-[`scheduler.yield()`][yield] ends the current task and continues the rest of the
-function in a new one. Yielding between the chart and the grid lets the browser
-handle input and paint the chart before the grid renders.
+Splitting the render into smaller tasks gives the browser a chance to respond in
+between. [`scheduler.yield()`][yield] does that, ending the current task and
+continuing the rest of the function in a new one. Calling it once the chart has
+rendered lets the browser handle any waiting input and paint the chart before
+the grid renders.
 
 {% example "prioritising-main-thread-work-with-the-scheduler-api/01-yielding-to-the-browser.js", "report" %}
 
@@ -50,6 +54,10 @@ joining the back of the queue, so the grid doesn't fall behind other work.
 
 ## Giving work a priority
 
+Not everything the report does is for the person looking at it. It also records
+which options people choose, so its developers can see how it's used. Nobody is
+waiting for that, so it shouldn't compete with rendering the report.
+
 [`scheduler.postTask()`][post-task] runs a task with one of three priorities:
 
 - **`user-blocking`:** work the user is waiting for before they can carry on
@@ -57,37 +65,48 @@ joining the back of the queue, so the grid doesn't fall behind other work.
   the default
 - **`background`:** work nobody is waiting for, like telemetry
 
+Recording the options is background work, so the report posts it as a background
+task. The browser runs it after more important work, like rendering the report.
+
 {% example "prioritising-main-thread-work-with-the-scheduler-api/02-giving-work-a-priority.js", "priority" %}
 
 A task's priority carries on through `scheduler.yield()`, so a background task
 that yields stays in the background.
 
-## Cancelling work and changing its priority
+Some work's priority changes while it waits or runs. While someone is entering
+an order, getting it in matters more than the report, so the report's render can
+drop to background until they're done.
 
-[`TaskController`][task-controller] gives posted tasks a signal, to abort them
-or change their priority while they wait or run.
+[`TaskController`][task-controller] gives posted tasks a [signal][task-signal]
+that can change their priority. When focus moves into the order entry form, the
+report drops its render's priority to background, and raises it again when focus
+leaves the form, including for a render that's already running.
 
-Choosing another option before the report has rendered makes it out of date.
-Aborting the render stops it at its next yield. If the worker's data for the
-earlier options arrives after that, its render never starts.
+{% exampleDiff "prioritising-main-thread-work-with-the-scheduler-api/01-yielding-to-the-browser.js", "prioritising-main-thread-work-with-the-scheduler-api/03-changing-priority.js", "report" %}
 
-{% exampleDiff "prioritising-main-thread-work-with-the-scheduler-api/01-yielding-to-the-browser.js", "prioritising-main-thread-work-with-the-scheduler-api/03-cancelling-and-changing-priority.js", "report" %}
+The signal fires a `prioritychange` event whenever its priority changes. The
+report listens for it to show that it's still loading while its render waits in
+the background, and stops listening once it has rendered.
 
-While the tab is hidden, nobody can see the report, so it renders in the
-background. Switching back to the tab raises its priority, including for a
-render that's already running.
+{% exampleDiff "prioritising-main-thread-work-with-the-scheduler-api/03-changing-priority.js", "prioritising-main-thread-work-with-the-scheduler-api/04-showing-priority-changes.js", "report" %}
+
+## Cancelling out-of-date work
+
+A report like this can end up rendering work nobody needs. Someone might change
+the grouping, or the currency, before the report for their previous change has
+rendered. By then that report is out of date, and rendering it only delays the
+one they want.
+
+The same controller can abort its tasks. Aborting the out-of-date render stops
+it at its next yield, and if the worker's data for the earlier options arrives
+later, its render never starts.
+
+{% exampleDiff "prioritising-main-thread-work-with-the-scheduler-api/04-showing-priority-changes.js", "prioritising-main-thread-work-with-the-scheduler-api/05-cancelling-out-of-date-work.js", "report" %}
 
 ## Browser support
 
-Chrome and Edge support `scheduler.postTask()` and `TaskController` from version
-94, and `scheduler.yield()` from version 129. Firefox supports all three from
-version 142. Safari supports none of them yet.
-
-Without the API, `setTimeout` still lets input run, but nothing has a priority
-or can be aborted. Browsers also wait at least 4ms before running nested
-timeouts, so yielding often with `setTimeout` slows the work down.
-
-{% example "prioritising-main-thread-work-with-the-scheduler-api/04-browser-support.js", "fallback" %}
+Chrome, Edge and Firefox support the Scheduler API, but Safari doesn't yet. MDN
+has the [details of which versions support what][browser-support].
 
 [scheduling-api]:
   https://developer.mozilla.org/en-US/docs/Web/API/Prioritized_Task_Scheduling_API
@@ -96,3 +115,6 @@ timeouts, so yielding often with `setTimeout` slows the work down.
 [post-task]: https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask
 [task-controller]:
   https://developer.mozilla.org/en-US/docs/Web/API/TaskController
+[task-signal]: https://developer.mozilla.org/en-US/docs/Web/API/TaskSignal
+[browser-support]:
+  https://developer.mozilla.org/en-US/docs/Web/API/Prioritized_Task_Scheduling_API#browser_compatibility

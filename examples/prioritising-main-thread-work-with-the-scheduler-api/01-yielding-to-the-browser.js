@@ -24,10 +24,8 @@ options.addEventListener("change", async (event) => {
   const { groupBy, currency } = Object.fromEntries(
     new FormData(event.currentTarget),
   );
-  report.ariaBusy = "true";
   const rows = await worker.build({ groupBy, currency });
   await renderReport(rows);
-  report.ariaBusy = "false";
 });
 
 async function renderReport(rows) {
