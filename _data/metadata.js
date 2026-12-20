@@ -7,4 +7,5 @@ export default {
   jobTitle: "Principal Engineer",
   github: "https://github.com/p-m-p",
   linkedIn: "https://linkedin.com/in/phil-parsons-webdev",
+  bluesky: "https://bsky.app/profile/pmparsons.bsky.social",
 };

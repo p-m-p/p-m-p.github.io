@@ -86,7 +86,7 @@ export default function eleventyConfig(eleventyConfig) {
         name: site.title,
         url: `${site.url}/`,
         jobTitle: site.jobTitle,
-        sameAs: [site.github, site.linkedIn],
+        sameAs: [site.github, site.linkedIn, site.bluesky],
       };
       const url = site.url + page.url;
       let data = { "@type": "WebPage", url, name: title, description };
