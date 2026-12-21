@@ -20,7 +20,7 @@ them, or they carry on running for an element nobody can see.
 Take a price ticker in a trading app. It shows the latest price for an
 instrument, streamed over a WebSocket. Prices can arrive faster than the screen
 updates, so it renders only the latest one, once a frame. It also shows the
-price as stale while the connection is down.
+price as stale while the network is offline.
 
 ## Cleaning up on disconnect
 

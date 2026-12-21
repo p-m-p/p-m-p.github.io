@@ -34,7 +34,7 @@ class PriceTicker extends HTMLElement {
       this.#frame = undefined;
     });
 
-    // Shows the price as stale while the connection is down
+    // Shows the price as stale while the network is offline
     const { signal } = this.#resources.adopt(
       new AbortController(),
       (listeners) => listeners.abort(),
