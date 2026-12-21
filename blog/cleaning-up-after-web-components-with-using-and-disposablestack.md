@@ -68,8 +68,8 @@ unsubscribe, the ticker can add it to the stack with [`use()`][use].
 
 If subscribing throws, the window listeners added before it stay until the
 element is removed, because only `disconnectedCallback` disposes the stack.
-Until then, the ticker is half set up, listening for a connection it has no
-prices to show for.
+Until then, the ticker is half set up, watching the network for a price feed it
+never subscribed to.
 
 A [`using`][using] declaration disposes its value when the block it's declared
 in exits, whether it returns or throws. The ticker declares its stack with
