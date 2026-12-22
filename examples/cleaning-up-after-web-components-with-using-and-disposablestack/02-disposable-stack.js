@@ -1,12 +1,4 @@
 // #region ticker
-function render(element, { price }) {
-  element.textContent = price.toFixed(2);
-}
-
-function showStale(element, isStale) {
-  element.toggleAttribute("stale", isStale);
-}
-
 const prices = {
   subscribe(instrumentId, onTick) {
     const socket = new WebSocket(`wss://prices.example.com/${instrumentId}`);
@@ -35,8 +27,16 @@ class PriceTicker extends HTMLElement {
       new AbortController(),
       (listeners) => listeners.abort(),
     );
-    window.addEventListener("offline", () => showStale(this, true), { signal });
-    window.addEventListener("online", () => showStale(this, false), { signal });
+    window.addEventListener(
+      "offline",
+      () => this.toggleAttribute("stale", true),
+      { signal },
+    );
+    window.addEventListener(
+      "online",
+      () => this.toggleAttribute("stale", false),
+      { signal },
+    );
 
     this.#resources.defer(
       prices.subscribe(this.getAttribute("instrument"), (tick) =>
@@ -55,7 +55,7 @@ class PriceTicker extends HTMLElement {
     this.#latest = tick;
     this.#frame ??= requestAnimationFrame(() => {
       this.#frame = undefined;
-      render(this, this.#latest);
+      this.textContent = this.#latest.price.toFixed(2);
     });
   }
 }
