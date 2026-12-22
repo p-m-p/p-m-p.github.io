@@ -4,8 +4,7 @@ description:
   Custom elements that subscribe, listen and schedule work have to undo all of
   it when they're removed. DisposableStack, disposable resources and using make
   that cleanup part of setup, even when setup fails partway.
-date: 2026-12-20
-draft: true
+date: 2026-12-22
 tags:
   - posts
   - web components
