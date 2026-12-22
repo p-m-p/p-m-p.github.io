@@ -1,3 +1,4 @@
+// #region ticker
 function render(element, { price }) {
   element.textContent = price.toFixed(2);
 }
@@ -6,7 +7,6 @@ function showStale(element, isStale) {
   element.toggleAttribute("stale", isStale);
 }
 
-// #region ticker
 const prices = {
   subscribe(instrumentId, onTick) {
     const socket = new WebSocket(`wss://prices.example.com/${instrumentId}`);
