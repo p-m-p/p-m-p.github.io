@@ -129,15 +129,7 @@ price as stale while the network is offline.</p>
 <p>The usual place to let go is <code>disconnectedCallback</code>. Every resource the element
 sets up in <code>connectedCallback</code> gets a field, so <code>disconnectedCallback</code> can find
 it again and clean it up.</p>
-<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">function</span> <span class="token function">render</span><span class="token punctuation">(</span><span class="token parameter">element<span class="token punctuation">,</span> <span class="token punctuation">{</span> price <span class="token punctuation">}</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  element<span class="token punctuation">.</span>textContent <span class="token operator">=</span> price<span class="token punctuation">.</span><span class="token function">toFixed</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
-
-<span class="token keyword">function</span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token parameter">element<span class="token punctuation">,</span> isStale</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-  element<span class="token punctuation">.</span><span class="token function">toggleAttribute</span><span class="token punctuation">(</span><span class="token string">"stale"</span><span class="token punctuation">,</span> isStale<span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
-
-<span class="token keyword">const</span> prices <span class="token operator">=</span> <span class="token punctuation">{</span>
+<copy-to-clipboard><pre class="language-js"><code class="language-js"><span class="token keyword">const</span> prices <span class="token operator">=</span> <span class="token punctuation">{</span>
   <span class="token function">subscribe</span><span class="token punctuation">(</span><span class="token parameter">instrumentId<span class="token punctuation">,</span> onTick</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
     <span class="token keyword">const</span> socket <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">WebSocket</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">wss://prices.example.com/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>instrumentId<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     socket<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"message"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">event</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
@@ -157,8 +149,16 @@ it again and clean it up.</p>
     <span class="token comment">// Shows the price as stale while the network is offline</span>
     <span class="token keyword">this</span><span class="token punctuation">.</span>#listeners <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token keyword">const</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#listeners<span class="token punctuation">;</span>
-    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"offline"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"online"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span>
+      <span class="token string">"offline"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">toggleAttribute</span><span class="token punctuation">(</span><span class="token string">"stale"</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
+    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span>
+      <span class="token string">"online"</span><span class="token punctuation">,</span>
+      <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">toggleAttribute</span><span class="token punctuation">(</span><span class="token string">"stale"</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">;</span>
 
     <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> prices<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
       <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">getAttribute</span><span class="token punctuation">(</span><span class="token string">"instrument"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
@@ -179,7 +179,7 @@ it again and clean it up.</p>
     <span class="token keyword">this</span><span class="token punctuation">.</span>#latest <span class="token operator">=</span> tick<span class="token punctuation">;</span>
     <span class="token keyword">this</span><span class="token punctuation">.</span>#frame <span class="token operator">??=</span> <span class="token function">requestAnimationFrame</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
       <span class="token keyword">this</span><span class="token punctuation">.</span>#frame <span class="token operator">=</span> <span class="token keyword">undefined</span><span class="token punctuation">;</span>
-      <span class="token function">render</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#latest<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">this</span><span class="token punctuation">.</span>textContent <span class="token operator">=</span> <span class="token keyword">this</span><span class="token punctuation">.</span>#latest<span class="token punctuation">.</span>price<span class="token punctuation">.</span><span class="token function">toFixed</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span>
@@ -221,8 +221,11 @@ and defers the function that unsubscribes from the prices.
       new AbortController(),
       (listeners) =&gt; listeners.abort(),
     );
-    window.addEventListener(&quot;offline&quot;, () =&gt; showStale(this, true), { signal });
-    window.addEventListener(&quot;online&quot;, () =&gt; showStale(this, false), { signal });
+    window.addEventListener(
+      &quot;offline&quot;,
+      () =&gt; this.toggleAttribute(&quot;stale&quot;, true),
+      { signal },
+    );
 
     this.#resources.defer(
       prices.subscribe(this.getAttribute(&quot;instrument&quot;), (tick) =&gt;
@@ -258,8 +261,12 @@ and defers the function that unsubscribes from the prices.
 <span class="token prefix inserted">+</span>      <span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
 <span class="token prefix inserted">+</span>      <span class="token punctuation">(</span><span class="token parameter">listeners</span><span class="token punctuation">)</span> <span class="token operator">=></span> listeners<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
 <span class="token prefix inserted">+</span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
-</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"offline"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"online"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span>
+<span class="token prefix unchanged"> </span>      <span class="token string">"offline"</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>      <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">toggleAttribute</span><span class="token punctuation">(</span><span class="token string">"stale"</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-js"><span class="token prefix unchanged"> </span>      <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>
 </span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#unsubscribe <span class="token operator">=</span> prices<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>
 <span class="token prefix deleted">-</span>      <span class="token keyword">this</span><span class="token punctuation">.</span><span class="token function">getAttribute</span><span class="token punctuation">(</span><span class="token string">"instrument"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
@@ -298,8 +305,8 @@ unsubscribe, the ticker can add it to the stack with <a href="https://developer.
   },
 };
 
-    window.addEventListener(&quot;offline&quot;, () =&gt; showStale(this, true), { signal });
-    window.addEventListener(&quot;online&quot;, () =&gt; showStale(this, false), { signal });
+      { signal },
+    );
 
     this.#resources.use(
       prices.subscribe(this.getAttribute(&quot;instrument&quot;), (tick) =&gt;
@@ -318,8 +325,8 @@ unsubscribe, the ticker can add it to the stack with <a href="https://developer.
 <span class="token prefix unchanged"> </span><span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>
 </span><span class="token coord">@@ … @@</span>
-<span class="token unchanged language-js"><span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"offline"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"online"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token unchanged language-js"><span class="token prefix unchanged"> </span>      <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>
 </span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#resources<span class="token punctuation">.</span><span class="token function">defer</span><span class="token punctuation">(</span>
 </span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#resources<span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>
@@ -352,8 +359,10 @@ disposes nothing.</p>
     const { signal } = resources.adopt(new AbortController(), (listeners) =&gt;
       listeners.abort(),
     );
-    window.addEventListener(&quot;offline&quot;, () =&gt; showStale(this, true), { signal });
-    window.addEventListener(&quot;online&quot;, () =&gt; showStale(this, false), { signal });
+    window.addEventListener(
+      &quot;offline&quot;,
+      { signal },
+    );
 
     resources.use(
       prices.subscribe(this.getAttribute(&quot;instrument&quot;), (tick) =&gt;
@@ -391,8 +400,11 @@ disposes nothing.</p>
 </span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    <span class="token keyword">const</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span> <span class="token operator">=</span> resources<span class="token punctuation">.</span><span class="token function">adopt</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">AbortController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">listeners</span><span class="token punctuation">)</span> <span class="token operator">=></span>
 <span class="token prefix inserted">+</span>      listeners<span class="token punctuation">.</span><span class="token function">abort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
 </span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"offline"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
-<span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"online"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">showStale</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token boolean">false</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token prefix unchanged"> </span>    window<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span>
+<span class="token prefix unchanged"> </span>      <span class="token string">"offline"</span><span class="token punctuation">,</span>
+</span><span class="token coord">@@ … @@</span>
+<span class="token unchanged language-js"><span class="token prefix unchanged"> </span>      <span class="token punctuation">{</span> signal <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token prefix unchanged"> </span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token prefix unchanged"> </span>
 </span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token keyword">this</span><span class="token punctuation">.</span>#resources<span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>
 </span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    resources<span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>
