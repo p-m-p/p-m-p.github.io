@@ -1,0 +1,56 @@
+// #region trade-size
+const template = document.createElement("template");
+template.innerHTML = `
+  <select aria-label="Common sizes">
+    <option value="">Choose a size</option>
+    <option>1m</option>
+    <option>5m</option>
+    <option>10m</option>
+    <option>25m</option>
+    <option>Other</option>
+  </select>
+  <input aria-label="Other size" placeholder="2.5m" hidden />
+`;
+
+const multipliers = { k: 1_000, m: 1_000_000 };
+
+// Reads 2.5m as 2500000, and anything that isn't a size as NaN
+function parseSize(text) {
+  const match = /^([\d.]+)([km]?)$/i.exec(text.trim());
+  if (!match) return NaN;
+  const [, amount, unit] = match;
+  return Math.round(amount * (multipliers[unit.toLowerCase()] ?? 1));
+}
+
+class TradeSize extends HTMLElement {
+  static formAssociated = true;
+
+  #internals = this.attachInternals();
+  #select;
+  #input;
+
+  constructor() {
+    super();
+    // The form's label names the group
+    this.#internals.role = "group";
+    const root = this.attachShadow({ mode: "open", delegatesFocus: true });
+    root.append(template.content.cloneNode(true));
+    this.#select = root.querySelector("select");
+    this.#input = root.querySelector("input");
+    root.addEventListener("input", () => this.#update());
+  }
+
+  #update() {
+    // Sizes that aren't in the list are typed in
+    const isOther = this.#select.value === "Other";
+    this.#input.hidden = !isOther;
+
+    const control = isOther ? this.#input : this.#select;
+    const size = parseSize(control.value);
+    // Without a size, the form submits nothing for the element
+    this.#internals.setFormValue(size || null);
+  }
+}
+
+customElements.define("trade-size", TradeSize);
+// #endregion
