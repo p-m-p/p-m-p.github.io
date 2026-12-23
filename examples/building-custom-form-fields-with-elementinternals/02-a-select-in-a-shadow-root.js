@@ -1,0 +1,71 @@
+// #region markup
+const template = document.createElement("template");
+template.innerHTML = `
+  <select aria-label="Size">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="" hidden>Choose a size</option>
+    <option value="1000000">1m</option>
+    <option value="2000000">2m</option>
+    <option value="5000000">5m</option>
+    <option value="10000000">10m</option>
+    <option value="25000000">25m</option>
+    <option value="50000000">50m</option>
+  </select>
+`;
+// #endregion
+
+// #region styles
+const styles = new CSSStyleSheet();
+styles.replaceSync(`
+  :host {
+    display: inline-block;
+  }
+
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    min-width: 10rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.25rem;
+  }
+
+  select:open::picker(select) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  option {
+    justify-content: center;
+    border: 1px solid;
+    border-radius: 0.25rem;
+  }
+
+  option:checked {
+    background: royalblue;
+    color: white;
+  }
+
+  option::checkmark {
+    display: none;
+  }
+`);
+// #endregion
+
+// #region trade-size
+class TradeSize extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: "open", delegatesFocus: true });
+    root.adoptedStyleSheets = [styles];
+    root.append(template.content.cloneNode(true));
+  }
+}
+
+customElements.define("trade-size", TradeSize);
+// #endregion

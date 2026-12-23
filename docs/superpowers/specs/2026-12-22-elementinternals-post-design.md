@@ -10,8 +10,7 @@ root.
 
 ## Goals
 
-- Show why an `<input>` or `<select>` in a shadow root isn't part of the form
-  outside it
+- Show why a `<select>` in a shadow root isn't part of the form outside it
 - Give each part of the API one realistic job in a single example
 - Leave the reader with an element that works in a plain `<form>`, with no form
   library
@@ -19,73 +18,51 @@ root.
 ## Non-goals
 
 - No Lit or other library: a plain custom element
-- No order entry form, and no links to other posts
-- No building a listbox from scratch: the controls inside are native
-- No browser support section: form-associated custom elements and `:state()` are
-  both Baseline widely available (checked 22 December 2026)
+- No explanation of where the field is used, and no links to other posts
+- No building a listbox from scratch: the control inside is a native `<select>`
 
 ## Anti-goals
 
-- An example a native control already handles, so the element has no reason to
-  exist
 - Calls in the visible code to functions the post doesn't show
 
 ## Approaches
 
-- **Trade size select with a custom size (chosen).** Common sizes in a select,
-  plus "Other" for typing one in shorthand. The form gets one number however the
-  size was chosen, which no single native control does.
-- A plain select of trade sizes. Simpler, but a native `<select>` already shows
-  `5m` and submits `5000000`, so it doesn't need a custom element.
-- A duration field (`1h 30m` submits `90`). Works, and needs no domain
-  knowledge, but has less to do with the rest of the blog.
-- A shop size and quantity field. Submits two values, but needs made-up stock
-  data.
+- **Customizable select of trade sizes (chosen).** A native `<select>` styled
+  with `appearance: base-select`, with the sizes as a grid of buttons in its
+  picker. The custom element is there to keep the markup and styles together.
+- A select with an "Other" option that shows a text input for shorthand sizes.
+  Drafted first, then dropped by Phil: size is part of order entry rather than a
+  preference, and the extra input isn't wanted.
+- A duration field, or a shop size and quantity field. Less to do with the rest
+  of the blog.
 
 ## The example
 
-`<trade-size>` in a trader's preferences form, setting their default trade size.
-The preferences form is our call, to keep the post away from order entry.
-
 ```html
 <form>
-  <label for="size">Default trade size</label>
+  <label for="size">Size</label>
   <trade-size id="size" name="size" required></trade-size>
 </form>
 ```
 
-- A native `<select>` offers 1m, 5m, 10m, 25m and Other
-- Choosing Other shows a text input that takes shorthand, such as `2.5m` or
-  `750k`
-- Either way the form submits a plain number: `size=2500000`
+- The picker offers 1m, 2m, 5m, 10m, 25m and 50m, and the form submits the
+  number, such as `size=5000000`
+- The select does the validating, and the element passes its result to the form
+- Sizes of 25m and over set a `large` state for the page to style
 
 ## The post
 
 Draft at `blog/building-custom-form-fields-with-elementinternals.md`, tagged
 `posts`, `web components` and `javascript`, `draft: true`.
 
-1. **Intro:** controls in a shadow root are cut off from the form around them
-2. **The problem:** example 01, the select and input in a shadow root. The form
-   submits nothing for them, and `required` on the element does nothing
-3. **Joining the form:** diff 01 → 02. `formAssociated`, `attachInternals()` and
-   `setFormValue()` submit the parsed number under the element's name
-4. **Validating:** diff 02 → 03. `setValidity()` reports a missing size, or
-   shorthand it can't read, with the message anchored to the control at fault
-5. **Styling states:** diff 03 → 04. `:state(custom)` marks a size typed in by
-   hand, alongside `:invalid` and `:disabled`, which now match the element
-6. **Following the form:** diff 04 → 05. `formResetCallback` and
-   `formDisabledCallback` keep the inner controls in step
+1. **Intro:** a select in a shadow root is cut off from the form around it
+2. **A select in a shadow root:** the markup, the picker styles and the element.
+   The form submits nothing for it
+3. **Joining the form:** `formAssociated`, `attachInternals()`, `setFormValue()`
+4. **Validating:** `setValidity()` with the select's own validity and message
+5. **Styling states:** `:state(large)`, alongside `:invalid` and `:disabled`
+6. **Following the form:** `formResetCallback` and `formDisabledCallback`
 
-## Examples
-
-Plain JS in `examples/building-custom-form-fields-with-elementinternals/`, 01 to
-05, each a complete file with a shared region. The shorthand parser is short
-enough to show in the post.
-
-## Left to the builder
-
-- Exact copy, following the voice memories
-- Naming the inner controls for screen readers: an outside `<label>` doesn't
-  name a control in a shadow root, so they need their own names
-- Testing in a browser before the draft is handed over: submitted value, blocked
-  submission, label focus, reset and a disabled fieldset
+Customizable select isn't Baseline (checked 23 December 2026), so the post links
+to MDN's compatibility details. Form-associated custom elements and `:state()`
+are widely available, so it says nothing about those.

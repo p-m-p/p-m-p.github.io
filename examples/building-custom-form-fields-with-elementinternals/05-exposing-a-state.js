@@ -1,83 +1,97 @@
-// #region trade-size
+// #region markup
 const template = document.createElement("template");
 template.innerHTML = `
-  <select aria-label="Common sizes">
-    <option value="">Choose a size</option>
-    <option>1m</option>
-    <option>5m</option>
-    <option>10m</option>
-    <option>25m</option>
-    <option>Other</option>
+  <select aria-label="Size">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="" hidden>Choose a size</option>
+    <option value="1000000">1m</option>
+    <option value="2000000">2m</option>
+    <option value="5000000">5m</option>
+    <option value="10000000">10m</option>
+    <option value="25000000">25m</option>
+    <option value="50000000">50m</option>
   </select>
-  <input aria-label="Other size" placeholder="2.5m" hidden />
 `;
+// #endregion
 
-const multipliers = { k: 1_000, m: 1_000_000 };
+// #region styles
+const styles = new CSSStyleSheet();
+styles.replaceSync(`
+  :host {
+    display: inline-block;
+  }
 
-// Reads 2.5m as 2500000, and anything that isn't a size as NaN
-function parseSize(text) {
-  const match = /^([\d.]+)([km]?)$/i.exec(text.trim());
-  if (!match) return NaN;
-  const [, amount, unit] = match;
-  return Math.round(amount * (multipliers[unit.toLowerCase()] ?? 1));
-}
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
 
+  select {
+    min-width: 10rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.25rem;
+  }
+
+  select:open::picker(select) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  option {
+    justify-content: center;
+    border: 1px solid;
+    border-radius: 0.25rem;
+  }
+
+  option:checked {
+    background: royalblue;
+    color: white;
+  }
+
+  option::checkmark {
+    display: none;
+  }
+`);
+// #endregion
+
+// #region trade-size
 class TradeSize extends HTMLElement {
   static formAssociated = true;
   static observedAttributes = ["required"];
 
   #internals = this.attachInternals();
   #select;
-  #input;
 
   constructor() {
     super();
-    // The form's label names the group
-    this.#internals.role = "group";
     const root = this.attachShadow({ mode: "open", delegatesFocus: true });
+    root.adoptedStyleSheets = [styles];
     root.append(template.content.cloneNode(true));
     this.#select = root.querySelector("select");
-    this.#input = root.querySelector("input");
-    root.addEventListener("input", () => this.#update());
+    this.#select.addEventListener("input", () => this.#update());
   }
 
   attributeChangedCallback() {
+    this.#select.required = this.hasAttribute("required");
     this.#update();
   }
 
   #update() {
-    // Sizes that aren't in the list are typed in
-    const isOther = this.#select.value === "Other";
-    this.#input.hidden = !isOther;
-    if (isOther) {
-      this.#internals.states.add("custom");
-    } else {
-      this.#internals.states.delete("custom");
-    }
+    this.#internals.setFormValue(this.#select.value);
+    // The select already knows whether it's valid
+    this.#internals.setValidity(
+      this.#select.validity,
+      this.#select.validationMessage,
+      this.#select,
+    );
 
-    const control = isOther ? this.#input : this.#select;
-    const size = parseSize(control.value);
-    // Without a size, the form submits nothing for the element
-    this.#internals.setFormValue(size || null);
-    this.#validate(control, size);
-  }
-
-  #validate(control, size) {
-    if (control.value && !size) {
-      this.#internals.setValidity(
-        { badInput: true },
-        "Enter a size, such as 2.5m or 750k",
-        control,
-      );
-    } else if (this.hasAttribute("required") && !size) {
-      this.#internals.setValidity(
-        { valueMissing: true },
-        "Choose or enter a size",
-        control,
-      );
+    if (Number(this.#select.value) >= 25_000_000) {
+      this.#internals.states.add("large");
     } else {
-      // Without any problems, the element is valid
-      this.#internals.setValidity({});
+      this.#internals.states.delete("large");
     }
   }
 }
