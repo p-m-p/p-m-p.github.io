@@ -39,8 +39,8 @@ The element puts the two together.
 {% example "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "trade-size" %}
 
 It works on its own, but not as part of the form. The form submits without a
-size, even though the element is `required`, and the label doesn't do anything.
-To the form, `<trade-size>` is no different from a `<div>`.
+size, even though the element is `required`, and activating the label doesn't
+focus the select. To the form, `<trade-size>` is no different from a `<div>`.
 
 ## Joining the form
 
