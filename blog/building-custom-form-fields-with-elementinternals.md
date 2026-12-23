@@ -40,7 +40,7 @@ The element puts the two together.
 
 It works on its own, but not as part of the form. The form submits without a
 size, even though the element is `required`, and activating the label doesn't
-focus the select. To the form, `<trade-size>` is no different from a `<div>`.
+focus the select.
 
 ## Joining the form
 
