@@ -1,0 +1,11 @@
+.large-trade {
+  display: none;
+}
+
+trade-size:state(large) + [role="status"] .large-trade {
+  display: inline;
+}
+
+trade-size:disabled {
+  opacity: 0.5;
+}

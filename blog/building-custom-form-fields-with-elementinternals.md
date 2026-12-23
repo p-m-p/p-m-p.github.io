@@ -82,11 +82,15 @@ so this one has a `large` state for sizes of `25m` and over.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/04-validating.js", "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "trade-size" %}
 
-The page matches it with [`:state()`][state], and puts an orange outline around
-the field as a warning. It doesn't need to know which sizes count as large, or
-what's in the shadow root.
+The page has a warning for large trades, with the `status` role so that it's
+announced when it appears.
 
-{% example "building-custom-form-fields-with-elementinternals/06-styling-the-states.css" %}
+{% exampleDiff "building-custom-form-fields-with-elementinternals/01-the-form.html", "building-custom-form-fields-with-elementinternals/06-warning-about-a-large-trade.html" %}
+
+It shows the warning by matching the state with [`:state()`][state]. It doesn't
+need to know which sizes count as large, or what's in the shadow root.
+
+{% example "building-custom-form-fields-with-elementinternals/07-styling-the-states.css" %}
 
 A class or an attribute could do the same, but those belong to whoever uses the
 element, and they can change them. Only the element can change its states.
@@ -97,7 +101,7 @@ Resetting the form, or disabling a `<fieldset>` around the element, doesn't
 reach the select in the shadow root. The browser calls `formResetCallback` and
 `formDisabledCallback` on the element instead, so it can pass the change on.
 
-{% exampleDiff "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "building-custom-form-fields-with-elementinternals/07-following-the-form.js", "trade-size" %}
+{% exampleDiff "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "building-custom-form-fields-with-elementinternals/08-following-the-form.js", "trade-size" %}
 
 There's also a `formStateRestoreCallback`, for filling the field back in when
 someone returns to the page. The browser calls it with the value the element

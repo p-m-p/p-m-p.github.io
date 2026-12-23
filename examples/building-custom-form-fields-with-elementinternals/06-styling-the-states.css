@@ -1,7 +1,0 @@
-trade-size:state(large) {
-  outline: 2px solid orange;
-}
-
-trade-size:disabled {
-  opacity: 0.5;
-}

@@ -48,7 +48,8 @@ root.
 - The picker offers 1m, 2m, 5m, 10m, 25m and 50m, and the form submits the
   number, such as `size=5000000`
 - The select does the validating, and the element passes its result to the form
-- Sizes of 25m and over set a `large` state for the page to style
+- Sizes of 25m and over set a `large` state, which the page uses to show a
+  warning in a `status` element
 
 ## The post
 
