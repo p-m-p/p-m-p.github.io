@@ -63,6 +63,6 @@ Draft at `blog/building-custom-form-fields-with-elementinternals.md`, tagged
 5. **Styling states:** `:state(large)`, alongside `:invalid` and `:disabled`
 6. **Following the form:** `formResetCallback` and `formDisabledCallback`
 
-Customizable select isn't Baseline (checked 23 December 2026), so the post links
-to MDN's compatibility details. Form-associated custom elements and `:state()`
-are widely available, so it says nothing about those.
+Customizable select isn't Baseline (checked 23 December 2026), but browsers
+without it show a standard select, so the post says nothing about support.
+Form-associated custom elements and `:state()` are widely available.

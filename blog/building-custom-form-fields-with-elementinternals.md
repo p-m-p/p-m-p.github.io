@@ -12,9 +12,8 @@ tags:
   - javascript
 ---
 
-A form collects values from the fields inside it, but it can't see into a shadow
-root. Move a `<select>` into a custom element's shadow root and the form stops
-submitting its value, and stops checking that it's valid.
+A form can't see the fields in a custom element's shadow root, so it doesn't
+submit their values or check that they're valid.
 
 Take a field for choosing the size of a trade. It's a custom element, so that it
 looks and works the same wherever it's used.
@@ -34,9 +33,6 @@ the options in its [picker][picker]. Here the sizes are laid out as a grid of
 buttons.
 
 {% example "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "styles" %}
-
-Not every browser supports this yet, so check the [compatibility details on
-MDN][select-support]. The others show a standard select with the same options.
 
 The element puts the two together.
 
@@ -109,8 +105,6 @@ last passed to `setFormValue()`.
   https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/selectedcontent
 [picker]:
   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::picker
-[select-support]:
-  https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::picker#browser_compatibility
 [attach-internals]:
   https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/attachInternals
 [element-internals]:
