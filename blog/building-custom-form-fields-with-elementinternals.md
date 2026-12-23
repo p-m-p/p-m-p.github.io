@@ -77,12 +77,14 @@ the page, before anyone has chosen a size.
 
 As a form field, the element matches `:invalid` and `:disabled` like a native
 one does. It can also have states of its own, by adding them to its
-[`states`][states]. This one has a `large` state for sizes of `25m` and over.
+[`states`][states]. A large trade is worth a second look before it's submitted,
+so this one has a `large` state for sizes of `25m` and over.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/04-validating.js", "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "trade-size" %}
 
-The page styles it with [`:state()`][state], without needing to know what's in
-the shadow root.
+The page matches it with [`:state()`][state], and puts an orange outline around
+the field as a warning. It doesn't need to know which sizes count as large, or
+what's in the shadow root.
 
 {% example "building-custom-form-fields-with-elementinternals/06-styling-the-states.css" %}
 
