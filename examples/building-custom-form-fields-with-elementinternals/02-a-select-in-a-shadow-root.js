@@ -1,7 +1,7 @@
 // #region markup
 const template = document.createElement("template");
 template.innerHTML = `
-  <select aria-label="Size">
+  <select>
     <button><selectedcontent></selectedcontent></button>
     <option value="" hidden>Choose a size</option>
     <option value="1000000">1m</option>

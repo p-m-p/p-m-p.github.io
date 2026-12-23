@@ -44,7 +44,7 @@ focus the select.
 
 ## Joining the form
 
-Setting `formAssociated` on the class makes the element a form field, so it can
+Setting `formAssociated` on the element class makes it a form field, so it can
 have a `name` and a label. [`attachInternals()`][attach-internals] returns its
 [`ElementInternals`][element-internals], which is how the element talks to the
 form. Whenever the size changes, the element passes it to
@@ -56,8 +56,8 @@ name.
 Choosing `5m` now submits `size=5000000`.
 
 The label works too. As the shadow root delegates focus, activating the label
-focuses the select. The label can't name the select inside the shadow root, so
-that has an `aria-label` of its own.
+focuses the select. The label only names the element itself, so the element
+passes its [`labels`][labels] on to the select.
 
 ## Validating the size
 
@@ -109,6 +109,8 @@ last passed to `setFormValue()`.
   https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/attachInternals
 [element-internals]:
   https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals
+[labels]:
+  https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/labels
 [set-form-value]:
   https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/setFormValue
 [set-validity]:
