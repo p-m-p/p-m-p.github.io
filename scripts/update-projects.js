@@ -62,7 +62,7 @@ async function updateProjectsData() {
 
     // Replace the fallbackData array in the file
     // Match the fallbackData array structure specifically
-    const fallbackDataRegex = /const fallbackData = \[\s*\{[\s\S]*?\}\s*\];/;
+    const fallbackDataRegex = /const fallbackData = \[\s*\{[\s\S]*?\},?\s*\];/;
 
     if (!fallbackDataRegex.test(currentContent)) {
       throw new Error(
