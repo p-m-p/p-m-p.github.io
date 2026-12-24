@@ -2,7 +2,7 @@
   display: none;
 }
 
-trade-size:state(large) + [role="status"] .large-trade {
+form:has(trade-size:state(large)) .large-trade {
   display: inline;
 }
 

@@ -1,0 +1,14 @@
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select:open::picker(select) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+option {
+  border: 1px solid;
+}

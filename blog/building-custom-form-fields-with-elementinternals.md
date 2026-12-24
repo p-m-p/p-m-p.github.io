@@ -1,22 +1,27 @@
 ---
 title: Building custom form fields with ElementInternals
 description:
-  A select in a shadow root is cut off from the form around it. ElementInternals
-  makes a custom element a form field of its own, which submits a value, blocks
-  an invalid submission, and follows the form when it's reset or disabled.
-date: 2026-12-22
-draft: true
+  A form field in a shadow root is cut off from the form around it.
+  ElementInternals makes a custom element a form field of its own, which submits
+  a value, blocks an invalid submission, and follows the form when it's reset or
+  disabled.
+date: 2026-12-24
 tags:
   - posts
   - web components
   - javascript
 ---
 
-A form can't see the fields in a custom element's shadow root, so it doesn't
-submit their values or check that they're valid.
+Wrapping a form field in a custom element lets it look and work the same
+wherever it's used, but it also cuts the field off from the form. A form can't
+see the fields in a custom element's shadow root, so it doesn't submit their
+values or check that they're valid. `ElementInternals` fixes this by letting the
+element take part in the form itself, as a native field does.
 
-Take a field for choosing the size of a trade. It's a custom element, so that it
-looks and works the same wherever it's used.
+A field for choosing the size of a trade shows how this works. The sizes are a
+short list of set amounts, so the element wraps a select and styles it to show
+them as a grid of buttons. In the page it's used like any other field, with a
+label, a `name` and a `required` attribute.
 
 {% example "building-custom-form-fields-with-elementinternals/01-the-form.html" %}
 
@@ -26,15 +31,17 @@ The `<trade-size>` element has a native `<select>` in its shadow root. The
 `<button>` replaces the default content of the closed select, and
 [`<selectedcontent>`][selectedcontent] shows the chosen size inside it.
 
-{% example "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "markup" %}
+{% example "building-custom-form-fields-with-elementinternals/trade-size.html", "select" %}
 
 Setting `appearance` to `base-select` lets CSS style the whole select, including
 the options in its [picker][picker]. Here the sizes are laid out as a grid of
 buttons.
 
-{% example "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "styles" %}
+{% example "building-custom-form-fields-with-elementinternals/trade-size.css" %}
 
-The element puts the two together.
+In the element's class, `template` is a template element holding the HTML above
+and `styles` is a stylesheet made from the CSS. The constructor adds both to the
+shadow root.
 
 {% example "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "trade-size" %}
 
@@ -53,11 +60,12 @@ name.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/02-a-select-in-a-shadow-root.js", "building-custom-form-fields-with-elementinternals/03-joining-the-form.js", "trade-size" %}
 
-Choosing `5m` now submits `size=5000000`.
+Choosing `5m` now submits `size=5000000`, and activating the label focuses the
+element, with `delegatesFocus` passing that focus on to the select.
 
-The label works too. As the shadow root delegates focus, activating the label
-focuses the select. The label only names the element itself, so the element
-passes its [`labels`][labels] on to the select.
+The label names the element, but not the select inside it, which is what has
+focus. Setting [`ariaLabelledByElements`][aria-labelled-by] on the select to the
+element's [`labels`][labels] gives it the same accessible name, "Size".
 
 ## Validating the size
 
@@ -77,18 +85,19 @@ the page, before anyone has chosen a size.
 
 As a form field, the element matches `:invalid` and `:disabled` like a native
 one does. It can also have states of its own, by adding them to its
-[`states`][states]. A large trade is worth a second look before it's submitted,
-so this one has a `large` state for sizes of `25m` and over.
+[`states`][states]. Large trades need approval in this example, so the element
+has a `large` state for sizes of `25m` and over.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/04-validating.js", "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "trade-size" %}
 
-The page has a warning for large trades, with the `status` role so that it's
-announced when it appears.
+The page has a message about this, with the `status` role so that it's announced
+when it appears.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/01-the-form.html", "building-custom-form-fields-with-elementinternals/06-warning-about-a-large-trade.html" %}
 
-It shows the warning by matching the state with [`:state()`][state]. It doesn't
-need to know which sizes count as large, or what's in the shadow root.
+It shows the message when the form has a field that matches
+[`:state(large)`][state]. It doesn't need to know which sizes count as large, or
+what's in the shadow root.
 
 {% example "building-custom-form-fields-with-elementinternals/07-styling-the-states.css" %}
 
@@ -98,19 +107,22 @@ element, and they can change them. Only the element can change its states.
 ## Following the form
 
 Resetting the form, or disabling a `<fieldset>` around the element, doesn't
-reach the select in the shadow root. The browser calls `formResetCallback` and
-`formDisabledCallback` on the element instead, so it can pass the change on.
+reach the select in the shadow root. The browser calls
+[`formResetCallback`][form-reset] and [`formDisabledCallback`][form-disabled] on
+the element instead, so it can pass the change on.
 
 {% exampleDiff "building-custom-form-fields-with-elementinternals/05-exposing-a-state.js", "building-custom-form-fields-with-elementinternals/08-following-the-form.js", "trade-size" %}
 
-There's also a `formStateRestoreCallback`, for filling the field back in when
-someone returns to the page. The browser calls it with the value the element
-last passed to `setFormValue()`.
+There's also a [`formStateRestoreCallback`][form-state-restore], for filling the
+field back in when someone returns to the page. The browser calls it with the
+value the element last passed to `setFormValue()`.
 
 [selectedcontent]:
   https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/selectedcontent
 [picker]:
   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::picker
+[aria-labelled-by]:
+  https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
 [attach-internals]:
   https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/attachInternals
 [element-internals]:
@@ -125,3 +137,9 @@ last passed to `setFormValue()`.
 [states]:
   https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals/states
 [state]: https://developer.mozilla.org/en-US/docs/Web/CSS/:state
+[form-reset]:
+  https://web.dev/articles/more-capable-form-controls#void_formresetcallback
+[form-disabled]:
+  https://web.dev/articles/more-capable-form-controls#void_formdisabledcallbackdisabled
+[form-state-restore]:
+  https://web.dev/articles/more-capable-form-controls#void_formstaterestorecallbackstate_mode
