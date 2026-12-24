@@ -20,7 +20,7 @@
   "dependencies": {
     "@11ty/eleventy": "3.2.0",
     "@11ty/eleventy-img": "^7.0.0",
-    "@11ty/eleventy-plugin-rss": "^3.0.0",
+    "@11ty/eleventy-plugin-rss": "^4.0.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
     "@parsonic/all": "1.1.4",
     "luxon": "^3.5.0",
