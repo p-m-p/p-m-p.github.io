@@ -347,12 +347,24 @@ html {
   padding: var(--spacing-md) 0;
   border-bottom: 1px solid transparent;
 
+  /* The background fades in on its own layer. Animating the colour itself would
+     keep the old theme's when the theme changes, as Chrome doesn't update
+     light-dark() in running animations */
   @supports (animation-timeline: scroll()) {
-    animation-name: header-background;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll();
-    animation-range: 0 8rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -1px;
+      z-index: -1;
+      border-bottom: 1px solid var(--color-border-glass);
+      background: var(--color-bg-header);
+      backdrop-filter: var(--glass-blur);
+      animation-name: header-background;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll();
+      animation-range: 0 8rem;
+    }
   }
 
   .container {
@@ -365,12 +377,7 @@ html {
 
 @keyframes header-background {
   from {
-    backdrop-filter: blur(0);
-  }
-  to {
-    background: var(--color-bg-header);
-    backdrop-filter: var(--glass-blur);
-    border-bottom-color: var(--color-border-glass);
+    opacity: 0;
   }
 }
 
