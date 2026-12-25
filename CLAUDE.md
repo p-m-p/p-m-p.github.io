@@ -34,8 +34,17 @@ This is an Eleventy (11ty) static site generator blog built with:
 - **Assets**: CSS in `/css/`, images in `/img/`
 - **Scripts**: Node tooling in `/scripts/` (social card generation, project
   stats)
-- **Docs**: Excalidraw sources for post diagrams in `/docs/diagrams/`, exported
-  as PNGs to `/img/blog/<post-slug>/`, and post designs in `/docs/superpowers/`
+- **Diagrams**: Post diagrams are hand-written SVGs in `/_includes/diagrams/`,
+  which a post includes inside a `<figure>` with
+  `{% include "diagrams/<name>.svg" %}`, so they follow the theme. Copy an
+  existing one as a starting point. Shapes use the `diagram-accent` class for
+  the main part, `diagram-node` for the rest and `diagram-item` for parts inside
+  another, with gradients whose ids start with the file's name. Colours and text
+  sizes come from `css/post.css`, and each colour has a light fallback in the
+  SVG for feed readers. Keep the `viewBox` 440 wide so that text is readable on
+  a phone, describe the diagram in `aria-label`, and don't leave blank lines in
+  the file, as they end the HTML block in Markdown.
+- **Docs**: Post designs in `/docs/superpowers/`
 - **Examples**: Code samples for posts in `/examples/`, a folder per post or
   series. Posts include them with `{% example "<folder>/<file>", "<region>" %}`,
   where the optional region is the code between `#region <name>` and

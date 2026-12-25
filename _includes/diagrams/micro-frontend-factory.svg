@@ -1,0 +1,33 @@
+<svg class="diagram" viewBox="0 0 440 520" role="img" aria-label="An adapter supplies services and shell services, and order entry's definition supplies state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry's elements read through StoreController via context." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="micro-frontend-factory-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="micro-frontend-factory-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="micro-frontend-factory-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="micro-frontend-factory-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="micro-frontend-factory-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="218" height="194" rx="12" class="diagram-node" fill="url(#micro-frontend-factory-node)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="17" y="43" width="186" height="62" rx="12" class="diagram-item" fill="url(#micro-frontend-factory-item)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="17" y="117" width="186" height="62" rx="12" class="diagram-item" fill="url(#micro-frontend-factory-item)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="239" y="43" width="200" height="106" rx="12" class="diagram-node" fill="url(#micro-frontend-factory-node)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="1" y="235" width="438" height="68" rx="12" class="diagram-accent" fill="url(#micro-frontend-factory-accent)" stroke="url(#micro-frontend-factory-accent-edge)" />
+  <rect x="1" y="343" width="186" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-factory-node)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="253" y="343" width="186" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-factory-node)" stroke="url(#micro-frontend-factory-edge)" />
+  <rect x="199" y="451" width="240" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-factory-node)" stroke="url(#micro-frontend-factory-edge)" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 195L110.0 224.0" /><path d="M110.0 231.0L106.0 224.0L114.0 224.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M339 149L339.0 224.0" /><path d="M339.0 231.0L335.0 224.0L343.0 224.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M94 303L94.0 332.0" /><path d="M94.0 339.0L90.0 332.0L98.0 332.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M187 377L242.0 377.0" /><path d="M249.0 377.0L242.0 381.0L242.0 373.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M346 411L346.0 440.0" /><path d="M346.0 447.0L342.0 440.0L350.0 440.0Z" fill="var(--diagram-line, #1c7a6c)" />
+  </g>
+  <text y="23" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="110" dy="0.32em">Adapter</tspan></text>
+  <text y="74" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="110" dy="-0.28em">Services</tspan><tspan x="110" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Orders, prices</tspan></text>
+  <text y="148" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="110" dy="-0.28em">Shell services</tspan><tspan x="110" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Notifications, messages</tspan></text>
+  <text y="96" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="339" dy="-0.90em">Order entry</tspan><tspan x="339" dy="1.25em">definition</tspan><tspan x="339" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">State, actions, connect</tspan></text>
+  <text y="269" text-anchor="middle" fill="var(--diagram-accent-text, #fff)"><tspan x="220" dy="-0.28em">createMicroFrontend()</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">Factory</tspan></text>
+  <text y="377" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="94" dy="-0.28em">Port</tspan><tspan x="94" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Read-only store, actions</tspan></text>
+  <text y="377" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="346" dy="-0.28em">StoreController</tspan><tspan x="346" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Selects a slice of state</tspan></text>
+  <text y="485" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="319" dy="-0.28em">Order entry elements</tspan><tspan x="319" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">order-entry, order-entry-price</tspan></text>
+  <text y="364" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="219" dy="0.35em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">context</tspan></text>
+</svg>

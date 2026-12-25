@@ -102,15 +102,10 @@ user selecting a different instrument in another micro-frontend, and actions go
 out, such as submitting a bid. The number of sides on the hexagon has no
 meaning, it just leaves room to draw an adapter for each host.
 
-<copy-to-clipboard data-url="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/ports-and-adapters-for-micro-frontends/micro-frontend-hexagon.png" alt="Diagram of an order entry micro-frontend inside a hexagon labelled port, state in and actions out. Three adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes and test harness using a mocked backend">
-    <figcaption>
-      The order entry micro-frontend depends only on its port; each host supplies an
-      adapter
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+<figure>
+{% include "diagrams/micro-frontend-hexagon.svg" %}
+<figcaption>The order entry micro-frontend depends only on its port; each host supplies an adapter</figcaption>
+</figure>
 
 ## Defining the port
 

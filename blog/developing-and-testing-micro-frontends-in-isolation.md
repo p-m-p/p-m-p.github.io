@@ -100,14 +100,10 @@ and how they set up the state a spec starts from, and each tier provides those
 two things. `open` renders order entry in the harness or navigates to it in the
 app, and setup functions prepare the state.
 
-<copy-to-clipboard data-url="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/developing-and-testing-micro-frontends-in-isolation/test-tiers.png" alt="Diagram showing one end-to-end spec using a shared order entry driver and a tier with open and setup functions. Tier 1 renders order entry in the test harness with a mocked backend, and tier 2 navigates to it in the deployed app with the real shell and services">
-    <figcaption>
-      One spec, two tiers: each tier opens order entry and sets up its own data
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+<figure>
+{% include "diagrams/test-tiers.svg" %}
+<figcaption>One spec, two tiers: each tier opens order entry and sets up its own data</figcaption>
+</figure>
 
 {% example "micro-frontends/part-3/e2e/tier.ts" %}
 

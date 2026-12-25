@@ -1,0 +1,21 @@
+<svg class="diagram" viewBox="0 0 440 376" role="img" aria-label="The Prompt-Driven Development process as a cycle of three stages: prompt leads to generate, generate leads to refactor and refactor leads back to prompt." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="pdd-cycle-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="pdd-cycle-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="pdd-cycle-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="pdd-cycle-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="pdd-cycle-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <circle cx="220" cy="66" r="56" class="diagram-accent" fill="url(#pdd-cycle-accent)" stroke="url(#pdd-cycle-accent-edge)" />
+  <circle cx="365" cy="270" r="56" class="diagram-node" fill="url(#pdd-cycle-node)" stroke="url(#pdd-cycle-edge)" />
+  <circle cx="75" cy="270" r="56" class="diagram-node" fill="url(#pdd-cycle-node)" stroke="url(#pdd-cycle-edge)" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M282.4 79.3A153.5 153.5 0 0 1 371.8 196.5" /><path d="M372.7 203.5L367.8 197.0L375.7 196.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M332.3 324.2A153.5 153.5 0 0 1 114.6 331.1" /><path d="M109.6 326.1L117.4 328.2L111.7 333.9Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M67.1 206.1A153.5 153.5 0 0 1 148.9 83.5" /><path d="M155.1 80.4L150.6 87.1L147.1 79.9Z" fill="var(--diagram-line, #1c7a6c)" />
+  </g>
+  <text y="66" text-anchor="middle" fill="var(--diagram-accent-text, #fff)"><tspan x="220" dy="0.32em">Prompt</tspan></text>
+  <text y="270" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="365" dy="0.32em">Generate</tspan></text>
+  <text y="270" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="75" dy="0.32em">Refactor</tspan></text>
+  <text y="212" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.88em">PDD</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Prompt-Driven</tspan><tspan x="220" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Development</tspan></text>
+</svg>

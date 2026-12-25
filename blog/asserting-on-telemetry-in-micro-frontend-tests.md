@@ -113,14 +113,10 @@ The harness keeps the telemetry in the page instead, for it to check.
 Storybook logs spans and counts to the actions panel. It doesn't need
 OpenTelemetry at all.
 
-<copy-to-clipboard data-url="/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/asserting-on-telemetry-in-micro-frontend-tests/telemetry-port.png" alt="Diagram showing order entry reporting spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for every spec to be checked against budgets. Storybook logs it to the actions panel">
-    <figcaption>
-      One telemetry port, three hosts: each decides where order entry's telemetry goes
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+<figure>
+{% include "diagrams/telemetry-port.svg" %}
+<figcaption>One telemetry port, three hosts: each decides where order entry's telemetry goes</figcaption>
+</figure>
 
 ## Catching performance regressions
 

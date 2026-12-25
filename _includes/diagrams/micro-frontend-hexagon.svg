@@ -1,0 +1,24 @@
+<svg class="diagram" viewBox="0 0 440 479" role="img" aria-label="An order entry micro-frontend inside a hexagon labelled port, state in and actions out. Three adapters point inwards to the port: production shell using the shell API and notifications, Storybook using in-memory fakes and test harness using a mocked backend." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="micro-frontend-hexagon-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="micro-frontend-hexagon-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="micro-frontend-hexagon-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="micro-frontend-hexagon-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="micro-frontend-hexagon-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="190" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-hexagon-node)" stroke="url(#micro-frontend-hexagon-edge)" />
+  <rect x="249" y="1" width="190" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-hexagon-node)" stroke="url(#micro-frontend-hexagon-edge)" />
+  <path d="M346 243Q350 250 346 257L289 355Q285 362 277 362H163Q155 362 151 355L94 257Q90 250 94 243L151 145Q155 138 163 138H277Q285 138 289 145Z" class="diagram-accent" fill="url(#micro-frontend-hexagon-accent)" stroke="url(#micro-frontend-hexagon-accent-edge)" />
+  <rect x="137" y="206" width="166" height="92" rx="12" class="diagram-item" fill="url(#micro-frontend-hexagon-item)" stroke="url(#micro-frontend-hexagon-edge)" />
+  <rect x="125" y="410" width="190" height="68" rx="12" class="diagram-node" fill="url(#micro-frontend-hexagon-node)" stroke="url(#micro-frontend-hexagon-edge)" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 69L118.8 180.2" /><path d="M120.2 187.1L114.9 181.0L122.7 179.4Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M344 69L321.2 180.2" /><path d="M319.8 187.1L317.3 179.4L325.1 181.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M220 410L220.0 373.0" /><path d="M220.0 366.0L224.0 373.0L216.0 373.0Z" fill="var(--diagram-line, #1c7a6c)" />
+  </g>
+  <text y="35" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="96" dy="-0.28em">Production shell</tspan><tspan x="96" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Shell API, notifications</tspan></text>
+  <text y="35" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="344" dy="-0.28em">Storybook</tspan><tspan x="344" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">In-memory fakes</tspan></text>
+  <text y="175" text-anchor="middle" fill="var(--diagram-accent-text, #fff)"><tspan x="220" dy="-0.28em">Port</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">State in, actions out</tspan></text>
+  <text y="252" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.90em">Order entry</tspan><tspan x="220" dy="1.25em">micro-frontend</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">UI, logic, state</tspan></text>
+  <text y="444" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.28em">Test harness</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Mocked backend</tspan></text>
+</svg>

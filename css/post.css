@@ -604,3 +604,87 @@ figure {
   color: var(--color-text-secondary);
   margin: 0;
 }
+
+/* Diagrams are inline SVGs, so they follow the theme. Each colour has a
+   fallback in the SVG for feed readers, which don't load these styles */
+.diagram {
+  --diagram-node-from: light-dark(
+    white,
+    lch(from var(--color-accent-dark) 27% 16 h / 85%)
+  );
+  --diagram-node-to: light-dark(
+    lch(from var(--color-accent-light) 94% 9 h),
+    lch(from var(--color-accent-dark) 11% 9 h / 85%)
+  );
+  --diagram-item-from: light-dark(
+    white,
+    lch(from var(--color-accent-dark) 16% 7 h)
+  );
+  --diagram-item-to: light-dark(
+    lch(from var(--color-accent-light) 97% 4 h),
+    lch(from var(--color-accent-dark) 7% 5 h)
+  );
+  --diagram-accent-from: light-dark(
+    lch(from var(--color-accent-light) 48% c h),
+    lch(from var(--color-accent-dark) 46% 48 h)
+  );
+  --diagram-accent-to: light-dark(
+    lch(from var(--color-accent-light) 33% c 215),
+    lch(from var(--color-accent-dark) 22% 30 200)
+  );
+  --diagram-edge-from: light-dark(
+    lch(from var(--color-accent-light) 62% 35 h / 80%),
+    lch(from var(--color-accent-dark) 72% c h / 75%)
+  );
+  --diagram-edge-to: light-dark(
+    lch(from var(--color-accent-light) 70% 20 h / 35%),
+    lch(from var(--color-accent-dark) 60% 30 h / 15%)
+  );
+  --diagram-accent-edge-from: light-dark(
+    lch(from var(--color-accent-light) 80% 40 h),
+    lch(from var(--color-accent-dark) 88% 50 h)
+  );
+  --diagram-accent-edge-to: light-dark(
+    lch(from var(--color-accent-light) 45% c h / 60%),
+    lch(from var(--color-accent-dark) 60% 45 h / 40%)
+  );
+  --diagram-glow: light-dark(
+    lch(from var(--color-accent-light) 45% c h / 35%),
+    lch(from var(--color-accent-dark) 65% c h / 45%)
+  );
+  --diagram-shadow: light-dark(
+    lch(from var(--color-accent-light) 35% 25 h / 14%),
+    lch(from var(--color-accent-dark) 65% c h / 12%)
+  );
+  --diagram-line: var(--color-primary-400);
+  --diagram-text: var(--color-text-primary);
+  --diagram-text-secondary: var(--color-text-secondary);
+  --diagram-accent-text: white;
+
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto var(--spacing-lg);
+  overflow: visible;
+  /* In the SVG's units, so text is larger in relation to the boxes when the
+     diagram shrinks to fit a phone */
+  font-size: 16.5px;
+
+  @media (width >= 600px) {
+    padding-top: var(--spacing-xs);
+    font-size: 12.5px;
+  }
+}
+
+.diagram-node,
+.diagram-item {
+  filter: drop-shadow(0 2px 8px var(--diagram-shadow));
+}
+
+.diagram-accent {
+  filter: drop-shadow(0 0 14px var(--diagram-glow));
+}
+
+.diagram-lines {
+  filter: drop-shadow(0 0 3px var(--diagram-glow));
+}

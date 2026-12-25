@@ -1,0 +1,23 @@
+<svg class="diagram" viewBox="0 0 440 318" role="img" aria-label="The same page twice. With the fallback list of four share links, the header is tall. With a single share button, the header is shorter and an arrow labelled layout shift shows the page content moving upwards." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="share-button-layout-shift-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="share-button-layout-shift-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="share-button-layout-shift-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="share-button-layout-shift-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="share-button-layout-shift-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="200" height="316" rx="14" class="diagram-node" fill="url(#share-button-layout-shift-node)" stroke="url(#share-button-layout-shift-edge)" />
+  <rect x="239" y="1" width="200" height="316" rx="14" class="diagram-node" fill="url(#share-button-layout-shift-node)" stroke="url(#share-button-layout-shift-edge)" />
+  <rect x="13" y="13" width="176" height="150" rx="8" class="diagram-accent" fill="url(#share-button-layout-shift-accent)" stroke="url(#share-button-layout-shift-accent-edge)" />
+  <rect x="251" y="13" width="176" height="88" rx="8" class="diagram-accent" fill="url(#share-button-layout-shift-accent)" stroke="url(#share-button-layout-shift-accent-edge)" />
+  <rect x="345" y="57" width="70" height="32" rx="12" class="diagram-item" fill="url(#share-button-layout-shift-item)" stroke="url(#share-button-layout-shift-edge)" />
+  <path d="M17 213h152M17 235h168M17 257h140M17 279h168M17 301h156" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="5" stroke-linecap="round" opacity=".25" />
+  <path d="M255 125h152M255 147h168M255 169h140M255 191h168M255 213h156M255 235h164M255 257h148M255 279h166M255 301h120" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="5" stroke-linecap="round" opacity=".25" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M106 187C190 187 200 148.4 240.9 128.4" /><path d="M247.0 125.0L242.8 131.9L238.9 124.8Z" fill="var(--diagram-line, #1c7a6c)" />
+  </g>
+  <text y="24" fill="var(--diagram-accent-text, #fff)"><tspan x="29" dy="0.95em">Header</tspan><tspan x="29" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">Share on Bluesky</tspan><tspan x="29" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">Share on LinkedIn</tspan><tspan x="29" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">Share on X</tspan><tspan x="29" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">Copy link</tspan></text>
+  <text y="24" fill="var(--diagram-accent-text, #fff)"><tspan x="267" dy="0.95em">Header</tspan></text>
+  <text y="73" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="380" dy="0.32em">Share</tspan></text>
+  <text y="187" fill="var(--diagram-text, #1a1814)"><tspan x="17" dy="0.35em" font-size=".82em" font-weight="600" fill="var(--diagram-text, #1a1814)">Layout shift</tspan></text>
+</svg>

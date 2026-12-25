@@ -108,14 +108,10 @@ principles:
 
 Like TDD, we can define the PDD process as a cycle of three stages:
 
-<copy-to-clipboard data-url="/img/blog/the-relevance-of-tdd-in-an-ai-workflow/pdd.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/the-relevance-of-tdd-in-an-ai-workflow/pdd.png" alt="Diagram that shows the three stages of the Prompt-Driven Development process">
-    <figcaption>
-      Prompt, generate, refactor stages of the Prompt-Driven Development process
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+<figure>
+{% include "diagrams/pdd-cycle.svg" %}
+<figcaption>Prompt, generate, refactor stages of the Prompt-Driven Development process</figcaption>
+</figure>
 
 - **Prompt**: think through the problem and create a prompt that covers the
   desired output

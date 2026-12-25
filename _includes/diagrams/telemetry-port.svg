@@ -1,0 +1,31 @@
+<svg class="diagram" viewBox="0 0 440 446" role="img" aria-label="Order entry reports spans for actions and renders through a telemetry port. The shell runs it on OpenTelemetry and exports to a collector, for full traces in a tracing backend under load. The test harness runs it on OpenTelemetry in memory, for every spec to be checked against budgets. Storybook logs it to the actions panel." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="telemetry-port-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="telemetry-port-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="telemetry-port-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="telemetry-port-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="telemetry-port-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <rect x="95" y="1" width="250" height="68" rx="12" class="diagram-node" fill="url(#telemetry-port-node)" stroke="url(#telemetry-port-edge)" />
+  <rect x="1" y="109" width="438" height="68" rx="12" class="diagram-accent" fill="url(#telemetry-port-accent)" stroke="url(#telemetry-port-accent-edge)" />
+  <rect x="1" y="217" width="140" height="88" rx="12" class="diagram-node" fill="url(#telemetry-port-node)" stroke="url(#telemetry-port-edge)" />
+  <rect x="150" y="217" width="140" height="88" rx="12" class="diagram-node" fill="url(#telemetry-port-node)" stroke="url(#telemetry-port-edge)" />
+  <rect x="299" y="217" width="140" height="88" rx="12" class="diagram-node" fill="url(#telemetry-port-node)" stroke="url(#telemetry-port-edge)" />
+  <rect x="1" y="345" width="140" height="100" rx="12" class="diagram-item" fill="url(#telemetry-port-item)" stroke="url(#telemetry-port-edge)" />
+  <rect x="150" y="345" width="140" height="100" rx="12" class="diagram-item" fill="url(#telemetry-port-item)" stroke="url(#telemetry-port-edge)" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M71 177L71.0 206.0" /><path d="M71.0 213.0L67.0 206.0L75.0 206.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M220 177L220.0 206.0" /><path d="M220.0 213.0L216.0 206.0L224.0 206.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M369 177L369.0 206.0" /><path d="M369.0 213.0L365.0 206.0L373.0 206.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M220 69L220.0 98.0" /><path d="M220.0 105.0L216.0 98.0L224.0 98.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M71 305L71.0 334.0" /><path d="M71.0 341.0L67.0 334.0L75.0 334.0Z" fill="var(--diagram-line, #1c7a6c)" />
+    <path d="M220 305L220.0 334.0" /><path d="M220.0 341.0L216.0 334.0L224.0 334.0Z" fill="var(--diagram-line, #1c7a6c)" />
+  </g>
+  <text y="35" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.28em">Order entry</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Spans for actions and renders</tspan></text>
+  <text y="143" text-anchor="middle" fill="var(--diagram-accent-text, #fff)"><tspan x="220" dy="-0.28em">Telemetry port</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">startSpan, count</tspan></text>
+  <text y="261" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="71" dy="-0.88em">Shell</tspan><tspan x="71" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">OpenTelemetry</tspan><tspan x="71" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">to a collector</tspan></text>
+  <text y="261" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.88em">Test harness</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">OpenTelemetry</tspan><tspan x="220" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">in memory</tspan></text>
+  <text y="261" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="369" dy="-0.88em">Storybook</tspan><tspan x="369" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Logs to the</tspan><tspan x="369" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">actions panel</tspan></text>
+  <text y="395" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="71" dy="-1.50em">Tracing</tspan><tspan x="71" dy="1.25em">backend</tspan><tspan x="71" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Full traces</tspan><tspan x="71" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">under load</tspan></text>
+  <text y="395" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="-0.88em">Every spec</tspan><tspan x="220" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Checked against</tspan><tspan x="220" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">budgets</tspan></text>
+</svg>

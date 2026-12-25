@@ -133,14 +133,10 @@ for every micro-frontend. The store in the port only has `getState` and
 change it, and concrete micro-frontends never create or dispose of a store
 themselves.
 
-<copy-to-clipboard data-url="/img/blog/building-a-base-micro-frontend-with-ports-and-adapters/micro-frontend-factory.png" class="ctc-image">
-  <figure>
-    <img src="/img/blog/building-a-base-micro-frontend-with-ports-and-adapters/micro-frontend-factory.png" alt="Diagram showing an adapter supplying services and shell services, and order entry's definition supplying state, actions and connect, to the createMicroFrontend factory. The factory creates the port, which order entry's elements read through StoreController via context.">
-    <figcaption>
-      The factory builds the port from a micro-frontend's definition and the parts an adapter supplies
-    </figcaption>
-  </figure>
-</copy-to-clipboard>
+<figure>
+{% include "diagrams/micro-frontend-factory.svg" %}
+<figcaption>The factory builds the port from a micro-frontend's definition and the parts an adapter supplies</figcaption>
+</figure>
 
 ## Controllers that select state
 
