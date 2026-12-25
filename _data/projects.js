@@ -14,23 +14,21 @@ import {
 // Fallback data in case GitHub API is unavailable
 const fallbackData = [
   {
-    repo: "slider",
-    title: "@boxslider",
-    description:
-      "A zero-dependency, lightweight content slider with multiple transition effects for modern browsers.",
-    stars: 893,
-    forks: 230,
-    url: "https://github.com/p-m-p/slider",
+    "repo": "slider",
+    "title": "@boxslider",
+    "description": "A zero-dependency, lightweight content slider with multiple transition effects for modern browsers.",
+    "stars": 892,
+    "forks": 227,
+    "url": "https://github.com/p-m-p/slider"
   },
   {
-    repo: "parsonic",
-    title: "@parsonic",
-    description:
-      "Standalone web components for common website patterns including copy-to-clipboard, share buttons, and theme switching.",
-    stars: 4,
-    forks: 0,
-    url: "https://github.com/p-m-p/parsonic",
-  },
+    "repo": "parsonic",
+    "title": "@parsonic",
+    "description": "Standalone web components for common website patterns including copy-to-clipboard, share buttons, and theme switching.",
+    "stars": 4,
+    "forks": 0,
+    "url": "https://github.com/p-m-p/parsonic"
+  }
 ];
 
 /**
