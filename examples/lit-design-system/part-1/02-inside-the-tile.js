@@ -1,6 +1,8 @@
 import { LitElement, html } from "lit";
 
 export class TradingPriceTile extends LitElement {
+  static tagName = "trading-price-tile";
+
   static properties = {
     instrument: {},
     mid: { type: Number },

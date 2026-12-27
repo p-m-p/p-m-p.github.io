@@ -1,0 +1,8 @@
+{
+  "name": "@ds/trading",
+  "version": "1.1.0",
+  "peerDependencies": {
+    "@ds/core": "^1.4.0",
+    "lit": "^3.3.0"
+  }
+}
