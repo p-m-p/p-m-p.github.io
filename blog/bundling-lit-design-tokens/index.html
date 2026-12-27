@@ -154,23 +154,19 @@ separately for their respective component modules.</p>
 a background colour to a button. In most cases the light and dark variants of a
 token exist in the theme tier but they may also appear in components.</p>
 <copy-to-clipboard><pre class="language-json"><code class="language-json"><span class="token punctuation">{</span>
-  <span class="token property">"color"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-    <span class="token property">"$type"</span><span class="token operator">:</span> <span class="token string">"color"</span><span class="token punctuation">,</span>
-    <span class="token property">"$description"</span><span class="token operator">:</span> <span class="token string">"This is the color palette definitions"</span><span class="token punctuation">,</span>
-    <span class="token property">"brand"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-      <span class="token property">"green"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-        <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"#00ff00"</span>
-      <span class="token punctuation">}</span>
-    <span class="token punctuation">}</span>
-  <span class="token punctuation">}</span><span class="token punctuation">,</span>
-
-  <span class="token property">"theme"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token property">"my"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
     <span class="token property">"color"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
       <span class="token property">"$type"</span><span class="token operator">:</span> <span class="token string">"color"</span><span class="token punctuation">,</span>
-      <span class="token property">"$description"</span><span class="token operator">:</span> <span class="token string">"Theme color tokens alias the definitions"</span><span class="token punctuation">,</span>
-      <span class="token property">"primary"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-        <span class="token property">"background"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
-          <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"{color.brand.green}"</span>
+      <span class="token property">"brand"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token property">"$description"</span><span class="token operator">:</span> <span class="token string">"This is the color palette definitions"</span><span class="token punctuation">,</span>
+        <span class="token property">"green"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+          <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"#00ff00"</span>
+        <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token property">"background"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token property">"$description"</span><span class="token operator">:</span> <span class="token string">"Theme color tokens alias the definitions"</span><span class="token punctuation">,</span>
+        <span class="token property">"primary"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+          <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"{my.color.brand.green}"</span>
         <span class="token punctuation">}</span>
       <span class="token punctuation">}</span>
     <span class="token punctuation">}</span>
@@ -181,7 +177,7 @@ token exist in the theme tier but they may also appear in components.</p>
     <span class="token property">"primary"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
       <span class="token property">"background"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
         <span class="token property">"$type"</span><span class="token operator">:</span> <span class="token string">"color"</span><span class="token punctuation">,</span>
-        <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"{theme.color.primary.background}"</span>
+        <span class="token property">"$value"</span><span class="token operator">:</span> <span class="token string">"{my.color.background.primary}"</span>
       <span class="token punctuation">}</span>
     <span class="token punctuation">}</span>
   <span class="token punctuation">}</span>
@@ -189,9 +185,9 @@ token exist in the theme tier but they may also appear in components.</p>
 <p>Building these tokens with Style Dictionary using the default format for CSS
 variables using output references, the generated output looks like this:</p>
 <copy-to-clipboard><pre class="language-css"><code class="language-css"><span class="token selector">:root</span> <span class="token punctuation">{</span>
-  <span class="token property">--color-brand-green</span><span class="token punctuation">:</span> #00ff00<span class="token punctuation">;</span>
-  <span class="token property">--theme-color-primary-background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-brand-green<span class="token punctuation">)</span><span class="token punctuation">;</span>
-  <span class="token property">--button-primary-background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--theme-color-primary-background<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--my-color-brand-green</span><span class="token punctuation">:</span> #00ff00<span class="token punctuation">;</span>
+  <span class="token property">--my-color-background-primary</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--my-color-brand-green<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">--button-primary-background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--my-color-background-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <h2 id="isolating-component-tokens"><a class="heading-link" href="#isolating-component-tokens"><span>Isolating component tokens</span></a></h2>
 <p>Isolating the component tokens means they only get bundled or loaded when using
@@ -291,7 +287,7 @@ the button element.</p>
 <span class="token comment">// The hostProperties export contains the host selector with all of the component properties</span>
 <span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css<span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">
   :host {
-    --button-primary-background: var(--theme-color-primary-background);
+    --button-primary-background: var(--my-color-background-primary);
   }
 </span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
 
@@ -325,7 +321,7 @@ export const hostProperties = css`
   :host {
     --primary-background: var(
       --button-primary-background,
-      var(--theme-color-primary-background)
+      var(--my-color-background-primary)
     );
   }
 `;
@@ -336,10 +332,10 @@ export const primaryBackground = css`var(--primary-background)`;"><pre class="la
 </span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span><span class="token comment">// --button-primary-background is open for implementation</span>
 </span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span><span class="token keyword">export</span> <span class="token keyword">const</span> hostProperties <span class="token operator">=</span> css`
 <span class="token prefix unchanged"> </span>  <span class="token operator">:</span>host <span class="token punctuation">{</span>
-</span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token operator">--</span>button<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</span><span class="token deleted-sign deleted language-js"><span class="token prefix deleted">-</span>    <span class="token operator">--</span>button<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>my<span class="token operator">-</span>color<span class="token operator">-</span>background<span class="token operator">-</span>primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
 </span><span class="token inserted-sign inserted language-js"><span class="token prefix inserted">+</span>    <span class="token operator">--</span>primary<span class="token operator">-</span>background<span class="token operator">:</span> <span class="token keyword">var</span><span class="token punctuation">(</span>
 <span class="token prefix inserted">+</span>      <span class="token operator">--</span>button<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">,</span>
-<span class="token prefix inserted">+</span>      <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>theme<span class="token operator">-</span>color<span class="token operator">-</span>primary<span class="token operator">-</span>background<span class="token punctuation">)</span>
+<span class="token prefix inserted">+</span>      <span class="token keyword">var</span><span class="token punctuation">(</span><span class="token operator">--</span>my<span class="token operator">-</span>color<span class="token operator">-</span>background<span class="token operator">-</span>primary<span class="token punctuation">)</span>
 <span class="token prefix inserted">+</span>    <span class="token punctuation">)</span><span class="token punctuation">;</span>
 </span><span class="token unchanged language-js"><span class="token prefix unchanged"> </span>  <span class="token punctuation">}</span>
 <span class="token prefix unchanged"> </span>`<span class="token punctuation">;</span>
@@ -421,7 +417,7 @@ sheet.</p>
 <span class="token keyword">const</span> light <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/light/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token keyword">const</span> dark <span class="token operator">=</span> <span class="token keyword">await</span> fs<span class="token punctuation">.</span><span class="token function">readFile</span><span class="token punctuation">(</span><span class="token string">"dist/dark/variables.css"</span><span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
-<span class="token comment">// Matches css properties like --theme-color-primary-background</span>
+<span class="token comment">// Matches css properties like --my-color-background-primary</span>
 <span class="token keyword">const</span> propertiesPattern <span class="token operator">=</span> <span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">(--[^:]+?):\s*([^;]+?);</span><span class="token regex-delimiter">/</span><span class="token regex-flags">g</span></span><span class="token punctuation">;</span>
 <span class="token keyword">const</span> lightDark <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
