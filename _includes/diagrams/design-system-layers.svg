@@ -1,0 +1,24 @@
+<svg class="diagram" viewBox="0 0 440 354" role="img" aria-label="Three nested boxes. The feature is on the outside, with live prices and opening order entry. Inside it is the price tile recipe, with its mid, bid, offer and spread, and its price-select event. Inside that is core, with the card, typography and button." font-size="15" font-weight="600">
+  <defs>
+    <linearGradient id="design-system-layers-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
+    <linearGradient id="design-system-layers-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
+    <linearGradient id="design-system-layers-accent" x2="1" y2="1"><stop stop-color="var(--diagram-accent-from, #0f7f73)" /><stop offset="1" stop-color="var(--diagram-accent-to, #0a5f57)" /></linearGradient>
+    <linearGradient id="design-system-layers-edge" x2="1" y2="1"><stop stop-color="var(--diagram-edge-from, #5fb3a6)" /><stop offset="1" stop-color="var(--diagram-edge-to, #cfe6e1)" /></linearGradient>
+    <linearGradient id="design-system-layers-accent-edge" x2="1" y2="1"><stop stop-color="var(--diagram-accent-edge-from, #6fe0cf)" /><stop offset="1" stop-color="var(--diagram-accent-edge-to, #0f7f73)" /></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="438" height="352" rx="16" class="diagram-node" fill="url(#design-system-layers-node)" stroke="url(#design-system-layers-edge)" />
+  <rect x="21" y="73" width="398" height="260" rx="14" class="diagram-node" fill="url(#design-system-layers-node)" stroke="url(#design-system-layers-edge)" />
+  <rect x="41" y="163" width="358" height="150" rx="12" class="diagram-accent" fill="url(#design-system-layers-accent)" stroke="url(#design-system-layers-accent-edge)" />
+  <rect x="61" y="235" width="90" height="58" rx="12" class="diagram-item" fill="url(#design-system-layers-item)" stroke="url(#design-system-layers-edge)" />
+  <rect x="161" y="235" width="118" height="58" rx="12" class="diagram-item" fill="url(#design-system-layers-item)" stroke="url(#design-system-layers-edge)" />
+  <rect x="289" y="235" width="90" height="58" rx="12" class="diagram-item" fill="url(#design-system-layers-item)" stroke="url(#design-system-layers-edge)" />
+  <g class="diagram-lines" fill="none" stroke="var(--diagram-line, #1c7a6c)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+
+  </g>
+  <text y="18" fill="var(--diagram-text, #1a1814)"><tspan x="21" dy="0.95em">Feature</tspan><tspan x="21" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Live prices, opening order entry</tspan></text>
+  <text y="90" fill="var(--diagram-text, #1a1814)"><tspan x="41" dy="0.95em">Price tile recipe</tspan><tspan x="41" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Mid, bid, offer and spread,</tspan><tspan x="41" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">price-select event</tspan></text>
+  <text y="180" fill="var(--diagram-accent-text, #fff)"><tspan x="61" dy="0.95em">Core</tspan><tspan x="61" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">General components and tokens</tspan></text>
+  <text y="264" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="106" dy="0.32em">Card</tspan></text>
+  <text y="264" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="0.32em">Typography</tspan></text>
+  <text y="264" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="334" dy="0.32em">Button</tspan></text>
+</svg>
