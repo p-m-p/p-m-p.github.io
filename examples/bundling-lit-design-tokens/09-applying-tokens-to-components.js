@@ -5,7 +5,7 @@ export const hostProperties = css`
   :host {
     --primary-background: var(
       --button-primary-background,
-      var(--theme-color-primary-background)
+      var(--my-color-background-primary)
     );
   }
 `;

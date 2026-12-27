@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 const light = await fs.readFile("dist/light/variables.css", "utf8");
 const dark = await fs.readFile("dist/dark/variables.css", "utf8");
 
-// Matches css properties like --theme-color-primary-background
+// Matches css properties like --my-color-background-primary
 const propertiesPattern = /(--[^:]+?):\s*([^;]+?);/g;
 const lightDark = new Map();
 

@@ -1,21 +1,17 @@
 {
-  "color": {
-    "$type": "color",
-    "$description": "This is the color palette definitions",
-    "brand": {
-      "green": {
-        "$value": "#00ff00"
-      }
-    }
-  },
-
-  "theme": {
+  "my": {
     "color": {
       "$type": "color",
-      "$description": "Theme color tokens alias the definitions",
-      "primary": {
-        "background": {
-          "$value": "{color.brand.green}"
+      "brand": {
+        "$description": "This is the color palette definitions",
+        "green": {
+          "$value": "#00ff00"
+        }
+      },
+      "background": {
+        "$description": "Theme color tokens alias the definitions",
+        "primary": {
+          "$value": "{my.color.brand.green}"
         }
       }
     }
@@ -26,7 +22,7 @@
     "primary": {
       "background": {
         "$type": "color",
-        "$value": "{theme.color.primary.background}"
+        "$value": "{my.color.background.primary}"
       }
     }
   }
