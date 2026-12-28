@@ -138,14 +138,15 @@ convention in every component:
 - **Events** use the native name when a native element does the same thing, so a
   form field dispatches `change` and a dialog dispatches `close`. Recipes name
   their events for the subject, then the action, such as `price-select`.
-- **Tokens** are named for the type of value, where it's used, then its role,
-  such as `--ds-color-text-negative` and `--ds-color-border-negative`.
+- **Tokens** in core are named for the type of value, where it's used, then its
+  role, such as `--ds-color-text-negative` and `--ds-color-border-negative`. A
+  component's own tokens start with its name, such as `--button-radius`.
 
 {% example "lit-design-system/part-1/03-consistent-names.html" %}
 
-Recipes follow the same conventions. They have their own prefix and use the
-words of the product domain, but a recipe should be as predictable as a core
-component.
+Recipes follow the same conventions. Their tags have their own prefix, and they
+use the words of the product domain, but a recipe should be as predictable as a
+core component.
 
 Names are hard to change once features use them, so the conventions need
 agreeing before the first component is built.

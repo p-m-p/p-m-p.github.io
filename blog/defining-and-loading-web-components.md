@@ -1,5 +1,5 @@
 ---
-title: Defining and loading design system components
+title: Defining and loading web components
 description:
   A design system's elements only work once their code has loaded and their tags
   are defined. Keeping the two steps apart lets a feature use a recipe with one
@@ -95,9 +95,9 @@ in the page tells it where each package is, and which version to use.
 {% example "lit-design-system/part-2/06-import-map.html" %}
 
 The map only says where the modules are, and nothing is loaded until a feature
-imports it. A new release of core is a change to one line, and every recipe and
-feature on the page gets it. That suits a page rendered by a server with no
-JavaScript build, or one made up of several micro-frontends.
+imports it. A new release of core is a change to the page, and every recipe and
+feature on it gets the new version. That suits a page rendered by a server with
+no JavaScript build, or one made up of several micro-frontends.
 
 Micro-frontends that release separately sometimes need different versions of
 core on the same page.
@@ -116,7 +116,19 @@ The bundler follows the imports and includes only the components that the app
 uses. It also combines them into fewer files, where a page with an import map
 requests every module separately.
 
+### One stylesheet for core's tokens
+
+Core components take their colours, spacing and type from the design tokens,
+which are custom properties set on the root of the page. The core package
+includes them as a stylesheet, and the page loads it once for every component.
+
+{% example "lit-design-system/part-2/08-core-stylesheet.html" %}
+
+An app with a bundler imports `@ds/core/variables.css` instead. Either way, the
+stylesheet and the components come from the same version of core, so every token
+that a component uses has a value.
+
 ## What's next
 
-The next post builds core, starting with what a component like the button makes
-public: its attributes, slots, parts and custom properties.
+The next post designs the public API of a core component, and decides what the
+button lets recipes and features change.

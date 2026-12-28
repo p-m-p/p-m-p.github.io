@@ -5,11 +5,21 @@ export class Button extends LitElement {
   static tagName = "ds-button";
 
   static properties = {
-    color: { reflect: true },
-    variant: { reflect: true },
+    color: { type: String },
+    variant: { type: String },
   };
 
+  constructor() {
+    super();
+    this.color = "primary";
+    this.variant = "filled";
+  }
+
   render() {
-    return html`<button><slot></slot></button>`;
+    return html`
+      <button class="${this.color} ${this.variant}">
+        <slot></slot>
+      </button>
+    `;
   }
 }
