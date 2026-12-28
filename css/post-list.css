@@ -22,6 +22,10 @@
   }
 }
 
+.entry-series-more {
+  margin: 0;
+}
+
 /* A series' title isn't a link, its parts are */
 .entry-series-title {
   color: var(--color-text-primary);
