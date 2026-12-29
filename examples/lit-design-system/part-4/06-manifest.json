@@ -1,0 +1,11 @@
+{
+  "kind": "class",
+  "name": "Button",
+  "tagName": "ds-button",
+  "slots": [
+    {
+      "name": "",
+      "description": "The label"
+    }
+  ]
+}

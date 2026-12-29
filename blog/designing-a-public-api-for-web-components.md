@@ -160,7 +160,8 @@ the radius of an input is `--input-radius`, to match `--button-radius`.
 ### The element manifest records what's public
 
 The attributes can be read from a component's code, and the custom properties
-from the token definitions. Slots need describing in a comment on the class.
+from the token definitions. The tag and the slots need describing in a comment
+on the class.
 
 {% example "lit-design-system/part-3/01-button.js", "docs" %}
 
@@ -187,4 +188,4 @@ in `color` are for.
 ## What's next
 
 The next post sets up a workspace for building core, and tests its components
-against their public API.
+through their public API.

@@ -1,3 +1,4 @@
+addon
 bundlers?
 Cockburn
 Cockburn's
@@ -23,6 +24,7 @@ slotchange
 subtree
 unstyled
 Vite
+Vitest
 Webpack
 XPath
 Zustand

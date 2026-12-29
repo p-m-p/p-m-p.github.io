@@ -8,6 +8,7 @@ import { hostProperties, radius } from "./styles/button.js";
 /**
  * Runs an action when it's pressed.
  *
+ * @tagname ds-button
  * @slot - The label
  * @slot icon - An icon to show before the label
  */
