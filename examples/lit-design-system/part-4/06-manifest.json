@@ -6,6 +6,10 @@
     {
       "name": "",
       "description": "The label"
+    },
+    {
+      "name": "icon",
+      "description": "An icon to show before the label"
     }
   ]
 }

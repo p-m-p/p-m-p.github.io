@@ -30,13 +30,14 @@ Core and the recipes are separate packages, but they're built together. One
 repository holds both, as a workspace that links the packages to each other.
 
 ```text
+apps/
+  docs/        Documentation site, built with the packages
+  storybook/   Shows the components from both packages
 packages/
   core/        @ds/core
     tokens/    Definitions for core's tokens
   trading/     @ds/trading
     tokens/    Definitions for the recipes' tokens
-storybook/     Shows the components from both packages
-docs/          Documentation site, built with the packages
 ```
 
 A change to the button can be tried in the price tile straight away, before
@@ -53,20 +54,35 @@ on the components.
 ### Storybook shows each component on its own
 
 [Storybook](https://storybook.js.org/) renders a component without the rest of
-the product. Most stories are one state of it, such as an outlined button or a
-disabled one. The last one here shows every colour and variant together.
+the product. Every component has a story called Playground, with a control for
+each option in its API.
 
 {% example "lit-design-system/part-4/03-button.stories.js" %}
 
-The other stories only set what's different, using the button's own attributes
-and slots. Storybook reads the rest of the API from the element manifest, and
-turns it into documentation with a control for each option. The documentation
-can't list an attribute that the button doesn't have.
+Storybook creates the controls from the element manifest, along with the
+component's documentation. Neither can list an attribute that the button doesn't
+have.
 
-The
-[pseudo states addon](https://www.npmjs.com/package/storybook-addon-pseudo-states)
-shows a story with its hover or focus styles applied, so they can be reviewed
-without a pointer or keyboard.
+Stories for tests are kept apart from it, in a Tests group under the component.
+The button's Visual story shows every colour and variant together.
+
+{% example "lit-design-system/part-4/04-button.tests.stories.js", "visual" %}
+
+Every component uses the same names, so the menu always has the same layout. A
+test for something that only one component does goes in its Tests group too,
+such as the button submitting a form.
+
+```text
+Button
+  Playground
+  Tests
+    Visual
+    Submit
+Select
+  Playground
+  Tests
+    Visual
+```
 
 ### Shared code goes in a base class or a controller
 
@@ -98,52 +114,50 @@ changes, even if the button works as it did before. The tests for core only use
 what a consumer can, so the code inside a component can be rewritten without
 rewriting its tests.
 
-### Component tests use the button as its consumers do
+### Component tests are stories
 
-Shadow roots, focus and form submission all belong to the browser, so the tests
-run in a real one with [Vitest](https://vitest.dev/guide/browser/). This one
-puts the button in a form and presses it.
+A component test covers the behaviour that the component adds, and not what the
+browser already provides. The native button inside core's button can't submit a
+form outside its shadow root, so core's button has code to do it. The Submit
+story puts the button in a form, and its `play` function presses it.
 
-{% example "lit-design-system/part-4/04-button.test.js", "submit" %}
+{% example "lit-design-system/part-4/04-button.tests.stories.js", "submit" %}
 
-It finds the button by its role and name
-[instead of a test ID](/blog/stop-using-test-ids/), so it also fails if the
-button stops being a button to assistive technology.
+It finds the button by its label
+[instead of a test ID](/blog/stop-using-test-ids/), as someone using it would.
+
+Storybook's
+[Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon)
+runs every story as a test in a real browser. When one fails, the same story can
+be opened in Storybook to see what went wrong.
 
 ### Accessibility checks run on every story
 
 Storybook runs [axe](https://github.com/dequelabs/axe-core) on each story and
 fails the ones with a problem, such as a colour without enough contrast for its
-label. A new story is checked without a test of its own, so every colour and
-variant should be in one.
-
-Axe checks what's on the page, but not how it behaves. Whether the button can be
-reached and pressed from the keyboard needs a component test.
-
-{% example "lit-design-system/part-4/04-button.test.js", "keyboard" %}
+label. The Visual story has every colour and variant, so they're all checked
+without a test of their own.
 
 ### Visual tests cover the styles
 
 A change to one token can alter every component that uses it without failing a
-component test. A visual test takes a screenshot and compares it with one that's
-already been approved.
+component test. A visual test compares a screenshot of a component with one
+that's already been approved.
 
-{% example "lit-design-system/part-4/05-button.visual.test.js", "rest" %}
+[Vitest can take and compare the screenshots](https://vitest.dev/guide/browser/visual-regression-testing),
+which are then kept in the repository and updated with the code. A hosted
+service stores them and gives the team somewhere to review them instead.
+[Chromatic](https://www.chromatic.com/docs/visual/) suits a design system that
+already uses Storybook, as every story becomes a visual test without any more
+code.
 
-One screenshot covers every colour and variant at rest. Only one button can be
-hovered at a time, so each hover style needs a screenshot of its own.
+The Visual story covers every colour and variant, in both light and dark. The
+[pseudo states addon](https://www.npmjs.com/package/storybook-addon-pseudo-states)
+shows a story with its hover or focus styles applied, so those can be compared
+too.
 
-{% example "lit-design-system/part-4/05-button.visual.test.js", "hover" %}
-
-The browser moves its real pointer over the button, so the component doesn't
-need a class for the test to set. Focus is tested in the same way, by tabbing to
-the button. The tokens have light and dark values, so the tests run in both
-colour schemes.
-
-When a change is intended, the new screenshot is approved in the same pull
-request, where a designer can see it next to the old one. Text renders
-differently from one machine to another, so the screenshots are always taken in
-the same environment, such as a container.
+When a change is intended, a designer can see it next to the approved version
+and accept it before the pull request is merged.
 
 ### The manifest shows changes to the API
 
@@ -152,7 +166,7 @@ manifest is committed with the code, and the build fails if it doesn't match the
 components. Any change to the API then has to be part of the pull request that
 makes it, such as adding the `icon` slot to the button.
 
-{% exampleDiff "lit-design-system/part-4/06-manifest.json", "lit-design-system/part-4/07-manifest.json" %}
+{% exampleDiff "lit-design-system/part-4/05-manifest.json", "lit-design-system/part-4/06-manifest.json" %}
 
 A reviewer can see what's being added before consumers start to use it. A line
 that's removed is a breaking change.
