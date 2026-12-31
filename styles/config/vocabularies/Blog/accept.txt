@@ -3,21 +3,16 @@ bundlers?
 Cockburn
 Cockburn's
 config
-endraw
 ESBuild
 Figma
 getters
 HTMLElement
 IDEs
 Jira
-Jotai
 Mantine
-memoized
 npm
 prepublish
-Profiler
 React's
-renderable
 Rollup
 slotchange
 [Ss]crollable
@@ -27,4 +22,3 @@ Vite
 Vitest
 Webpack
 XPath
-Zustand

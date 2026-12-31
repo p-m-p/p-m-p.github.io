@@ -64,13 +64,13 @@ callback handle updating the property value.
 
 ## Reacting to changes in sub-components
 
-Custom elements ([Web Components][web-components], I'll refer to them as
-components for the rest of the article) can define [slots][templates-and-slots]
-to inject content into the component tree at specified locations. I won't
-include the full implementation of each component here but you can [view the
-code][code-examples] for the examples. When the element or elements in the slot
-update we may need to react to this change, let's explore some ways to deal with
-this reactivity pattern.
+Custom elements ([Web Components][web-components], referred to as components for
+the rest of the article) can define [slots][templates-and-slots] to inject
+content into the component tree at specified locations. I won't include the full
+implementation of each component here but you can [view the code][code-examples]
+for the examples. When the element or elements in the slot update we may need to
+react to this change, let's explore some ways to deal with this reactivity
+pattern.
 
 We'll build a pagination component that provides controls for navigating through
 a list of pages. It'll need a template that defines the structure of the

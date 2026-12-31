@@ -1,0 +1,6 @@
+extends: existence
+message: "Avoid '%s'. Make the point directly."
+level: warning
+ignorecase: true
+tokens:
+  - (?:in )?this (?:post|article)

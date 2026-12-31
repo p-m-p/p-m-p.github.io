@@ -18,26 +18,21 @@ series:
 
 Micro-frontend architecture for enterprise-level web applications is an
 effective approach when many teams are building features in the same app, but it
-takes planning and discipline in the execution to get right. In this series of
-posts I'll cover how to apply hexagonal architecture (ports and adapters) to
-these micro-frontends so that teams can develop and test them in isolation.
-
-<!-- vale write-good.Passive = NO -->
+takes planning and discipline in the execution to get right. This series covers
+how to apply hexagonal architecture (ports and adapters) to these
+micro-frontends so that teams can develop and test them in isolation.
 
 The core idea is that a micro-frontend is defined by what it needs, not where it
-runs. In this post I'll introduce the pattern with a single micro-frontend, from
+runs. This first part introduces the pattern with a single micro-frontend, from
 the problem it solves through to running it in the shell.
-
-<!-- vale write-good.Passive = YES -->
 
 ## The problem with micro-frontends that know where they live
 
-I'll use a trading app as an illustration of the concepts covered in these
-posts, but the ideas are portable to any large web app. Within it the
-micro-frontends need to interact with each other and with the shell, the app
-that loads them and makes available a set of capabilities such as sending
-messages to other micro-frontends and managing global state like account
-settings.
+A trading app illustrates the concepts covered in these posts, but the ideas are
+portable to any large web app. Within it the micro-frontends need to interact
+with each other and with the shell, the app that loads them and makes available
+a set of capabilities such as sending messages to other micro-frontends and
+managing global state like account settings.
 
 These shared capabilities come in the form of packages that the shell shares
 with the micro-frontends as singletons at runtime. Teams run a development
@@ -62,16 +57,12 @@ without the shell, and run them in more than one host.
 
 ## Hexagonal architecture in front-end terms
 
-<!-- vale write-good.Passive = NO -->
-
 Alistair Cockburn described
 [hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture),
 or ports and adapters, in 2005 as a way for an application "to be developed and
 tested in isolation from its eventual run-time devices and databases". Replace
 devices and databases with the shell and its shared modules and the same goal
 applies to a micro-frontend. The pattern has three parts:
-
-<!-- vale write-good.Passive = YES -->
 
 - **The application** is the micro-frontend's logic and state: the bid it builds
   from the user's input, the instrument it's for and whether it's in flight. The

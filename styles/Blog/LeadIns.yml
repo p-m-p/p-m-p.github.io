@@ -1,0 +1,6 @@
+extends: existence
+message: "Avoid the lead-in '%s'."
+level: warning
+ignorecase: true
+tokens:
+  - let['’]s

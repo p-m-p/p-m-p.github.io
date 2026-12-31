@@ -23,8 +23,8 @@ tests from the application state and, sure, this makes sense.
 
 Using selectors based on class name or, shudders, XPath expressions results in
 brittle tests that often fail when refactoring code or developing new features.
-The problem then? This separation comes at a cost that I'll try to cover in this
-post, the industry recognised this and the tooling has adapted accordingly.
+The problem then? This separation comes at a cost. The industry recognised this
+and the tooling has adapted accordingly.
 
 Modern test tools like [Playwright][playwright] and [Testing
 Library][testing-library] provide an API based much more closely on usability

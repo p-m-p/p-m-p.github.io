@@ -1,0 +1,6 @@
+extends: existence
+message: "Don't use '%s'. Say what the example does instead."
+level: error
+ignorecase: true
+tokens:
+  - I['’]ll
