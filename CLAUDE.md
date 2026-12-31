@@ -12,6 +12,7 @@ code in this repository.
   `pnpm exec eleventy --output=<temporary directory>` instead
 - `pnpm run clean` - Remove the `_site` directory
 - `pnpm run format` - Format code with Oxfmt, through Vite+ (`vp fmt`)
+- `pnpm run format:check` - Check formatting without changing files, as CI does
 - `pnpm run lint` - Lint JavaScript and TypeScript with Oxlint, through Vite+
   (`vp lint`)
 - `pnpm run lint:fix` - Lint and auto-fix JavaScript files
@@ -34,16 +35,8 @@ This is an Eleventy (11ty) static site generator blog built with:
 - **Assets**: CSS in `/css/`, images in `/img/`
 - **Scripts**: Node tooling in `/scripts/` (social card generation, project
   stats)
-- **Diagrams**: Post diagrams are hand-written SVGs in `/_includes/diagrams/`,
-  which a post includes inside a `<figure>` with
-  `{% include "diagrams/<name>.svg" %}`, so they follow the theme. Copy an
-  existing one as a starting point. Shapes use the `diagram-accent` class for
-  the main part, `diagram-node` for the rest and `diagram-item` for parts inside
-  another, with gradients whose ids start with the file's name. Colours and text
-  sizes come from `css/post.css`, and each colour has a light fallback in the
-  SVG for feed readers. Keep the `viewBox` 440 wide so that text is readable on
-  a phone, describe the diagram in `aria-label`, and don't leave blank lines in
-  the file, as they end the HTML block in Markdown.
+- **Diagrams**: Post diagrams are hand-written SVGs in `/_includes/diagrams/`.
+  Use the `post-diagram` skill to add or change one
 - **Docs**: Post designs in `/docs/superpowers/`
 - **Examples**: Code samples for posts in `/examples/`, a folder per post or
   series. Posts include them with `{% example "<folder>/<file>", "<region>" %}`,
@@ -67,7 +60,7 @@ This is an Eleventy (11ty) static site generator blog built with:
 - `_data/eleventyDataSchema.js` - Zod validation for the `draft` and `series`
   front matter
 - `.eleventyignore` - Files Eleventy shouldn't build as pages. Any Markdown file
-  outside `docs` and `examples` that isn't a page needs adding
+  outside `docs`, `examples` and `styles` that isn't a page needs adding
 - `.vale.ini` - Vale config. Words Vale should accept go in
   `styles/config/vocabularies/Blog/accept.txt`
 - `blog/blog.11tydata.js` - Directory data for blog posts (sets layout and tags)
@@ -89,17 +82,20 @@ This is an Eleventy (11ty) static site generator blog built with:
 
 ### Prose Checks
 
-- Vale checks posts with its own rules and write-good's. Only errors fail CI,
-  such as a spelling that isn't in the vocabulary. The write-good warnings are
-  suggestions
-- Turn a rule off for a passage with `<!-- vale write-good.Passive = NO -->`,
+- Vale checks posts with its own rules, write-good's and the blog's, which are
+  in `styles/Blog/`. Only errors fail CI, such as a spelling that isn't in the
+  vocabulary, or "I'll". Warnings are suggestions
+- Turn a rule off for a passage with `<!-- vale write-good.TooWordy = NO -->`,
   and back on afterwards with `YES`
 
-### Writing Style
+### Skills
 
-- Don't use "I'll" in posts, such as "I'll build", "I'll use" or "I'll cover".
-  Say what the post or example does instead: "This post covers…", "The example
-  is…"
+These are in `.claude/skills/`:
+
+- `write-post` - Rules for prose, headings and code samples. Use it to draft,
+  edit or review a post
+- `post-diagram` - How post diagrams are built
+- `publish-post` - Steps for publishing a post
 
 ### Plugins Used
 
@@ -112,13 +108,12 @@ This is an Eleventy (11ty) static site generator blog built with:
 ## GitHub Actions
 
 - **CI** (`build.yml`) runs on every push to `main`, and publishes the site. It
-  tests the examples, checks the prose, generates missing social cards, then
-  builds the site and deploys it to the `gh-pages` branch. A failing test or
-  prose error stops the deploy. It doesn't lint or check formatting, so run
-  those before pushing
+  lints, checks formatting, tests the examples, checks the prose, generates
+  missing social cards, then builds the site and deploys it to the `gh-pages`
+  branch. Any failed check stops the deploy, so run them before pushing
 - **Social cards** are committed back to `main` by that workflow, with
   `[skip ci]` in the message. Pull after publishing a post
-- **PR** (`pr.yml`) runs on pull requests to `main`: tests, lint, prose and a
+- **PR** (`pr.yml`) runs on pull requests to `main`: the same checks and a
   build, with no deploy
 - **Update GitHub Projects Data** (`update-projects.yml`) runs daily, and
   commits new star and fork counts to `_data/projects.js`

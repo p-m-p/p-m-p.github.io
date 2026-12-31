@@ -14,11 +14,11 @@ are web components from [@parsonic](https://github.com/p-m-p/parsonic).
 | ------------ | ---------------------------------------------------------- |
 | `blog/`      | The posts                                                  |
 | `examples/`  | The code from the posts, with a folder per post or series  |
-| `_includes/` | Page layouts and shared templates                          |
+| `_includes/` | Page layouts, shared templates and post diagrams           |
 | `_data/`     | Site details, open source projects and front matter checks |
 | `css/`       | Styles                                                     |
-| `img/`       | Images, post diagrams and social cards                     |
-| `docs/`      | Excalidraw sources for the diagrams, and plans for posts   |
+| `img/`       | Images and social cards                                    |
+| `docs/`      | Plans for posts                                            |
 | `scripts/`   | Social card generation and GitHub project stats            |
 | `styles/`    | Rules and vocabulary for the prose checks                  |
 

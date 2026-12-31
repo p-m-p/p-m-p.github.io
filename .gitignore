@@ -6,3 +6,7 @@ package-lock.json
 .vitest
 test-results
 playwright-report
+# Share the project's skills, but not local agent settings
+!.claude/
+.claude/*
+!.claude/skills/
