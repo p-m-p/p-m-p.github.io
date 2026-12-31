@@ -2707,21 +2707,18 @@ between them.&lt;/p&gt;
     <id>https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/</id>
     <content type="html">&lt;p&gt;Micro-frontend architecture for enterprise-level web applications is an
 effective approach when many teams are building features in the same app, but it
-takes planning and discipline in the execution to get right. In this series of
-posts I&#39;ll cover how to apply hexagonal architecture (ports and adapters) to
-these micro-frontends so that teams can develop and test them in isolation.&lt;/p&gt;
-&lt;!-- vale write-good.Passive = NO --&gt;
+takes planning and discipline in the execution to get right. This series covers
+how to apply hexagonal architecture (ports and adapters) to these
+micro-frontends so that teams can develop and test them in isolation.&lt;/p&gt;
 &lt;p&gt;The core idea is that a micro-frontend is defined by what it needs, not where it
-runs. In this post I&#39;ll introduce the pattern with a single micro-frontend, from
+runs. This first part introduces the pattern with a single micro-frontend, from
 the problem it solves through to running it in the shell.&lt;/p&gt;
-&lt;!-- vale write-good.Passive = YES --&gt;
 &lt;h2 id=&quot;the-problem-with-micro-frontends-that-know-where-they-live&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#the-problem-with-micro-frontends-that-know-where-they-live&quot;&gt;&lt;span&gt;The problem with micro-frontends that know where they live&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
-&lt;p&gt;I&#39;ll use a trading app as an illustration of the concepts covered in these
-posts, but the ideas are portable to any large web app. Within it the
-micro-frontends need to interact with each other and with the shell, the app
-that loads them and makes available a set of capabilities such as sending
-messages to other micro-frontends and managing global state like account
-settings.&lt;/p&gt;
+&lt;p&gt;A trading app illustrates the concepts covered in these posts, but the ideas are
+portable to any large web app. Within it the micro-frontends need to interact
+with each other and with the shell, the app that loads them and makes available
+a set of capabilities such as sending messages to other micro-frontends and
+managing global state like account settings.&lt;/p&gt;
 &lt;p&gt;These shared capabilities come in the form of packages that the shell shares
 with the micro-frontends as singletons at runtime. Teams run a development
 version of the shell on their machine and build their micro-frontends using the
@@ -2790,14 +2787,12 @@ rewrite the form.&lt;/p&gt;
 state changes coming in and actions going out, teams can develop and test them
 without the shell, and run them in more than one host.&lt;/p&gt;
 &lt;h2 id=&quot;hexagonal-architecture-in-front-end-terms&quot;&gt;&lt;a class=&quot;heading-link&quot; href=&quot;https://philparsons.co.uk/blog/ports-and-adapters-for-micro-frontends/#hexagonal-architecture-in-front-end-terms&quot;&gt;&lt;span&gt;Hexagonal architecture in front-end terms&lt;/span&gt;&lt;/a&gt;&lt;/h2&gt;
-&lt;!-- vale write-good.Passive = NO --&gt;
 &lt;p&gt;Alistair Cockburn described
 &lt;a href=&quot;https://alistair.cockburn.us/hexagonal-architecture&quot;&gt;hexagonal architecture&lt;/a&gt;,
 or ports and adapters, in 2005 as a way for an application &amp;quot;to be developed and
 tested in isolation from its eventual run-time devices and databases&amp;quot;. Replace
 devices and databases with the shell and its shared modules and the same goal
 applies to a micro-frontend. The pattern has three parts:&lt;/p&gt;
-&lt;!-- vale write-good.Passive = YES --&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;The application&lt;/strong&gt; is the micro-frontend&#39;s logic and state: the bid it builds
 from the user&#39;s input, the instrument it&#39;s for and whether it&#39;s in flight. The

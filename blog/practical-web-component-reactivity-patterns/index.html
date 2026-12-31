@@ -196,13 +196,13 @@ callback handle updating the property value.</p>
   <span class="token punctuation">}</span>
 <span class="token punctuation">}</span></code></pre></copy-to-clipboard>
 <h2 id="reacting-to-changes-in-sub-components"><a class="heading-link" href="#reacting-to-changes-in-sub-components"><span>Reacting to changes in sub-components</span></a></h2>
-<p>Custom elements (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Web Components</a>, I'll refer to them as
-components for the rest of the article) can define <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots">slots</a>
-to inject content into the component tree at specified locations. I won't
-include the full implementation of each component here but you can <a href="https://github.com/p-m-p/p-m-p.github.io/tree/main/examples/practical-web-component-reactivity-patterns/demo">view the
-code</a> for the examples. When the element or elements in the slot
-update we may need to react to this change, let's explore some ways to deal with
-this reactivity pattern.</p>
+<p>Custom elements (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Web Components</a>, referred to as components for
+the rest of the article) can define <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots">slots</a> to inject
+content into the component tree at specified locations. I won't include the full
+implementation of each component here but you can <a href="https://github.com/p-m-p/p-m-p.github.io/tree/main/examples/practical-web-component-reactivity-patterns/demo">view the code</a>
+for the examples. When the element or elements in the slot update we may need to
+react to this change, let's explore some ways to deal with this reactivity
+pattern.</p>
 <p>We'll build a pagination component that provides controls for navigating through
 a list of pages. It'll need a template that defines the structure of the
 component with a default slot (the one that isn't named) to hold the pages,
