@@ -65,7 +65,8 @@ the same lesson with a subscription that lives as long as the connection.
 
 ## The post
 
-Draft at `blog/cleaning-up-after-web-components-with-using-and-disposablestack.md`,
+Draft at
+`blog/cleaning-up-after-web-components-with-using-and-disposablestack.md`,
 tagged `posts` and `javascript`, `draft: true`.
 
 1. **Intro:** custom elements that connect to things have to let go of them when
@@ -88,8 +89,8 @@ tagged `posts` and `javascript`, `draft: true`.
 ## Examples
 
 Plain JS in
-`examples/cleaning-up-after-web-components-with-using-and-disposablestack/`,
-01 to 04, each a complete file with a shared region, stubs for `prices` and the
+`examples/cleaning-up-after-web-components-with-using-and-disposablestack/`, 01
+to 04, each a complete file with a shared region, stubs for `prices` and the
 render outside the region. Linted by Oxlint and formatted by Oxfmt.
 
 ## Left to the builder

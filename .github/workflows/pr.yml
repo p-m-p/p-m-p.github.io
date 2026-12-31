@@ -16,11 +16,12 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install
+      - run: pnpm run lint
+      - run: pnpm run format:check
       - run:
           pnpm --filter "./examples/*" exec playwright install --with-deps
           --only-shell chromium
       - run: pnpm test
-      - run: pnpm run lint
       - name: Check prose with Vale
         run: |
           curl -sSL https://github.com/errata-ai/vale/releases/download/v3.24.0/vale_3.24.0_Linux_64-bit.tar.gz \

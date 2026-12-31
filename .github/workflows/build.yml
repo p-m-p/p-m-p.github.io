@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 26
       - run: pnpm install
+      - run: pnpm run lint
+      - run: pnpm run format:check
       - run:
           pnpm --filter "./examples/*" exec playwright install --with-deps
           --only-shell chromium
@@ -49,7 +51,7 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git add img/socialcard/*.jpg
           git diff --staged --quiet || git commit -m "Generate social cards for new posts [skip ci]"
-          git push || true
+          git push || echo "::warning::Couldn't push the new social cards"
 
       - run: pnpm run build
         env:
