@@ -37,7 +37,8 @@ This is an Eleventy (11ty) static site generator blog built with:
   stats)
 - **Diagrams**: Post diagrams are hand-written SVGs in `/_includes/diagrams/`.
   Use the `post-diagram` skill to add or change one
-- **Docs**: Post designs in `/docs/superpowers/`
+- **Docs**: Post designs in `/docs/superpowers/`, which git ignores. Keep them
+  out of commits
 - **Examples**: Code samples for posts in `/examples/`, a folder per post or
   series. Posts include them with `{% example "<folder>/<file>", "<region>" %}`,
   where the optional region is the code between `#region <name>` and

@@ -18,7 +18,6 @@ are web components from [@parsonic](https://github.com/p-m-p/parsonic).
 | `_data/`     | Site details, open source projects and front matter checks |
 | `css/`       | Styles                                                     |
 | `img/`       | Images and social cards                                    |
-| `docs/`      | Plans for posts                                            |
 | `scripts/`   | Social card generation and GitHub project stats            |
 | `styles/`    | Rules and vocabulary for the prose checks                  |
 
