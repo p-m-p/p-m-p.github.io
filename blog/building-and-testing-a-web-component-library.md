@@ -22,8 +22,8 @@ The components in a design system are used all over a product. They're built and
 tested on their own, where each one can be seen in every state it has, before a
 feature uses them.
 
-The tests use a component's public API and not the code behind it. When one
-fails, something has changed that consumers would notice.
+The tests cover what a component does and how it looks, and not the code behind
+it. When one fails, something has changed that consumers would notice.
 
 ## Building components in a workspace
 
@@ -63,10 +63,13 @@ label.
 
 {% example "lit-design-system/part-4/03-button.stories.js" %}
 
-Storybook creates the controls
-[from the element manifest](https://storybook.js.org/docs/get-started/frameworks/web-components-vite#custom-elements-manifest),
-along with the component's documentation. Neither can list an attribute that the
-button doesn't have.
+Storybook
+[creates the controls](https://storybook.js.org/docs/get-started/frameworks/web-components-vite#custom-elements-manifest)
+and the component's documentation from the
+[custom elements manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
+a JSON file generated from the code that lists each component's API. The
+controls and the documentation can't list an attribute that the button doesn't
+have.
 
 ### Shared code goes in a base class or a controller
 

@@ -61,19 +61,21 @@ core components, and can see when two teams are creating the same thing.
 
 A pull request already runs the
 [component, accessibility and visual tests](/blog/building-and-testing-a-web-component-library/),
-and shows any change to the element manifest. Naming conventions can be checked
-from the manifest as well, by comparing the slots and events in it with a list
-of the names that components share.
+and shows any change to the
+[element manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
+which lists each component's public API. Naming conventions can be checked from
+the manifest as well, by comparing the slots and events in it with a list of the
+names that components share.
 
 That leaves the reviewers with the decisions that need a person, such as whether
 a new option is general enough for every team.
 
 ## Releasing a new version
 
-The core components and the recipes are separate packages, so a change to the
-price tile doesn't need a new version of the button. Small, frequent releases
-are easier to take than large ones, as there's less to check and it's clear
-which change caused a problem.
+The core components and the recipes are separate packages, `core` and `trading`,
+so a change to the price tile doesn't need a new version of the button. Small,
+frequent releases are easier to take than large ones, as there's less to check
+and it's clear which change caused a problem.
 
 ### The version number says what consumers have to do
 
@@ -161,6 +163,7 @@ everywhere. Recipes hold what's specific to the product, and only join the
 system when more than one team needs them. Features bring the data and
 behaviour, and stay with the teams that own them.
 
-Each layer has a public API that's written down and tested, which is what makes
-it safe to change. Teams can then take a new version as a matter of routine, and
-the system can keep up with the product it's for.
+The core components and the recipes have a public API that's written down and
+tested, which is what makes them safe to change. Teams can then take a new
+version as a matter of routine, and the system can keep up with the product it's
+for.

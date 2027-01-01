@@ -143,7 +143,9 @@ changes one import.
 {% exampleDiff "lit-design-system/part-5/02-feature.js", "lit-design-system/part-5/04-feature-with-package.js" %}
 
 What the move adds is around the code. The tile gets stories, documentation and
-an entry in the element manifest, along with
+an entry in the
+[element manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
+along with
 [the same tests as every other component](/blog/building-and-testing-a-web-component-library/).
 It also needs a team to look after it, which is often the one that created it.
 

@@ -152,7 +152,7 @@ one of them already knows how to use the others.
 
 {% example "lit-design-system/part-3/08-icon-slots.html" %}
 
-If the link called its slot `startIcon` instead, there would be two names to
+If the link called its slot `start-icon` instead, there would be two names to
 learn and maintain for the same thing. Attributes, events and tokens work in the
 same way: `disabled` turns off any control, `change` reports a new value, and
 the radius of an input is `--input-radius`, to match `--button-radius`.
