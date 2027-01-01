@@ -1,21 +1,22 @@
-// #region visual
-import { html } from "lit";
-// #endregion
 // #region submit
+import { html } from "lit";
 import { expect, fn, within } from "storybook/test";
-// #endregion
-// #region visual
 import preview from "../.storybook/preview.js";
 import "@ds/core/define/button.js";
+// #endregion
+// #region visual
+import { colors, variants } from "@ds/core/button.js";
 
-const colors = ["primary", "secondary", "positive", "negative"];
-const variants = ["filled", "outlined", "text"];
+// #endregion
+// #region submit
 
 const meta = preview.meta({
   title: "Button/Tests",
   component: "ds-button",
 });
+// #endregion
 
+// #region visual
 export const Visual = meta.story({
   render: () => html`
     ${colors.map((color) =>
@@ -26,6 +27,16 @@ export const Visual = meta.story({
       ),
     )}
   `,
+});
+// #endregion
+
+// #region states
+export const Hover = Visual.extend({
+  parameters: { pseudo: { hover: true } },
+});
+
+export const Focus = Visual.extend({
+  parameters: { pseudo: { focusVisible: true } },
 });
 // #endregion
 

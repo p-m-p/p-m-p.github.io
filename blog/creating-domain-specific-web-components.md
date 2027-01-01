@@ -135,9 +135,10 @@ of their own, so a new one only affects the teams that use it.
 ### The code stays the same
 
 The tile already follows the design system's naming conventions, uses only its
-public API and knows nothing about the feature around it. Its class, define
-module and token definitions move into the recipes package, `trading`, as they
-are, and the feature changes one import.
+public API and knows nothing about the feature around it. Its class and define
+module move into the recipes package, `trading`, and its token definitions move
+in with the rest of the system's. All of it stays the same, and the feature
+changes one import.
 
 {% exampleDiff "lit-design-system/part-5/02-feature.js", "lit-design-system/part-5/04-feature-with-package.js" %}
 

@@ -27,65 +27,45 @@ fails, something has changed that consumers would notice.
 
 ## Building components in a workspace
 
-The design system has two packages: `core` for core components such as a button,
-and `trading` for [recipes](/blog/what-belongs-in-a-design-system/), which put
-those together for a product domain, such as a price tile for trading. One
-repository holds both, as a workspace that links the packages to each other.
+The design system publishes two packages: `core` for core components such as a
+button, and `trading` for [recipes](/blog/what-belongs-in-a-design-system/),
+which put those together for a product domain, such as a price tile for trading.
+One repository holds both, as a workspace that links the packages to each other.
 
 ```text
 apps/
   docs/        Documentation site, built with the packages
-  storybook/   Shows the components from both packages
+  storybook/   Shows the components from all packages
 packages/
   core/        Core components
-    tokens/    Definitions for the core tokens
+  tokens/      Token definitions for all packages
   trading/     Recipes
-    tokens/    Definitions for the trading tokens
 ```
 
 A change to the button can be tried in the price tile straight away, before
-either package is released. The documentation site installs the packages as
-they'll be published, so a file that's missing from one of them is found before
-a release and not after it. A small test app does the same job for a design
-system without a documentation site.
+either package is released. The documentation site, or a small test app, tests
+the public API of the components by using it in the same way that consumers do.
 
-Each package keeps its token definitions with its components. The build
+The token definitions have a package of their own. Its build
 [generates the stylesheet and the component styles](/blog/bundling-lit-design-tokens/)
-from them, so a new value for a token is in the same pull request as its effect
-on the components.
+for `core` and `trading`, so a new value for a token is in the same pull request
+as its effect on the components. The same definitions can generate tokens for
+other platforms too, such as iOS and Android.
 
 ### Storybook shows each component on its own
 
-[Storybook](https://storybook.js.org/) renders a component without the rest of
-the product. Every component has a story called Playground, with a control for
-each option in its API.
+[Storybook](https://storybook.js.org/) renders each component in isolation.
+Every component has a story called Playground, with a control for each option in
+its API. It's where a component is developed, as a change to the code shows in
+the story straight away. It's also used for exploratory testing, by changing the
+controls to see how the component responds, such as how the button fits a long
+label.
 
 {% example "lit-design-system/part-4/03-button.stories.js" %}
 
 Storybook creates the controls from the element manifest, along with the
 component's documentation. Neither can list an attribute that the button doesn't
 have.
-
-Stories for tests are kept apart from it, in a Tests group under the component.
-The button's Visual story shows every colour and variant together.
-
-{% example "lit-design-system/part-4/04-button.tests.stories.js", "visual" %}
-
-Every component uses the same names, so the menu always has the same layout. A
-test for something that only one component does goes in its Tests group too,
-such as the button submitting a form.
-
-```text
-Button
-  Playground
-  Tests
-    Visual
-    Submit
-Select
-  Playground
-  Tests
-    Visual
-```
 
 ### Shared code goes in a base class or a controller
 
@@ -113,11 +93,14 @@ Code that only one component needs stays in that component.
 ## Testing the public API
 
 A test that looks for a class name in the shadow root fails when the template
-changes, even if the button works as it did before. The tests only use what a
-consumer can, so the code inside a component can be rewritten without rewriting
-its tests.
+changes, even if the button works as it did before. The tests find an element by
+its role and its label instead, so the code inside a component can be rewritten
+without rewriting its tests.
 
 ### Component tests are stories
+
+Each test is a story too, kept apart from Playground in a Tests group under the
+component.
 
 A component test covers the behaviour that the component adds, and not what the
 browser already provides. A native button inside a shadow root can't submit a
@@ -131,20 +114,23 @@ Storybook's
 runs every story as a test in a real browser. When one fails, the same story can
 be opened in Storybook to see what went wrong.
 
-### Accessibility checks run on every story
-
-Storybook's
-[accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing)
-runs [axe](https://github.com/dequelabs/axe-core) on each story as part of the
-test run. With its `test` parameter set to `"error"`, a problem such as a colour
-without enough contrast for its label fails the run. The Visual story has every
-colour and variant, so they're all checked without a test of their own.
-
 ### Visual tests cover the styles
 
 A change to one token can alter every component that uses it without failing a
 component test. A visual test compares a screenshot of a component with one
 that's already been approved.
+
+The button's Visual story shows every colour and variant together. It takes the
+options from the button's module, so a new one is tested as soon as it's added.
+
+{% example "lit-design-system/part-4/04-button.tests.stories.js", "visual" %}
+
+The Hover and Focus stories extend it. The
+[pseudo states addon](https://www.npmjs.com/package/storybook-addon-pseudo-states)
+applies the styles for each state, so they show without anyone interacting with
+the button.
+
+{% example "lit-design-system/part-4/04-button.tests.stories.js", "states" %}
 
 [Vitest can take and compare the screenshots](https://vitest.dev/guide/browser/visual-regression-testing),
 which are then kept in the repository and updated with the code. A hosted
@@ -153,13 +139,38 @@ service stores them and gives the team somewhere to review them instead.
 already uses Storybook, as every story becomes a visual test without any more
 code.
 
-The Visual story covers every colour and variant, in both light and dark. The
-[pseudo states addon](https://www.npmjs.com/package/storybook-addon-pseudo-states)
-shows a story with its hover or focus styles applied, so those can be compared
-too.
+Each story is compared in both light and dark. When a change is intended, a
+designer can see it next to the approved version and accept it before the pull
+request is merged.
 
-When a change is intended, a designer can see it next to the approved version
-and accept it before the pull request is merged.
+Every component uses the same names for these stories, so the menu always has
+the same layout. A test for something that only one component does is listed
+with them, such as the button submitting a form.
+
+```text
+Button
+  Playground
+  Tests
+    Visual
+    Hover
+    Focus
+    Submit
+Select
+  Playground
+  Tests
+    Visual
+    Hover
+    Focus
+```
+
+### Accessibility checks run on every story
+
+Storybook's
+[accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing)
+runs [axe](https://github.com/dequelabs/axe-core) on each story as part of the
+test run. With its `test` parameter set to `"error"`, a problem such as a colour
+without enough contrast for its label fails the run. The Visual story has every
+colour and variant, so they're all checked without a test of their own.
 
 ### The manifest shows changes to the API
 

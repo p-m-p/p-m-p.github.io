@@ -4,6 +4,9 @@ import { hostProperties, radius } from "./styles/button.js";
 
 // #endregion
 
+export const colors = ["primary", "secondary", "positive", "negative"];
+export const variants = ["filled", "outlined", "text"];
+
 // #region docs
 /**
  * Runs an action when it's pressed.
