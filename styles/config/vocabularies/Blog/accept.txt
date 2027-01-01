@@ -10,6 +10,7 @@ HTMLElement
 IDEs
 Jira
 Mantine
+monorepo
 npm
 prepublish
 React's

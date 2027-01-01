@@ -1,10 +1,10 @@
 ---
 title: Designing a public API for web components
 description:
-  Everything a component makes public adds to the maintenance burden of a design
-  system. Choosing between attributes, slots, events, custom properties and CSS
-  parts decides how much control teams get, and how easily the core components
-  they share can change later.
+  How to choose between attributes, slots, events, custom properties and CSS
+  parts when designing a web component's public API. Consistent names and a
+  custom elements manifest keep the API predictable, and show when a change
+  would break it.
 draft: true
 date: 2026-12-27
 tags:
@@ -24,47 +24,47 @@ events, custom properties and CSS parts. Everything else is private to its
 shadow root, so a new version can change it without breaking the component's
 consumers.
 
-Core components are used by every recipe and feature in the product, so whatever
-they make public is hard to take back. Renaming one of the button's attributes
-means a change in every place that sets it. Each addition needs a reason, and
-the kind that gives away the least control while still doing the job.
+A design system's components are used all over a product, so whatever they make
+public is hard to take back. Renaming one of a button's attributes means a
+change in every place that sets it. Each addition needs a reason, and the kind
+that gives away the least control while still doing the job.
 
 ## What a component makes public
 
 Each part of a component's public API has a different purpose. Attributes choose
 between options, slots take content, and events tell the page what has happened.
 Custom properties and CSS parts change how the component looks. The more freedom
-one of them gives consumers, the more core has to keep the same in later
-versions.
+one of them gives consumers, the more the design system has to keep the same in
+later versions.
 
-### Attributes for options that core controls
+### Attributes for options that the design system controls
 
-An attribute suits a choice between things core has already designed. The
+An attribute suits a choice between options that have already been designed. The
 button's `color` and `variant` are both a short list of names, and `disabled` is
 on or off as it is on a native button.
 
 {% example "lit-design-system/part-3/01-button.js", "properties" %}
 
-Every combination is one that core provides, so it can be checked for contrast
-and changed later without a change to its consumers. The defaults matter as much
-as the names, as most buttons only set what's different.
+Every combination is one that the design system provides, so it can be checked
+for contrast and changed later without a change to its consumers. The defaults
+matter as much as the names, as most buttons only set what's different.
 
 ### Slots for content
 
-A slot suits anything that core can't know in advance. The label goes in the
-button's default slot, and an icon has a slot of its own.
+A slot suits anything that the component can't know in advance. The label goes
+in the button's default slot, and an icon has a slot of its own.
 
 {% example "lit-design-system/part-3/01-button.js", "template" %}
 
-Core decides where the icon goes and how much space is around it. The recipe or
-feature decides which icon it is.
+The button decides where the icon goes and how much space is around it. The
+consumer decides which icon it is.
 
 {% example "lit-design-system/part-3/02-button-with-icon.html" %}
 
-The icon is a core component too, which sets its size and colour. An `icon`
-attribute on the button would have to pass the name on to it, and repeat any
-other option that the icon has. With a slot, the button doesn't need to know
-about the icon's API.
+The icon is a component too, which sets its size and colour. An `icon` attribute
+on the button would have to pass the name on to it, and repeat any other option
+that the icon has. With a slot, the button doesn't need to know about the icon's
+API.
 
 Slots can also make a component
 [polymorphic](/blog/how-to-create-polymorphic-web-components/), so it works with
@@ -81,9 +81,9 @@ them.
 
 ### Events that behave like native ones
 
-Consumers should be able to listen to a core component in the same way as a
-native element. The button needs nothing for this, as a `click` inside its
-shadow root reaches the page by itself.
+Consumers should be able to listen to a component in the same way as a native
+element. The button needs nothing for this, as a `click` inside its shadow root
+reaches the page by itself.
 
 Submitting a form is different, as the button inside the shadow root isn't part
 of the form around it. The component needs a `type` of its own, and has to
@@ -93,7 +93,7 @@ submit or reset the form itself through ElementInternals.
 
 A `click` leaves the shadow root because it's a
 [composed](https://developer.mozilla.org/en-US/docs/Web/API/Event/composed)
-event. A `change` event isn't, so a select element in core, `ds-select`,
+event. A `change` event isn't, so the design system's select, `ds-select`,
 dispatches its own when someone chooses an option.
 
 {% example "lit-design-system/part-3/06-select.js", "event" %}
@@ -107,7 +107,7 @@ covers the rest of what a field needs to take part in a form.
 
 A custom property lets one value change and leaves the rest of the styles alone.
 The button has a token for the radius of its corners, which takes its value from
-one of core's.
+one of the design system's tokens.
 
 {% example "lit-design-system/part-3/styles/button.js" %}
 
@@ -134,9 +134,9 @@ the button's label, consumers can change its font, spacing or layout with
 `ds-button::part(label)`.
 
 In a design system, parts are an escape hatch for the rare cases that really
-need to change how an element is rendered, without core having to change the
-component's API for each one. Like a slot or a token, a part is public API that
-core has to maintain.
+need to change how an element is rendered, without the component's API having to
+change for each one. Like a slot or a token, a part is public API that the
+design system has to maintain.
 
 ## Keeping the API consistent and stable
 
@@ -173,7 +173,7 @@ change has added to the API or taken something away.
 
 ### Breaking changes
 
-A change is breaking if a recipe or feature has to change because of it:
+A change is breaking if a consumer has to change because of it:
 
 - **Safe:** adding an attribute, option, slot, event or token, as long as a
   component that doesn't use it stays the same.
@@ -187,5 +187,5 @@ in `color` are for.
 
 ## What's next
 
-The next post sets up a workspace for building core, and tests its components
-through their public API.
+The next post sets up a workspace for building a component library, and tests
+the components through their public API.

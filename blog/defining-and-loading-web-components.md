@@ -1,9 +1,9 @@
 ---
 title: Defining and loading web components
 description:
-  A design system's elements only work once their code has loaded and their tags
-  are defined. Keeping the two steps apart lets a feature use a recipe with one
-  import, without knowing which core components are inside it.
+  How to define custom elements and load them from a shared package, with an
+  import map or a bundler. Separate modules for the class and its definition let
+  a component bring in everything it's made from with one import.
 draft: true
 date: 2026-12-27
 tags:
@@ -22,19 +22,19 @@ whichever framework it's written with. A tag only works once the component's
 code has loaded and the tag has been defined. Until then the browser treats it
 as an unknown element, and it doesn't report an error.
 
-Recipes add to this. The price tile from the
-[first post](/blog/what-belongs-in-a-design-system/) in this series is made from
-a card, typography and buttons, which have to be loaded and defined too. A
-feature that shows the tile shouldn't need to know about any of them, or have to
-change when the tile starts using another.
+Some components are made from others. A price tile for trading is a
+[recipe](/blog/what-belongs-in-a-design-system/), made from a card, typography
+and buttons, which have to be loaded and defined too. A feature that shows the
+tile shouldn't need to know about any of them, or have to change when the tile
+starts using another.
 
 ## Defining components
 
-The design system is published as two packages, `@ds/core` for the core
-components and `@ds/trading` for the recipes. The components are custom elements
-built with [Lit](https://lit.dev/), a small library that handles their
-properties and rendering. Each one needs a tag, which it gets when its class is
-passed to `customElements.define`.
+The design system is published as two packages, `@ds/core` for general
+components such as the button, and `@ds/trading` for the recipes. The components
+are custom elements built with [Lit](https://lit.dev/), a small library that
+handles their properties and rendering. Each one needs a tag, which it gets when
+its class is passed to `customElements.define`.
 
 ### Each component has a class module and a define module
 
@@ -53,10 +53,11 @@ A feature that needs a button imports the define module. The class module is for
 anything that needs control over the definition, such as a micro-frontend with
 its own element registry.
 
-### A recipe defines the core components it uses
+### A recipe defines the components it uses
 
-The price tile's class has core's tags in its template, but doesn't import the
-components behind them. Its define module does that, before it defines the tile.
+The price tile's class has tags such as `ds-button` in its template, but doesn't
+import the components behind them. Its define module does that, before it
+defines the tile.
 
 {% example "lit-design-system/part-2/03-define-price-tile.js" %}
 
@@ -73,14 +74,15 @@ feature stays the same.
 ## Loading the packages
 
 Both packages are published with their imports left in place, instead of having
-their dependencies bundled in. The recipes package lists core and Lit as peer
-dependencies, so the app provides them and chooses the version of each.
+their dependencies bundled in. The recipes package lists `@ds/core` and Lit as
+peer dependencies, so the app provides them and chooses the version of each.
 
 {% example "lit-design-system/part-2/05-recipes-package.json" %}
 
-If the recipes came with their own copy of core, the page would download the
-button twice. Only the first copy to load would define `ds-button`, so the tile
-might be given a different version of the button from the one it was built with.
+If the recipes came with their own copy of `@ds/core`, the page would download
+the button twice. Only the first copy to load would define `ds-button`, so the
+tile might be given a different version of the button from the one it was built
+with.
 
 How the app provides the packages depends on whether it has a build. The imports
 in its features are the same either way.
@@ -95,12 +97,12 @@ in the page tells it where each package is, and which version to use.
 {% example "lit-design-system/part-2/06-import-map.html" %}
 
 The map only says where the modules are, and nothing is loaded until a feature
-imports it. A new release of core is a change to the page, and every recipe and
-feature on it gets the new version. That suits a page rendered by a server with
-no JavaScript build, or one made up of several micro-frontends.
+imports it. A new release of `@ds/core` is a change to the page, and every
+recipe and feature on it gets the new version. That suits a page rendered by a
+server with no JavaScript build, or one made up of several micro-frontends.
 
 Micro-frontends that release separately sometimes need different versions of
-core on the same page.
+`@ds/core` on the same page.
 [Scoped custom element registries](/blog/isolating-micro-frontends-with-scoped-custom-element-registries/)
 allow that, with each micro-frontend importing the class modules and defining
 them in a registry of its own.
@@ -116,19 +118,19 @@ The bundler follows the imports and includes only the components that the app
 uses. It also combines them into fewer files, where a page with an import map
 requests every module separately.
 
-### One stylesheet for core's tokens
+### One stylesheet for the design tokens
 
-Core components take their colours, spacing and type from the design tokens,
-which are custom properties set on the root of the page. The core package
+The components take their colours, spacing and type from the design tokens,
+which are custom properties set on the root of the page. The `@ds/core` package
 includes them as a stylesheet, and the page loads it once for every component.
 
 {% example "lit-design-system/part-2/08-core-stylesheet.html" %}
 
 An app with a bundler imports `@ds/core/variables.css` instead. Either way, the
-stylesheet and the components come from the same version of core, so every token
-that a component uses has a value.
+stylesheet and the components come from the same version of the package, so
+every token that a component uses has a value.
 
 ## What's next
 
-The next post designs the public API of a core component, and decides what the
-button lets recipes and features change.
+The next post designs the public API of a component, and decides what a button
+lets its consumers change.

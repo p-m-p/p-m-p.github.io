@@ -1,9 +1,10 @@
 ---
 title: What belongs in a design system
 description:
-  Building a design system takes more than a set of components. This series goes
-  from deciding what belongs in the system to releasing it, starting with the
-  difference between core components, recipes and feature code.
+  How to decide which components belong in a design system and which stay with
+  the product teams that need them. Covers general components such as buttons,
+  domain-specific ones such as a price tile, and the naming conventions they
+  share.
 draft: true
 date: 2026-12-24
 tags:

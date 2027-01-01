@@ -1,9 +1,10 @@
 ---
 title: Building and testing a web component library
 description:
-  A bug in a design system's button reaches every feature that uses it. Building
-  components on their own, and testing them through their public API, makes them
-  safe to change without checking the whole product.
+  How to structure a web component library as a monorepo and develop each
+  component on its own in Storybook. The same stories run as component tests in
+  a real browser, check accessibility with axe, and show unintended style
+  changes in visual tests.
 draft: true
 date: 2026-12-28
 tags:
@@ -17,17 +18,19 @@ series:
   part: 4
 ---
 
-Core's button is used all over the product, so a bug in it reaches every feature
-at once. Core components are built and tested on their own, where each one can
-be seen in every state it has, before a feature uses them.
+The components in a design system are used all over a product. They're built and
+tested on their own, where each one can be seen in every state it has, before a
+feature uses them.
 
 The tests use a component's public API and not the code behind it. When one
 fails, something has changed that consumers would notice.
 
 ## Building components in a workspace
 
-Core and the recipes are separate packages, but they're built together. One
-repository holds both, as a workspace that links the packages to each other.
+The design system has two packages: `@ds/core` for general components such as a
+button, and `@ds/trading` for [recipes](/blog/what-belongs-in-a-design-system/),
+which put those together for a product domain, such as a price tile for trading.
+One repository holds both, as a workspace that links the packages to each other.
 
 ```text
 apps/
@@ -35,9 +38,9 @@ apps/
   storybook/   Shows the components from both packages
 packages/
   core/        @ds/core
-    tokens/    Definitions for core's tokens
+    tokens/    Definitions for the core tokens
   trading/     @ds/trading
-    tokens/    Definitions for the recipes' tokens
+    tokens/    Definitions for the trading tokens
 ```
 
 A change to the button can be tried in the price tile straight away, before
@@ -95,8 +98,8 @@ The select extends it, and only adds what makes it a select.
 
 {% example "lit-design-system/part-4/02-select.js", "class" %}
 
-Core's form field is a separate component. It puts a label and a validation
-message around any of these controls, so each control doesn't need its own.
+The form field is a separate component. It puts a label and a validation message
+around any of these controls, so each control doesn't need its own.
 
 A component can only extend one class, so a base class suits components that are
 the same kind of thing. Behaviour that different kinds of component share goes
@@ -110,16 +113,16 @@ Code that only one component needs stays in that component.
 ## Testing the public API
 
 A test that looks for a class name in the shadow root fails when the template
-changes, even if the button works as it did before. The tests for core only use
-what a consumer can, so the code inside a component can be rewritten without
-rewriting its tests.
+changes, even if the button works as it did before. The tests only use what a
+consumer can, so the code inside a component can be rewritten without rewriting
+its tests.
 
 ### Component tests are stories
 
 A component test covers the behaviour that the component adds, and not what the
-browser already provides. The native button inside core's button can't submit a
-form outside its shadow root, so core's button has code to do it. The Submit
-story puts the button in a form, and its `play` function presses it.
+browser already provides. A native button inside a shadow root can't submit a
+form outside it, so `ds-button` has code to do it. The Submit story puts the
+button in a form, and its `play` function presses it.
 
 {% example "lit-design-system/part-4/04-button.tests.stories.js", "submit" %}
 
@@ -172,5 +175,5 @@ that's removed is a breaking change.
 
 ## What's next
 
-The next post creates the price tile, by putting core components together inside
-a product feature.
+The next post creates a price tile, by putting a design system's components
+together inside a product feature.

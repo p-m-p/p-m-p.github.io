@@ -1,9 +1,10 @@
 ---
 title: Creating domain-specific web components
 description:
-  A design system's buttons and cards don't know anything about the product. A
-  component such as a price tile puts them together for one domain, starting in
-  the feature that needs it and moving into the system when other teams do.
+  How to create a domain-specific web component, such as a price tile, from a
+  design system's buttons, cards and typography. Covers keeping data outside the
+  component, naming design tokens for the domain, and when to share it with
+  other teams.
 draft: true
 date: 2026-12-29
 tags:
@@ -17,33 +18,34 @@ series:
   part: 5
 ---
 
-Core has buttons, cards and typography, but nothing that shows a price. A
-feature that needs a price tile creates one from those components, with input
-from design. The tile is a recipe: it adds what's specific to trading, and
-leaves everything else to core.
+A design system has buttons, cards and typography, but nothing that shows a
+price. A feature that needs a price tile creates one from those components, with
+input from design. The tile is a
+[recipe](/blog/what-belongs-in-a-design-system/): it adds what's specific to
+trading, and leaves everything else to the design system.
 
 The feature is the best place to create it. The tile will change often while the
 team finds out what it needs, and there it can change without a release of the
 design system.
 
-## Putting core components together
+## Putting a design system's components together
 
 The tile shows an instrument's mid price, with a button for the bid, a button
-for the offer and the spread between them. Core already has a component for each
-of those, so the tile gets their styles, focus handling and accessibility
-without any code of its own.
+for the offer and the spread between them. The design system already has a
+component for each of those, so the tile gets their styles, focus handling and
+accessibility without any code of its own.
 
 ### A recipe only styles its own layout
 
-The tile decides which core components to use, which options to set and where
-they go.
+The tile decides which components to use, which options to set and where they
+go.
 
 {% example "lit-design-system/part-5/01-price-tile.js", "layout" %}
 
 The only styles are for the grid that puts the two prices side by side, with a
-gap that comes from core's spacing. The card looks after its padding and the
-buttons look after their colours, so a change to either in core reaches the tile
-as well.
+gap that comes from the design system's spacing. The card looks after its
+padding and the buttons look after their colours, so a change to either one
+reaches the tile as well.
 
 ### Data comes in as properties and choices go out as events
 
@@ -62,25 +64,25 @@ Keeping the two apart makes the tile easier to test, as a test can set a price
 and doesn't need a feed. It's also what lets the tile move out of the feature
 later without being rewritten.
 
-### Gaps in core are filled in core
+### Missing options are added to the design system
 
-Sometimes a design needs something that core's components don't do. Working
-around it in the recipe, by copying the button or restyling it through a CSS
-part, leaves the team with a button to maintain that no longer changes with the
+Sometimes a recipe needs something that the design system's components don't do.
+Working around it, by copying the button or restyling it through a CSS part,
+leaves the team with a button to maintain that no longer changes with the
 others.
 
-The better option is to ask for it in core, in a form that any recipe can use.
-The button's `color` is an example. The tile needs a colour for the bid and
-another for the offer, but core calls them negative and positive, so a button
-that deletes something can be negative too.
+The better option is to ask for it in the design system, in a form that any team
+can use. The button's `color` is an example. The tile needs a colour for the bid
+and another for the offer, but the button calls them negative and positive, so a
+button that deletes something can be negative too.
 
 ## Tokens for the product domain
 
-Core's tokens are named for roles such as positive and negative, and don't
-mention prices. A recipe token gives one of those values a name from the product
-domain, so the recipe's styles say what the colour is for.
+A design system's tokens are named for roles such as positive and negative, and
+don't mention prices. A recipe token gives one of those values a name from the
+product domain, so the recipe's styles say what the colour is for.
 
-### A recipe's colours come from core
+### A recipe's colours come from the design system
 
 When the mid price moves, it changes colour and shows a triangle for the
 direction. Each has a token for a rise and another for a fall, named after the
@@ -88,10 +90,11 @@ component and then what it's for.
 
 {% example "lit-design-system/part-5/styles/price-tile.js" %}
 
-Like the button's, this module is generated from the token definitions. The
-colours are core's text colours, so they work in light and dark, and they change
-when core's do. Core has nothing for the direction of a price, so the triangles
-are the tile's own.
+This module is
+[generated from the token definitions](/blog/bundling-lit-design-tokens/). The
+colours are the design system's text colours, so they work in light and dark,
+and they change when those do. The design system has nothing for the direction
+of a price, so the triangles are the tile's own.
 
 The tile compares each new mid price with the last one to choose which to show.
 
@@ -126,21 +129,21 @@ If the second team needs something slightly different, that's worth settling
 before the move. A tile without a spread might be an option on the same recipe,
 but one that also takes an order size is a different component.
 
-This is a lower bar than core has. A recipe in the trading package only affects
-the teams that use it, and core doesn't change to make room for it.
+This is a lower bar than a button or a card has to meet. Recipes have a package
+of their own, so a new one only affects the teams that use it.
 
 ### The code stays the same
 
-The tile already follows core's naming conventions, uses only core's public API
-and knows nothing about the feature around it. Its class, define module and
-token definitions move into `@ds/trading` as they are, and the feature changes
-one import.
+The tile already follows the design system's naming conventions, uses only its
+public API and knows nothing about the feature around it. Its class, define
+module and token definitions move into the recipes package, `@ds/trading`, as
+they are, and the feature changes one import.
 
 {% exampleDiff "lit-design-system/part-5/02-feature.js", "lit-design-system/part-5/04-feature-with-package.js" %}
 
 What the move adds is around the code. The tile gets stories, documentation and
 an entry in the element manifest, along with
-[the same tests as core's components](/blog/building-and-testing-a-web-component-library/).
+[the same tests as every other component](/blog/building-and-testing-a-web-component-library/).
 It also needs a team to look after it, which is often the one that created it.
 
 ## What's next

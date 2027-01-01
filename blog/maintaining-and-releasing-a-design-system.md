@@ -1,9 +1,10 @@
 ---
 title: Maintaining and releasing a design system
 description:
-  Teams build on a design system long after its first release. Clear ownership,
-  small releases and a planned way to remove things let it keep changing without
-  breaking the features that depend on it.
+  How to maintain a design system that several teams depend on, from who owns
+  each component to reviewing changes. Covers semantic versioning, deprecating
+  part of a component's API, and releasing breaking changes without disrupting
+  other teams.
 draft: true
 date: 2026-12-29
 tags:
@@ -26,33 +27,35 @@ teams can take without setting time aside for them.
 
 ## Who looks after each part
 
-The two layers of the system are looked after differently, because a change to
-each one reaches a different number of teams.
+The system has two layers: core components such as buttons, and
+[recipes](/blog/what-belongs-in-a-design-system/), which put them together for a
+product domain. They're looked after differently, because a change to each one
+reaches a different number of teams.
 
-### One team owns core
+### One team owns the core components
 
-Every feature depends on core, so one team is responsible for it: the design
-system team, with designers as well as engineers. Other teams can propose a
-change or write it themselves, but the design system team decides whether it
-belongs in core and maintains it afterwards.
+Every feature depends on the core components, so one team is responsible for
+them: the design system team, with designers as well as engineers. Other teams
+can propose a change or write it themselves, but the design system team decides
+whether it belongs there and maintains it afterwards.
 
 Most requests are for something that one recipe needs. The question to answer is
-what the general version of it is, and whether core already has it. A new token
-gets the same review as a new component, as its name is public API too. A colour
-that's only a shade away from an existing one makes both harder to choose
+what the general version of it is, and whether the system already has it. A new
+token gets the same review as a new component, as its name is public API too. A
+colour that's only a shade away from an existing one makes both harder to choose
 between.
 
 ### Product teams develop recipes with oversight
 
-The people who work on trading know how a price tile should behave, so they
-develop it and make most of the changes to it. They don't do that alone, as a
-recipe in the system is used by other teams and has to fit with everything else
-in it.
+The people who work on trading know how a recipe such as a price tile should
+behave, so they develop it and make most of the changes to it. They don't do
+that alone, as a recipe in the system is used by other teams and has to fit with
+everything else in it.
 
 Design and the design system team oversee the work and review each change.
 Designers check that the recipe is consistent with the rest of the product. The
-design system team checks its accessibility, its public API and how it uses
-core, and can see when two teams are creating the same thing.
+design system team checks its accessibility, its public API and how it uses the
+core components, and can see when two teams are creating the same thing.
 
 ### Automated checks come before a review
 
@@ -63,14 +66,14 @@ from the manifest as well, by comparing the slots and events in it with a list
 of the names that components share.
 
 That leaves the reviewers with the decisions that need a person, such as whether
-a new option is general enough for core.
+a new option is general enough for every team.
 
 ## Releasing a new version
 
-Core and the recipes are released separately, so a change to the price tile
-doesn't need a release of core. Small, frequent releases are easier to take than
-large ones, as there's less to check and it's clear which change caused a
-problem.
+The core components and the recipes are separate packages, so a change to the
+price tile doesn't need a new version of the button. Small, frequent releases
+are easier to take than large ones, as there's less to check and it's clear
+which change caused a problem.
 
 ### The version number says what consumers have to do
 
@@ -95,8 +98,9 @@ import map.
 
 {% exampleDiff "lit-design-system/part-6/01-import-map.html", "lit-design-system/part-6/02-import-map-update.html" %}
 
-The recipes stay on the version they were. Their peer dependency on core is
-`^1.4.0`, which accepts any later minor version, so only the app has to change.
+The recipes stay on the version they were. Their peer dependency on `@ds/core`
+is `^1.4.0`, which accepts any later minor version, so only the app has to
+change.
 
 If something goes wrong, the app goes back to the previous version in the same
 way. Published versions are never changed or taken down, so it's always there to
@@ -104,9 +108,9 @@ go back to.
 
 ## Removing something from the public API
 
-Suppose core's link was first released with a `start-icon` slot, while the
-button and the input both have `icon`. The link should match them, but renaming
-its slot would remove the icon from every link that uses the old name.
+Suppose the design system's link was first released with a `start-icon` slot,
+while the button and the input both have `icon`. The link should match them, but
+renaming its slot would remove the icon from every link that uses the old name.
 
 ### The new name is added before the old one goes
 
@@ -136,8 +140,8 @@ The next major version removes everything that has been deprecated, and nothing
 else. An app that has already moved to the new names can take it without
 changing any code.
 
-The recipes have to move first. Each one is tested with the new version of core,
-then the recipes package has a release that accepts both.
+The recipes have to move first. Each one is tested with the new version of
+`@ds/core`, then the recipes package has a release that accepts both.
 
 ```json
 "peerDependencies": {
@@ -153,7 +157,7 @@ both, so it should be back on one as soon as the last team has moved.
 ## Wrapping up
 
 A design system is measured by what teams can build with it, not by how many
-components it has. Core stays small and general, so it can be relied on
+components it has. The core components stay general, so they can be relied on
 everywhere. Recipes hold what's specific to the product, and only join the
 system when more than one team needs them. Features bring the data and
 behaviour, and stay with the teams that own them.
