@@ -30,11 +30,11 @@ starts using another.
 
 ## Defining components
 
-The design system is published as two packages, `@ds/core` for general
-components such as the button, and `@ds/trading` for the recipes. The components
-are custom elements built with [Lit](https://lit.dev/), a small library that
-handles their properties and rendering. Each one needs a tag, which it gets when
-its class is passed to `customElements.define`.
+The design system is published as two packages, `core` for core components such
+as the button, and `trading` for the recipes. The components are custom elements
+built with [Lit](https://lit.dev/), a small library that handles their
+properties and rendering. Each one needs a tag, which it gets when its class is
+passed to `customElements.define`.
 
 ### Each component has a class module and a define module
 
@@ -74,15 +74,14 @@ feature stays the same.
 ## Loading the packages
 
 Both packages are published with their imports left in place, instead of having
-their dependencies bundled in. The recipes package lists `@ds/core` and Lit as
-peer dependencies, so the app provides them and chooses the version of each.
+their dependencies bundled in. The recipes package lists `core` and Lit as peer
+dependencies, so the app provides them and chooses the version of each.
 
 {% example "lit-design-system/part-2/05-recipes-package.json" %}
 
-If the recipes came with their own copy of `@ds/core`, the page would download
-the button twice. Only the first copy to load would define `ds-button`, so the
-tile might be given a different version of the button from the one it was built
-with.
+If the recipes came with their own copy of `core`, the page would download the
+button twice. Only the first copy to load would define `ds-button`, so the tile
+might be given a different version of the button from the one it was built with.
 
 How the app provides the packages depends on whether it has a build. The imports
 in its features are the same either way.
@@ -97,12 +96,12 @@ in the page tells it where each package is, and which version to use.
 {% example "lit-design-system/part-2/06-import-map.html" %}
 
 The map only says where the modules are, and nothing is loaded until a feature
-imports it. A new release of `@ds/core` is a change to the page, and every
-recipe and feature on it gets the new version. That suits a page rendered by a
-server with no JavaScript build, or one made up of several micro-frontends.
+imports it. A new release of `core` is a change to the page, and every recipe
+and feature on it gets the new version. That suits a page rendered by a server
+with no JavaScript build, or one made up of several micro-frontends.
 
 Micro-frontends that release separately sometimes need different versions of
-`@ds/core` on the same page.
+`core` on the same page.
 [Scoped custom element registries](/blog/isolating-micro-frontends-with-scoped-custom-element-registries/)
 allow that, with each micro-frontend importing the class modules and defining
 them in a registry of its own.
@@ -121,7 +120,7 @@ requests every module separately.
 ### One stylesheet for the design tokens
 
 The components take their colours, spacing and type from the design tokens,
-which are custom properties set on the root of the page. The `@ds/core` package
+which are custom properties set on the root of the page. The `core` package
 includes them as a stylesheet, and the page loads it once for every component.
 
 {% example "lit-design-system/part-2/08-core-stylesheet.html" %}

@@ -98,9 +98,8 @@ import map.
 
 {% exampleDiff "lit-design-system/part-6/01-import-map.html", "lit-design-system/part-6/02-import-map-update.html" %}
 
-The recipes stay on the version they were. Their peer dependency on `@ds/core`
-is `^1.4.0`, which accepts any later minor version, so only the app has to
-change.
+The recipes stay on the version they were. Their peer dependency on `core` is
+`^1.4.0`, which accepts any later minor version, so only the app has to change.
 
 If something goes wrong, the app goes back to the previous version in the same
 way. Published versions are never changed or taken down, so it's always there to
@@ -141,7 +140,7 @@ else. An app that has already moved to the new names can take it without
 changing any code.
 
 The recipes have to move first. Each one is tested with the new version of
-`@ds/core`, then the recipes package has a release that accepts both.
+`core`, then the recipes package has a release that accepts both.
 
 ```json
 "peerDependencies": {

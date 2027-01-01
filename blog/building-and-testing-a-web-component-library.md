@@ -27,19 +27,19 @@ fails, something has changed that consumers would notice.
 
 ## Building components in a workspace
 
-The design system has two packages: `@ds/core` for general components such as a
-button, and `@ds/trading` for [recipes](/blog/what-belongs-in-a-design-system/),
-which put those together for a product domain, such as a price tile for trading.
-One repository holds both, as a workspace that links the packages to each other.
+The design system has two packages: `core` for core components such as a button,
+and `trading` for [recipes](/blog/what-belongs-in-a-design-system/), which put
+those together for a product domain, such as a price tile for trading. One
+repository holds both, as a workspace that links the packages to each other.
 
 ```text
 apps/
   docs/        Documentation site, built with the packages
   storybook/   Shows the components from both packages
 packages/
-  core/        @ds/core
+  core/        Core components
     tokens/    Definitions for the core tokens
-  trading/     @ds/trading
+  trading/     Recipes
     tokens/    Definitions for the trading tokens
 ```
 
