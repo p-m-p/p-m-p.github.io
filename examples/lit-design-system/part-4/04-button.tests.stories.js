@@ -2,7 +2,7 @@
 import { html } from "lit";
 // #endregion
 // #region submit
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 // #endregion
 // #region visual
 import preview from "../.storybook/preview.js";
@@ -38,8 +38,11 @@ export const Submit = meta.story({
       <ds-button type="submit">Save</ds-button>
     </form>
   `,
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByText("Save"));
+  play: async ({ args, canvasElement, userEvent }) => {
+    const { shadowRoot } = canvasElement.querySelector("ds-button");
+    const button = within(shadowRoot).getByRole("button", { name: "Save" });
+
+    await userEvent.click(button);
 
     await expect(args.onSubmit).toHaveBeenCalledOnce();
   },

@@ -123,9 +123,6 @@ story puts the button in a form, and its `play` function presses it.
 
 {% example "lit-design-system/part-4/04-button.tests.stories.js", "submit" %}
 
-It finds the button by its label
-[instead of a test ID](/blog/stop-using-test-ids/), as someone using it would.
-
 Storybook's
 [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon)
 runs every story as a test in a real browser. When one fails, the same story can
@@ -133,10 +130,12 @@ be opened in Storybook to see what went wrong.
 
 ### Accessibility checks run on every story
 
-Storybook runs [axe](https://github.com/dequelabs/axe-core) on each story and
-fails the ones with a problem, such as a colour without enough contrast for its
-label. The Visual story has every colour and variant, so they're all checked
-without a test of their own.
+Storybook's
+[accessibility addon](https://storybook.js.org/docs/writing-tests/accessibility-testing)
+runs [axe](https://github.com/dequelabs/axe-core) on each story as part of the
+test run. With its `test` parameter set to `"error"`, a problem such as a colour
+without enough contrast for its label fails the run. The Visual story has every
+colour and variant, so they're all checked without a test of their own.
 
 ### Visual tests cover the styles
 
