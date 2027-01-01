@@ -20,4 +20,9 @@ export class FormControl extends LitElement {
       this.internals.setFormValue(this.value);
     }
   }
+
+  handleChange(event) {
+    this.value = event.target.value;
+    this.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 }

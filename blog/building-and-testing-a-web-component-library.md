@@ -63,18 +63,20 @@ label.
 
 {% example "lit-design-system/part-4/03-button.stories.js" %}
 
-Storybook creates the controls from the element manifest, along with the
-component's documentation. Neither can list an attribute that the button doesn't
-have.
+Storybook creates the controls
+[from the element manifest](https://storybook.js.org/docs/get-started/frameworks/web-components-vite#custom-elements-manifest),
+along with the component's documentation. Neither can list an attribute that the
+button doesn't have.
 
 ### Shared code goes in a base class or a controller
 
-Some components need the same code. Every form control has a `name` and a
-`value`, and submits them with the form around it, so that goes in a base class.
+Some components need the same code. Controls such as a text input and a select
+have a `name` and a `value`, submit them with the form around them, and dispatch
+`change` when someone changes the value, so that goes in a base class.
 
 {% example "lit-design-system/part-4/01-form-control.js" %}
 
-The select extends it, and only adds what makes it a select.
+The select component extends it, and only adds what makes it a select.
 
 {% example "lit-design-system/part-4/02-select.js", "class" %}
 

@@ -15,13 +15,6 @@ export class Select extends FormControl {
     this.options = [];
   }
 
-  // #endregion
-  handleChange(event) {
-    this.value = event.target.value;
-    this.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  // #region class
   render() {
     return html`
       <select @change=${this.handleChange}>
