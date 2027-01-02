@@ -1,5 +1,6 @@
 interface Price {
   price: number;
+  direction?: "up" | "down";
   bid: number;
   offer: number;
 }

@@ -2,9 +2,9 @@
 title: Creating domain-specific web components
 description:
   A domain-specific web component, such as a price tile, puts a design system's
-  buttons, cards and typography together for one area of a product. It takes its
-  data as properties, has design tokens of its own, and can be shared when other
-  teams need it.
+  components together for one area of a product. It takes its data as
+  properties, has design tokens of its own, and can be shared when other teams
+  need it.
 draft: true
 date: 2026-12-29
 tags:
@@ -25,15 +25,15 @@ core components, such as buttons, cards and typography.
 
 The feature that needs the tile is the best place to create it. The tile will
 change often while the team finds out what it needs, and there it can change
-without a release of the design system.
+without waiting for a release.
 
-## Putting a design system's components together
+## Putting core components together
 
-The tile shows an instrument's price, with a button for the bid, a button for
-the offer and the spread between them. It's made from a card, typography and
-buttons, so it gets their styles and focus handling without any code of its own.
-Its tag is `trading-price-tile`, as a recipe's tag starts with its product
-domain.
+The tile shows an instrument's price and whether it's up or down since the last
+close, with a button for the bid, a button for the offer and the spread between
+them. It's made from a card, typography and buttons, so it gets their styles and
+focus handling without any code of its own. Its tag is `trading-price-tile`, as
+a recipe's tag starts with its product domain.
 
 ### A recipe chooses the components and their options
 
@@ -63,29 +63,27 @@ later without being rewritten.
 
 ## Tokens for the product domain
 
-A design system's tokens are named for general roles, such as positive and
-negative. A recipe token gives one of those values a name from the product
-domain, so the recipe's styles say what the colour is for.
+Core tokens have names that make sense in any component, such as
+`--ds-color-text-negative`. A recipe token gives one of those values a name that
+says what it's for in the recipe, such as `--price-tile-down-color` for a price
+that's down since the last close.
 
-### A recipe's tokens take their values from the design system
+### A recipe's tokens take their values from core tokens
 
 The tile needs styles for the grid that puts the bid and offer buttons side by
-side, and for the price, which changes colour and shows a triangle for the
-direction when it moves. Each value they use is a token, named after the
-component and then what it's for.
+side, and for the price, which has a colour and a triangle to show whether it's
+up or down. Each value they use is a token, named after the component and then
+what it's for.
 
 {% example "lit-design-system/part-5/styles/price-tile.ts" %}
 
 This module is
 [generated from the token definitions](/blog/bundling-lit-design-tokens/). The
-spacing and the colours are the design system's, so they change when those do,
-and the colours work in light and dark. The triangles are specific to the tile,
-so their values are set in its own tokens.
+spacing and the colours come from core tokens, so they change when those do, and
+the colours work in light and dark. The triangles are specific to the tile, so
+their values are set in its own tokens.
 
-The tile imports the tokens for its styles, and compares each new price with the
-last one to choose which direction to show. The text after the slash in
-`content` is the triangle's alternative text, which tells screen readers the
-direction of the price.
+The tile imports the tokens and uses them in its styles.
 
 {% exampleDiff "lit-design-system/part-5/02-price-tile-event.ts", "lit-design-system/part-5/04-price-tile-styles.ts" %}
 
@@ -100,40 +98,24 @@ share a value with another. An order book, which lists the current bids and
 offers for an instrument, has a token for the colour of each, such as
 `--order-book-bid-color`. That takes its value from `--ds-color-text-negative`,
 the same as `--price-tile-down-color`, but the colour of a bid can change in the
-order book without affecting a falling price in the tile.
+order book without affecting a price that's down in the tile.
 
-## Moving a component into the design system
+## Sharing a recipe with other teams
 
-Many recipes stay in the feature they were created for. Moving one gives it more
-consumers, so each change needs more care and has to wait for a release. That's
-only worth it when other teams get something from it.
+Many recipes stay in the feature they were created for. When a second team needs
+one, it moves into the design system's `trading` package, where it's
+[tested and documented](/blog/building-and-testing-a-web-component-library/) in
+the same way as every other component.
 
-### A recipe moves when another team needs it
-
-The tile is ready to move when a second team needs it. Ideally it has also been
-proven in production in the first feature, as problems found there are easier to
-fix before other teams depend on it.
-
-The teams agree on what the shared version covers before it moves. An option to
-hide the spread fits the same recipe, but a tile that also takes an order size
-is a different component. Recipes have a package of their own, so a new one only
-affects the teams that use it.
-
-### The code stays the same
-
-The tile already follows the design system's naming conventions, uses only its
-public API and knows nothing about the feature around it. Its class and define
-module move into the recipes package, `trading`, its token definitions move in
-with the rest of the system's, and the feature changes one import.
+Following the design system's governance from the start is what makes the move
+possible. The design team has been involved throughout, and the tile already has
+[the same naming conventions](/blog/what-belongs-in-a-design-system/#every-layer-follows-the-same-naming-convention)
+as the core components and
+[a public API](/blog/designing-a-public-api-for-web-components/) that doesn't
+depend on the feature it was created for. That feature then imports the tile
+from the package, as any other team does.
 
 {% exampleDiff "lit-design-system/part-5/03-feature.ts", "lit-design-system/part-5/05-feature-with-package.ts" %}
-
-What the move adds is around the code. The tile gets stories, documentation and
-an entry in the
-[element manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
-along with
-[the same tests as every other component](/blog/building-and-testing-a-web-component-library/).
-It also needs a team to look after it, which is often the one that created it.
 
 ## What's next
 

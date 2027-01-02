@@ -1,4 +1,4 @@
-import { LitElement, html } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { property } from "lit/decorators.js";
 
 export interface PriceSelectDetail {
@@ -17,6 +17,7 @@ export class PriceTile extends LitElement {
 
   @property() instrument = "";
   @property({ type: Number }) price!: number;
+  @property() direction?: "up" | "down";
   @property({ type: Number }) bid!: number;
   @property({ type: Number }) offer!: number;
 
@@ -37,7 +38,9 @@ export class PriceTile extends LitElement {
     return html`
       <ds-card>
         <h2 slot="heading">${this.instrument}</h2>
-        <ds-typography variant="title">${this.price}</ds-typography>
+        <ds-typography variant="title" class=${this.direction ?? nothing}>
+          ${this.price}
+        </ds-typography>
         <div class="prices">
           <ds-button color="negative" @click=${() => this.selectPrice("bid")}>
             Bid ${this.bid}

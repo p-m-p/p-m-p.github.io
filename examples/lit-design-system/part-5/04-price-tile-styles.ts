@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { property } from "lit/decorators.js";
 import {
   downIcon,
@@ -25,6 +25,7 @@ export class PriceTile extends LitElement {
 
   @property() instrument = "";
   @property({ type: Number }) price!: number;
+  @property() direction?: "up" | "down";
   @property({ type: Number }) bid!: number;
   @property({ type: Number }) offer!: number;
 
@@ -54,16 +55,6 @@ export class PriceTile extends LitElement {
       }
     `,
   ];
-
-  private direction?: "up" | "down";
-
-  protected willUpdate(changed: PropertyValues<this>) {
-    const previousPrice = changed.get("price");
-
-    if (previousPrice !== undefined) {
-      this.direction = this.price > previousPrice ? "up" : "down";
-    }
-  }
 
   get spread() {
     return (this.offer - this.bid).toFixed(1);
