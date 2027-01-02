@@ -17,80 +17,62 @@ series:
   part: 6
 ---
 
-A design system is never finished. Designs change, teams need components that it
-doesn't have, and names that made sense at first stop matching the rest. Every
-change reaches features owned by other teams, who have their own work to do and
-their own release dates.
+Features across a product depend on its design system, so each change reaches
+teams who have their own work to do and their own release schedules. Maintaining
+the design system needs clear governance, which sets out who decides on a
+change, and a release process that lets teams upgrade when it suits them.
 
-Keeping it useful takes agreement on who can change what, and releases that
-teams can take without setting time aside for them.
+## Design system governance
 
-## Who looks after each part
+Governance covers who decides what goes into a design system and who reviews
+changes to it. It's shared between the core owners, who are the designers and
+engineers responsible for the core components and tokens, and the product teams
+who use them.
 
-The system has two layers: core components such as buttons, and
-[recipes](/blog/what-belongs-in-a-design-system/), which put them together for a
-product domain. They're looked after differently, because a change to each one
-reaches a different number of teams.
+### Changes to core components are agreed before they're built
 
-### One team owns the core components
+Every feature depends on the core components, so a change to one affects every
+product team. Anyone can propose a change, and most proposals are for something
+that one recipe needs, such as a new option for the button.
 
-Every feature depends on the core components, so one team is responsible for
-them: the design system team, with designers as well as engineers. Other teams
-can propose a change or write it themselves, but the design system team decides
-whether it belongs there and maintains it afterwards.
+The core owners and the product teams decide whether the product needs it,
+whether there's already something that does the job, and what a version for
+every team looks like. They also settle how the change fits the component's
+[public API](/blog/designing-a-public-api-for-web-components/). A new token goes
+through the same process, as its name is public API too. Whoever builds the
+change, the core owners maintain it afterwards.
 
-Most requests are for something that one recipe needs, such as a new option for
-the button. That usually starts with the designers, who decide whether the
-product needs it, whether the system already has something that does the job,
-and what the general version is. Engineers then work out with them how it fits
-the component's public API, before anyone builds it.
+### Product teams develop recipes with the core owners
 
-A new token gets the same review as a new component, as its name is public API
-too. A colour that's only a shade away from an existing one makes both harder to
-choose between.
+Product teams know how the [recipes](/blog/what-belongs-in-a-design-system/) for
+their product domain should behave, so they design and develop them, and make
+most of the changes. Involving the core owners from the start keeps a recipe
+such as a price tile consistent with the rest of the product, and shows when two
+teams are creating the same thing.
 
-### Product teams develop recipes with oversight
-
-The people who work on trading know how a recipe such as a price tile should
-behave, so they develop it and make most of the changes to it. They don't do
-that alone, as a recipe in the system is used by other teams and has to fit with
-everything else in it.
-
-Design and the design system team oversee the work and review each change.
-Designers check that the recipe is consistent with the rest of the product. The
-design system team checks its accessibility, its public API and how it uses the
-core components, and can see when two teams are creating the same thing.
-
-### Automated checks come before a review
-
-A pull request already runs the
-[interaction, visual and accessibility tests](/blog/building-and-testing-a-web-component-library/),
-and shows any change to the
-[element manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
-which lists each component's public API. Naming conventions can be checked from
-the manifest as well, by comparing the slots and events in it with a list of the
-names that components share.
-
-That leaves the reviewers with the decisions that need a person, such as whether
-a new option is general enough for every team.
+The core owners review the recipe's design, its accessibility, its public API
+and how it uses the core components. The
+[interaction, visual and accessibility tests](/blog/building-and-testing-a-web-component-library/)
+run before a review, which leaves the reviewers with the decisions that need a
+person, such as whether the name of an option is clear.
 
 ## Releasing a new version
 
-The core components and the recipes are separate packages, `core` and `trading`,
-so a change to the price tile doesn't need a new version of the button. Small,
-frequent releases are easier to take than large ones, as there's less to check
-and it's clear which change caused a problem.
+With the core components and the recipes in separate packages, such as `core`
+and `trading`, a change to the price tile doesn't need a new version of the
+button. Small, frequent releases are easier to adopt than large ones, as there's
+less to check and it's clear which change caused a problem.
 
 ### The version number says what consumers have to do
 
-Both packages use [semantic versioning](https://semver.org/), based on their
+Each package uses [semantic versioning](https://semver.org/), based on its
 public API:
 
 - **Patch:** a fix. Consumers don't have to do anything.
 - **Minor:** something new, such as a slot or a component. Consumers can use it
   when they want to.
-- **Major:** something has been removed or renamed. Consumers may have to change
-  their code.
+- **Major:** something has been removed or renamed, or a default has changed.
+  Consumers may have to change their code.
 
 A new shade or a change in spacing doesn't break any code, but teams will notice
 it. It goes in a minor version, and the changelog says which components look
@@ -98,61 +80,53 @@ different.
 
 ### Each app chooses when to update
 
-Publishing a version doesn't change any app. The package goes to npm and the
-CDN, and each app moves to it by changing the version in its `package.json` or
-import map.
-
-{% exampleDiff "lit-design-system/part-6/01-import-map.html", "lit-design-system/part-6/02-import-map-update.html" %}
-
-The recipes stay on the version they were. Their peer dependency on `core` is
-`^1.4.0`, which accepts any later minor version, so only the app has to change.
-
-If something goes wrong, the app goes back to the previous version in the same
-way. Published versions are never changed or taken down, so it's always there to
-go back to.
+Publishing a new version to the registry doesn't change any app. Each team
+updates when they're ready, and tests their features with the new version before
+releasing it. The core components can be updated separately from the recipes,
+which
+[work with any later minor version](/blog/defining-and-loading-web-components/)
+of `core`, so a fix to the button doesn't have to wait for a new version of the
+price tile.
 
 ## Removing something from the public API
 
-Suppose the design system's link was first released with a `start-icon` slot,
-while the button and the input both have `icon`. The link should match them, but
-renaming its slot would remove the icon from every link that uses the old name.
+Removing or renaming part of a component's public API breaks the features that
+use it, so it's done in steps. The new name is added first and the old one is
+deprecated, then the old one is removed in a major version once teams have had
+time to move.
 
 ### The new name is added before the old one goes
 
-The link can support both names. The `icon` slot has the old slot as its
-fallback content, so a link that still uses `start-icon` looks the same.
+In this example, a link has a `start-icon` slot, where the button and the input
+both have `icon`. Renaming the slot would remove the icon from every link that
+uses the old name, so the link supports both. The `icon` slot has the old slot
+as its fallback content, so a link that still uses `start-icon` looks the same.
 
-{% exampleDiff "lit-design-system/part-6/03-link.ts", "lit-design-system/part-6/04-link-icon.ts", "class" %}
+{% exampleDiff "lit-design-system/part-6/01-link.ts", "lit-design-system/part-6/02-link-icon.ts", "class" %}
 
 This only adds to the API, so it goes out in a minor version. The same approach
 works for a token, with the old name as the fallback for the new one.
 
 ### A deprecation says what to use instead
 
-The old slot is now deprecated: it works, but it's going to be removed. The
-comment on the class puts that in the documentation, and the changelog tells
-teams what to change and how long they have.
+The old slot is now deprecated, which means that it still works but is going to
+be removed. The comment on the class puts that in the documentation, and the
+changelog tells teams what to change and how long they have.
 
-{% example "lit-design-system/part-6/05-changelog.md" %}
+{% example "lit-design-system/part-6/03-changelog.md" %}
 
-A changelog is easy to miss, so the design system team also needs to know who
-still uses the old name. Searching the product's code for `start-icon` finds
-them, and the change is often small enough to send each team as a pull request.
+Searching the product's code for `start-icon` finds the features that still use
+it. The change is often small enough for the core owners to send each of them a
+pull request.
 
 ### Breaking changes wait for a major version
 
-The next major version removes everything that has been deprecated, and nothing
-else. An app that has already moved to the new names can take it without
-changing any code.
+The next major version removes what has been deprecated. When that's all it
+changes, an app that has already moved to the new names can upgrade to it
+without changing any code.
 
-The recipes have to move first. Each one is tested with the new version of
-`core`, then the recipes package has a release that accepts both.
-
-```json
-"peerDependencies": {
-  "@ds/core": "^1.5.0 || ^2.0.0"
-}
-```
+The recipes are released first, with support for both major versions of `core`,
+so each app can update when it's ready.
 
 Micro-frontends on the same page may not be able to move together.
 [Scoped custom element registries](/blog/isolating-micro-frontends-with-scoped-custom-element-registries/)
@@ -161,13 +135,9 @@ both, so it should be back on one as soon as the last team has moved.
 
 ## Wrapping up
 
-A design system is measured by what teams can build with it, not by how many
-components it has. The core components stay general, so they can be relied on
-everywhere. Recipes hold what's specific to the product, and only join the
-system when more than one team needs them. Features bring the data and
-behaviour, and stay with the teams that own them.
-
-The core components and the recipes have a public API that's written down and
-tested, which is what makes them safe to change. Teams can then take a new
-version as a matter of routine, and the system can keep up with the product it's
-for.
+Core components and recipes make up a design system, and features use them to
+bring data and behaviour to a product. Governance keeps the components
+consistent as the product changes, and a public API that's written down and
+tested makes them safe to change. With small releases, and time to move away
+from anything that's deprecated, teams can upgrade to a new version as part of
+their normal work.

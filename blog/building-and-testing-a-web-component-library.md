@@ -188,5 +188,4 @@ The next post creates a price tile for trading, by putting a design system's
 components together inside a product feature. It covers what the tile takes from
 the design system and what it adds, how prices go in and the trader's choice
 comes out, and how to name design tokens for a product domain. It also looks at
-when a component like this is ready to move into the design system, for other
-teams to use.
+when a recipe like this is ready to share with other teams.

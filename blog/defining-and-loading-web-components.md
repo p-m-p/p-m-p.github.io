@@ -111,8 +111,8 @@ them in a registry of its own.
 
 ### A bundler for apps with their own build
 
-An app with a build step installs the packages from npm, and its `package.json`
-takes the place of the map.
+An app with a build step installs the packages from a package registry, and its
+`package.json` takes the place of the map.
 
 {% example "lit-design-system/part-2/07-app-package.json" %}
 

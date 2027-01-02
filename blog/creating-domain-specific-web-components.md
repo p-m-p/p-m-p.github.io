@@ -108,7 +108,7 @@ one, it moves into the design system's `trading` package, where it's
 the same way as every other component.
 
 Following the design system's governance from the start is what makes the move
-possible. The design team has been involved throughout, and the tile already has
+possible. Designers have been involved throughout, and the tile already has
 [the same naming conventions](/blog/what-belongs-in-a-design-system/#every-layer-follows-the-same-naming-convention)
 as the core components and
 [a public API](/blog/designing-a-public-api-for-web-components/) that doesn't
@@ -120,7 +120,6 @@ from the package, as any other team does.
 ## What's next
 
 The next post covers maintaining a design system that several teams depend on,
-starting with who looks after the core components and who looks after the
-recipes. It then follows a change from its review to its release, with semantic
-versioning and deprecations that give teams time to move before anything is
-removed.
+starting with governance for its core components and recipes. It then covers
+releases, with semantic versioning and deprecations that give teams time to move
+before anything is removed.
