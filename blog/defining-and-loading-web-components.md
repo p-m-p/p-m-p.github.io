@@ -30,24 +30,27 @@ starts using another.
 
 ## Defining components
 
-The design system is published as two packages, `core` for core components such
-as the button, and `trading` for the recipes. The components are custom elements
-built with [Lit](https://lit.dev/), a small library that handles their
-properties and rendering. Each one needs a tag, which it gets when its class is
-passed to `customElements.define`.
+The examples use two packages, `core` for core components such as the button,
+and `trading` for the recipes. The components are custom elements built with
+[Lit](https://lit.dev/), a small library that handles their properties and
+rendering. They're written in TypeScript and published as JavaScript, which is
+why the imports end in `.js`. Each one needs a tag, which it gets when its class
+is passed to `customElements.define`.
 
 ### Each component has a class module and a define module
 
 One module can hold a component's class and define it too, but then nobody can
-import the class without also defining the tag for the whole page. The design
-system keeps them apart. The class module exports the class, which holds its own
-tag name, and doesn't define anything.
+import the class without also defining the tag for the whole page. Separate
+modules avoid that. The class module exports the class, which holds its own tag
+name, and doesn't define anything.
 
-{% example "lit-design-system/part-2/01-button-class.js" %}
+{% example "lit-design-system/part-2/01-button-class.ts" %}
 
-The define module imports the class and defines it with that name.
+The define module imports the class and defines it with that name. It also
+declares the tag, so TypeScript knows that `ds-button` is a `Button` when a
+feature queries for one.
 
-{% example "lit-design-system/part-2/02-define-button.js" %}
+{% example "lit-design-system/part-2/02-define-button.ts" %}
 
 A feature that needs a button imports the define module. The class module is for
 anything that needs control over the definition, such as a micro-frontend with
@@ -59,7 +62,7 @@ The price tile's class has tags such as `ds-button` in its template, but doesn't
 import the components behind them. Its define module does that, before it
 defines the tile.
 
-{% example "lit-design-system/part-2/03-define-price-tile.js" %}
+{% example "lit-design-system/part-2/03-define-price-tile.ts" %}
 
 A module only runs once on a page, so the button is loaded and defined once,
 even when an order entry form and a price ticker import it as well.
@@ -73,9 +76,9 @@ feature stays the same.
 
 ## Loading the packages
 
-Both packages are published with their imports left in place, instead of having
-their dependencies bundled in. The recipes package lists `core` and Lit as peer
-dependencies, so the app provides them and chooses the version of each.
+Each package should be published with its imports left in place, instead of
+having its dependencies bundled in. The recipes package lists `core` and Lit as
+peer dependencies, so the app provides them and chooses the version of each.
 
 {% example "lit-design-system/part-2/05-recipes-package.json" %}
 
@@ -131,5 +134,8 @@ every token that a component uses has a value.
 
 ## What's next
 
-The next post designs the public API of a component, and decides what a button
-lets its consumers change.
+The next post designs the public API of a component, using the button as an
+example. It covers when to use an attribute, a slot, an event or a custom
+property, and how much control each of them gives to consumers. It also looks at
+keeping names consistent across components, and at which changes to an API are
+breaking.

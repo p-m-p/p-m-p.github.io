@@ -19,8 +19,8 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run format:check
       - run:
-          pnpm --filter "./examples/*" exec playwright install --with-deps
-          --only-shell chromium
+          pnpm --filter @examples/micro-frontends exec playwright install
+          --with-deps --only-shell chromium
       - run: pnpm test
       - name: Check prose with Vale
         run: |

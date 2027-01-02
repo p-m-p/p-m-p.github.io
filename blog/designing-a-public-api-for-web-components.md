@@ -43,10 +43,11 @@ An attribute suits a choice between options that have already been designed. The
 button's `color` and `variant` are both a short list of names, and `disabled` is
 on or off as it is on a native button.
 
-{% example "lit-design-system/part-3/01-button.js", "options" %}
+{% example "lit-design-system/part-3/01-button.ts", "options" %}
 
-The button's module exports the names as well, so stories, tests and
-documentation can go through every option without keeping a list of their own.
+The types come from the lists, so each option is only written once. The button's
+module exports both, which lets stories, tests and documentation go through
+every option without keeping a list of their own.
 
 Every combination is one that the design system provides, so it can be checked
 for contrast and changed later without a change to its consumers. The defaults
@@ -57,7 +58,7 @@ matter as much as the names, as most buttons only set what's different.
 A slot suits anything that the component can't know in advance. The label goes
 in the button's default slot, and an icon has a slot of its own.
 
-{% example "lit-design-system/part-3/01-button.js", "template" %}
+{% example "lit-design-system/part-3/01-button.ts", "template" %}
 
 The button decides where the icon goes and how much space is around it. The
 consumer decides which icon it is.
@@ -80,7 +81,7 @@ heading.
 The `variant` sets the type styles on the slot, and the heading inside inherits
 them.
 
-{% example "lit-design-system/part-3/04-typography.js", "styles" %}
+{% example "lit-design-system/part-3/04-typography.ts", "styles" %}
 
 ### Events that behave like native ones
 
@@ -92,14 +93,14 @@ Submitting a form is different, as the button inside the shadow root isn't part
 of the form around it. The component needs a `type` of its own, and has to
 submit or reset the form itself through ElementInternals.
 
-{% exampleDiff "lit-design-system/part-3/01-button.js", "lit-design-system/part-3/05-button-type.js", "properties" %}
+{% exampleDiff "lit-design-system/part-3/01-button.ts", "lit-design-system/part-3/05-button-type.ts", "properties" %}
 
 A `click` leaves the shadow root because it's a
 [composed](https://developer.mozilla.org/en-US/docs/Web/API/Event/composed)
-event. A `change` event isn't, so the design system's select, `ds-select`,
-dispatches its own when someone chooses an option.
+event. A `change` event isn't, so a select component has to dispatch its own
+when someone chooses an option.
 
-{% example "lit-design-system/part-3/06-select.js", "event" %}
+{% example "lit-design-system/part-3/06-select.ts", "event" %}
 
 Consumers read the new `value` from the element, as they would with a native
 select.
@@ -112,14 +113,14 @@ A custom property lets one value change and leaves the rest of the styles alone.
 The button has a token for the radius of its corners, which takes its value from
 one of the design system's tokens.
 
-{% example "lit-design-system/part-3/styles/button.js" %}
+{% example "lit-design-system/part-3/styles/button.ts" %}
 
-This module is generated from the design system's token definitions, as
+This module is generated from the token definitions, as
 [Bundling design tokens for Lit web components](/blog/bundling-lit-design-tokens/)
 describes. The button adds the properties to its host element, and uses the
 token in its styles.
 
-{% example "lit-design-system/part-3/01-button.js", "styles" %}
+{% example "lit-design-system/part-3/01-button.ts", "styles" %}
 
 Changing `--ds-radius-medium` for the page changes every component that uses it.
 Setting `--button-radius` only changes the buttons it's set on, such as those
@@ -166,13 +167,14 @@ The attributes can be read from a component's code, and the custom properties
 from the token definitions. The tag and the slots need describing in a comment
 on the class.
 
-{% example "lit-design-system/part-3/01-button.js", "docs" %}
+{% example "lit-design-system/part-3/01-button.ts", "docs" %}
 
 The [custom elements manifest](https://custom-elements-manifest.open-wc.org/)
 analyser turns all of this into a JSON file that lists every component's API,
-with a plugin to add the tokens. Documentation and editors can read it, and so
-can the build: comparing the manifest with the last release shows whether a
-change has added to the API or taken something away.
+with plugins to add the tokens and the values behind a type such as
+`ButtonColor`. Documentation and editors can read it, and so can the build:
+comparing the manifest with the last release shows whether a change has added to
+the API or taken something away.
 
 ### Breaking changes
 
@@ -190,5 +192,7 @@ in `color` are for.
 
 ## What's next
 
-The next post sets up a workspace for building a component library, and tests
-the components through their public API.
+The next post sets up a workspace for building a component library, where each
+component is developed on its own in Storybook. It covers sharing code between
+components, and using stories to test how a component behaves, how it looks and
+whether it's accessible.

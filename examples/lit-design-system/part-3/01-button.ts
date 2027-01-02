@@ -1,11 +1,18 @@
 import { LitElement, css, html } from "lit";
+import { property } from "lit/decorators.js";
 // #region styles
 import { hostProperties, radius } from "./styles/button.js";
 
 // #endregion
 
-export const colors = ["primary", "secondary", "positive", "negative"];
-export const variants = ["filled", "outlined", "text"];
+// #region options
+export const colors = ["primary", "secondary", "positive", "negative"] as const;
+export const variants = ["filled", "outlined", "text"] as const;
+
+export type ButtonColor = (typeof colors)[number];
+export type ButtonVariant = (typeof variants)[number];
+
+// #endregion
 
 // #region docs
 /**
@@ -16,7 +23,9 @@ export const variants = ["filled", "outlined", "text"];
  * @slot icon - An icon to show before the label
  */
 // #region styles
+// #region options
 export class Button extends LitElement {
+  // #endregion
   // #endregion
   // #endregion
   static tagName = "ds-button";
@@ -26,36 +35,12 @@ export class Button extends LitElement {
     delegatesFocus: true,
   };
 
+  // #region options
   // #region properties
-  static formAssociated = true;
-
-  static properties = {
-    color: { type: String },
-    variant: { type: String },
-    type: { type: String },
-    disabled: { type: Boolean, reflect: true },
-  };
-
-  constructor() {
-    super();
-    /** @type {"primary" | "secondary" | "positive" | "negative"} */
-    this.color = "primary";
-    /** @type {"filled" | "outlined" | "text"} */
-    this.variant = "filled";
-    /** @type {"button" | "submit" | "reset"} */
-    this.type = "button";
-
-    this.internals = this.attachInternals();
-    this.addEventListener("click", this.handleClick);
-  }
-
-  handleClick() {
-    if (this.type === "submit") {
-      this.internals.form?.requestSubmit();
-    } else if (this.type === "reset") {
-      this.internals.form?.reset();
-    }
-  }
+  @property() color: ButtonColor = "primary";
+  @property() variant: ButtonVariant = "filled";
+  @property({ type: Boolean, reflect: true }) disabled = false;
+  // #endregion
   // #endregion
 
   // #region styles
@@ -83,5 +68,7 @@ export class Button extends LitElement {
   }
   // #endregion
   // #region styles
+  // #region options
 }
+// #endregion
 // #endregion

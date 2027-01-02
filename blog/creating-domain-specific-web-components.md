@@ -40,7 +40,7 @@ accessibility without any code of its own.
 The tile decides which components to use, which options to set and where they
 go.
 
-{% example "lit-design-system/part-5/01-price-tile.js", "layout" %}
+{% example "lit-design-system/part-5/01-price-tile.ts", "layout" %}
 
 The only styles are for the grid that puts the two prices side by side, with a
 gap that comes from the design system's spacing. The card looks after its
@@ -51,14 +51,15 @@ reaches the tile as well.
 
 The tile doesn't fetch prices or open order entry, even though only one feature
 uses it. Choosing a price dispatches an event that says which side was chosen
-and at what price.
+and at what price, and the module declares the event's type for the features
+that listen to it.
 
-{% example "lit-design-system/part-5/01-price-tile.js", "event" %}
+{% example "lit-design-system/part-5/01-price-tile.ts", "event" %}
 
 The feature connects the tile to its own price feed, and decides what happens
 next.
 
-{% example "lit-design-system/part-5/02-feature.js" %}
+{% example "lit-design-system/part-5/02-feature.ts" %}
 
 Keeping the two apart makes the tile easier to test, as a test can set a price
 and doesn't need a feed. It's also what lets the tile move out of the feature
@@ -88,7 +89,7 @@ When the mid price moves, it changes colour and shows a triangle for the
 direction. Each has a token for a rise and another for a fall, named after the
 component and then what it's for.
 
-{% example "lit-design-system/part-5/styles/price-tile.js" %}
+{% example "lit-design-system/part-5/styles/price-tile.ts" %}
 
 This module is
 [generated from the token definitions](/blog/bundling-lit-design-tokens/). The
@@ -98,7 +99,7 @@ of a price, so the triangles are the tile's own.
 
 The tile compares each new mid price with the last one to choose which to show.
 
-{% example "lit-design-system/part-5/03-price-tile-change.js", "change" %}
+{% example "lit-design-system/part-5/03-price-tile-change.ts", "change" %}
 
 Text in the typography component inherits its colour, so the tile can set it
 from outside. The bid and offer don't need tokens here, as they're in buttons
@@ -140,7 +141,7 @@ module move into the recipes package, `trading`, and its token definitions move
 in with the rest of the system's. All of it stays the same, and the feature
 changes one import.
 
-{% exampleDiff "lit-design-system/part-5/02-feature.js", "lit-design-system/part-5/04-feature-with-package.js" %}
+{% exampleDiff "lit-design-system/part-5/02-feature.ts", "lit-design-system/part-5/04-feature-with-package.ts" %}
 
 What the move adds is around the code. The tile gets stories, documentation and
 an entry in the
@@ -151,5 +152,8 @@ It also needs a team to look after it, which is often the one that created it.
 
 ## What's next
 
-The next post covers who looks after each part of the system, and how to release
-changes without breaking the features that use it.
+The next post covers maintaining a design system that several teams depend on,
+starting with who looks after the core components and who looks after the
+recipes. It then follows a change from its review to its release, with semantic
+versioning and deprecations that give teams time to move before anything is
+removed.

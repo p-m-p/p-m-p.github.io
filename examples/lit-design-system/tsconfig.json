@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "paths": {
+      "@ds/core/button.js": ["./part-3/05-button-type.ts"],
+      "@ds/core/form-control.js": ["./part-4/01-form-control.ts"],
+      "@ds/core/define/button.js": ["./part-2/02-define-button.ts"],
+      "@ds/trading/price-tile.js": ["./part-5/03-price-tile-change.ts"],
+      "@ds/trading/define/price-tile.js": ["./part-2/03-define-price-tile.ts"]
+    }
+  },
+  "include": ["part-*/**/*", ".storybook/*", "modules.d.ts"]
+}

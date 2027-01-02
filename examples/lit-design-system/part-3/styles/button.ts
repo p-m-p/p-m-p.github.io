@@ -1,4 +1,4 @@
-// @ds/core/styles/button.js
+// @ds/core/styles/button.ts
 import { css } from "lit";
 
 export const hostProperties = css`

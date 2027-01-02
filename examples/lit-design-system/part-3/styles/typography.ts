@@ -1,4 +1,4 @@
-// @ds/core/styles/typography.js
+// @ds/core/styles/typography.ts
 import { css } from "lit";
 
 export const hostProperties = css`

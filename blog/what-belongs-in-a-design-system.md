@@ -78,7 +78,7 @@ one, as are a price ticker, an order entry form and an order book.
 
 The tile's shadow root is made of core components.
 
-{% example "lit-design-system/part-1/02-inside-the-tile.js", "template" %}
+{% example "lit-design-system/part-1/02-inside-the-tile.ts", "template" %}
 
 Someone sells at the bid and buys at the offer, so the tile makes the bid button
 negative and the offer button positive. It also knows how to lay the prices out,

@@ -60,7 +60,7 @@ core components, and can see when two teams are creating the same thing.
 ### Automated checks come before a review
 
 A pull request already runs the
-[component, accessibility and visual tests](/blog/building-and-testing-a-web-component-library/),
+[interaction, visual and accessibility tests](/blog/building-and-testing-a-web-component-library/),
 and shows any change to the
 [element manifest](/blog/designing-a-public-api-for-web-components/#the-element-manifest-records-whats-public),
 which lists each component's public API. Naming conventions can be checked from
@@ -118,7 +118,7 @@ renaming its slot would remove the icon from every link that uses the old name.
 The link can support both names. The `icon` slot has the old slot as its
 fallback content, so a link that still uses `start-icon` looks the same.
 
-{% exampleDiff "lit-design-system/part-6/03-link.js", "lit-design-system/part-6/04-link-icon.js", "class" %}
+{% exampleDiff "lit-design-system/part-6/03-link.ts", "lit-design-system/part-6/04-link-icon.ts", "class" %}
 
 This only adds to the API, so it goes out in a minor version. The same approach
 works for a token, with the old name as the fallback for the new one.

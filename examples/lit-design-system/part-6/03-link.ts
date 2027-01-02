@@ -1,4 +1,5 @@
 import { LitElement, html } from "lit";
+import { property } from "lit/decorators.js";
 
 // #region class
 /**
@@ -6,24 +7,19 @@ import { LitElement, html } from "lit";
  *
  * @tagname ds-link
  * @slot - The label
- * @slot icon - An icon to show before the label
- * @slot start-icon - Deprecated, use `icon` instead
+ * @slot start-icon - An icon to show before the label
  */
 export class Link extends LitElement {
   // #endregion
   static tagName = "ds-link";
 
-  static properties = {
-    href: { type: String },
-  };
+  @property() href = "";
 
   // #region class
   render() {
     return html`
       <a href=${this.href}>
-        <slot name="icon">
-          <slot name="start-icon"></slot>
-        </slot>
+        <slot name="start-icon"></slot>
         <slot></slot>
       </a>
     `;

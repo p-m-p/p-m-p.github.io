@@ -1,4 +1,4 @@
-// styles/price-tile.js
+// styles/price-tile.ts
 import { css } from "lit";
 
 export const hostProperties = css`

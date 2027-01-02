@@ -1,0 +1,17 @@
+{
+  "name": "@examples/lit-design-system",
+  "private": true,
+  "type": "module",
+  "description": "Code examples for the series on building a design system with web components",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@storybook/web-components-vite": "^11.0.2",
+    "storybook": "^11.0.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,14 +1,15 @@
 import { LitElement, css, html } from "lit";
+import { property } from "lit/decorators.js";
 // #region styles
 import { hostProperties, radius } from "./styles/button.js";
 
 // #endregion
 
-// #region options
-export const colors = ["primary", "secondary", "positive", "negative"];
-export const variants = ["filled", "outlined", "text"];
+export const colors = ["primary", "secondary", "positive", "negative"] as const;
+export const variants = ["filled", "outlined", "text"] as const;
 
-// #endregion
+export type ButtonColor = (typeof colors)[number];
+export type ButtonVariant = (typeof variants)[number];
 
 // #region docs
 /**
@@ -19,9 +20,7 @@ export const variants = ["filled", "outlined", "text"];
  * @slot icon - An icon to show before the label
  */
 // #region styles
-// #region options
 export class Button extends LitElement {
-  // #endregion
   // #endregion
   // #endregion
   static tagName = "ds-button";
@@ -31,22 +30,28 @@ export class Button extends LitElement {
     delegatesFocus: true,
   };
 
-  // #region options
   // #region properties
-  static properties = {
-    color: { type: String },
-    variant: { type: String },
-    disabled: { type: Boolean, reflect: true },
-  };
+  static formAssociated = true;
+
+  @property() color: ButtonColor = "primary";
+  @property() variant: ButtonVariant = "filled";
+  @property() type: "button" | "submit" | "reset" = "button";
+  @property({ type: Boolean, reflect: true }) disabled = false;
+
+  private internals = this.attachInternals();
 
   constructor() {
     super();
-    /** @type {"primary" | "secondary" | "positive" | "negative"} */
-    this.color = "primary";
-    /** @type {"filled" | "outlined" | "text"} */
-    this.variant = "filled";
+    this.addEventListener("click", this.handleClick);
   }
-  // #endregion
+
+  private handleClick() {
+    if (this.type === "submit") {
+      this.internals.form?.requestSubmit();
+    } else if (this.type === "reset") {
+      this.internals.form?.reset();
+    }
+  }
   // #endregion
 
   // #region styles
@@ -74,7 +79,5 @@ export class Button extends LitElement {
   }
   // #endregion
   // #region styles
-  // #region options
 }
-// #endregion
 // #endregion

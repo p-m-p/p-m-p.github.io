@@ -1,19 +1,13 @@
 // #region class
-// @ds/core/select.js
+// @ds/core/select.ts
 import { html } from "lit";
+import { property } from "lit/decorators.js";
 import { FormControl } from "@ds/core/form-control.js";
 
 export class Select extends FormControl {
   static tagName = "ds-select";
 
-  static properties = {
-    options: { type: Array },
-  };
-
-  constructor() {
-    super();
-    this.options = [];
-  }
+  @property({ type: Array }) options: string[] = [];
 
   render() {
     return html`

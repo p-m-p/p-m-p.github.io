@@ -1,4 +1,8 @@
-import { LitElement, css, html, nothing } from "lit";
+// #region change
+import { LitElement, css, html, nothing, type PropertyValues } from "lit";
+// #endregion
+import { property } from "lit/decorators.js";
+import type { PriceSelectDetail } from "./01-price-tile.js";
 // #region change
 import {
   downIcon,
@@ -12,12 +16,10 @@ export class TradingPriceTile extends LitElement {
   // #endregion
   static tagName = "trading-price-tile";
 
-  static properties = {
-    instrument: { type: String },
-    mid: { type: Number },
-    bid: { type: Number },
-    offer: { type: Number },
-  };
+  @property() instrument = "";
+  @property({ type: Number }) mid!: number;
+  @property({ type: Number }) bid!: number;
+  @property({ type: Number }) offer!: number;
 
   // #region change
   static styles = [
@@ -50,7 +52,9 @@ export class TradingPriceTile extends LitElement {
     `,
   ];
 
-  willUpdate(changed) {
+  private direction?: "up" | "down";
+
+  protected willUpdate(changed: PropertyValues<this>) {
     const previousMid = changed.get("mid");
 
     if (previousMid !== undefined) {
@@ -58,7 +62,7 @@ export class TradingPriceTile extends LitElement {
     }
   }
 
-  renderMid() {
+  private renderMid() {
     return html`
       <ds-typography variant="title" class=${this.direction ?? nothing}>
         ${this.mid}
@@ -71,9 +75,9 @@ export class TradingPriceTile extends LitElement {
     return (this.offer - this.bid).toFixed(1);
   }
 
-  selectPrice(side) {
+  private selectPrice(side: PriceSelectDetail["side"]) {
     this.dispatchEvent(
-      new CustomEvent("price-select", {
+      new CustomEvent<PriceSelectDetail>("price-select", {
         bubbles: true,
         detail: { side, price: this[side] },
       }),

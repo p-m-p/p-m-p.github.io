@@ -1,18 +1,11 @@
 import { LitElement, css, html } from "lit";
+import { property } from "lit/decorators.js";
 import { body, hostProperties, title } from "./styles/typography.js";
 
 export class Typography extends LitElement {
   static tagName = "ds-typography";
 
-  static properties = {
-    variant: { type: String },
-  };
-
-  constructor() {
-    super();
-    /** @type {"title" | "body"} */
-    this.variant = "body";
-  }
+  @property() variant: "title" | "body" = "body";
 
   // #region styles
   static styles = [

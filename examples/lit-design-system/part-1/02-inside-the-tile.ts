@@ -1,20 +1,19 @@
 import { LitElement, html } from "lit";
+import { property } from "lit/decorators.js";
 
 export class TradingPriceTile extends LitElement {
   static tagName = "trading-price-tile";
 
-  static properties = {
-    instrument: { type: String },
-    mid: { type: Number },
-    bid: { type: Number },
-    offer: { type: Number },
-  };
+  @property() instrument = "";
+  @property({ type: Number }) mid!: number;
+  @property({ type: Number }) bid!: number;
+  @property({ type: Number }) offer!: number;
 
   get spread() {
     return (this.offer - this.bid).toFixed(1);
   }
 
-  selectPrice(side) {
+  private selectPrice(side: "bid" | "offer") {
     this.dispatchEvent(
       new CustomEvent("price-select", {
         bubbles: true,

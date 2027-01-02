@@ -1,16 +1,28 @@
 import { LitElement, css, html } from "lit";
+import { property } from "lit/decorators.js";
+
+// #region event
+export interface PriceSelectDetail {
+  side: "bid" | "offer";
+  price: number;
+}
+
+declare global {
+  interface HTMLElementEventMap {
+    "price-select": CustomEvent<PriceSelectDetail>;
+  }
+}
 
 // #region layout
 export class TradingPriceTile extends LitElement {
   // #endregion
+  // #endregion
   static tagName = "trading-price-tile";
 
-  static properties = {
-    instrument: { type: String },
-    mid: { type: Number },
-    bid: { type: Number },
-    offer: { type: Number },
-  };
+  @property() instrument = "";
+  @property({ type: Number }) mid!: number;
+  @property({ type: Number }) bid!: number;
+  @property({ type: Number }) offer!: number;
 
   // #region layout
   static styles = css`
@@ -27,9 +39,9 @@ export class TradingPriceTile extends LitElement {
   }
 
   // #region event
-  selectPrice(side) {
+  private selectPrice(side: PriceSelectDetail["side"]) {
     this.dispatchEvent(
-      new CustomEvent("price-select", {
+      new CustomEvent<PriceSelectDetail>("price-select", {
         bubbles: true,
         detail: { side, price: this[side] },
       }),
@@ -55,5 +67,7 @@ export class TradingPriceTile extends LitElement {
       </ds-card>
     `;
   }
+  // #region event
 }
+// #endregion
 // #endregion
