@@ -31,9 +31,9 @@ and even the tile shouldn't know where its prices come from.
 ## Core, recipes and features
 
 The price tile is for a single instrument, which is anything that can be traded,
-such as a company's shares. It shows the instrument's mid price, with the bid,
-the offer and the spread between them, and lets someone choose either price to
-trade at. In the page's HTML, it's one element.
+such as a company's shares. It shows the instrument's price, with the bid, the
+offer and the spread between them, and lets someone choose the bid or the offer
+to trade at. In the page's HTML, it's one element.
 
 {% example "lit-design-system/part-1/01-using-the-tile.html" %}
 
@@ -123,10 +123,6 @@ affects the features that show it, but a change to the button affects every
 recipe and feature in the product. Anything specific to the product domain stays
 in the recipes, where it can change without affecting the rest of the product.
 
-When a recipe needs something that core doesn't have, what's added to core
-should be general. If a recipe needs an icon in a button, core adds an icon slot
-to the button, and the recipe chooses the icon.
-
 ### Every layer follows the same naming convention
 
 The layers only feel like one system if they work the same way. Someone who has
@@ -145,9 +141,9 @@ convention in every component:
 
 {% example "lit-design-system/part-1/03-consistent-names.html" %}
 
-Recipes follow the same conventions. Their tags have their own prefix, and they
-use the words of the product domain, but a recipe should be as predictable as a
-core component.
+Recipes follow the same conventions, so they're as predictable as core
+components. Their tags start with the product domain, such as
+`trading-price-tile`, where core components start with `ds-`.
 
 Names are hard to change once features use them, so the conventions need
 agreeing before the first component is built.

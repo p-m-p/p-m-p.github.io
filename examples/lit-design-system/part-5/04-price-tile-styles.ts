@@ -1,41 +1,44 @@
-// #region change
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
-// #endregion
 import { property } from "lit/decorators.js";
-import type { PriceSelectDetail } from "./01-price-tile.js";
-// #region change
 import {
   downIcon,
-  downText,
+  downColor,
+  gap,
   hostProperties,
   upIcon,
-  upText,
+  upColor,
 } from "./styles/price-tile.js";
 
-export class TradingPriceTile extends LitElement {
-  // #endregion
+export interface PriceSelectDetail {
+  side: "bid" | "offer";
+  price: number;
+}
+
+declare global {
+  interface HTMLElementEventMap {
+    "price-select": CustomEvent<PriceSelectDetail>;
+  }
+}
+
+export class PriceTile extends LitElement {
   static tagName = "trading-price-tile";
 
   @property() instrument = "";
-  @property({ type: Number }) mid!: number;
+  @property({ type: Number }) price!: number;
   @property({ type: Number }) bid!: number;
   @property({ type: Number }) offer!: number;
 
-  // #region change
   static styles = [
     hostProperties,
-    // #endregion
     css`
       .prices {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: var(--ds-spacing-small);
+        gap: ${gap};
       }
-    `,
-    // #region change
-    css`
+
       .up {
-        color: ${upText};
+        color: ${upColor};
       }
 
       .up::before {
@@ -43,7 +46,7 @@ export class TradingPriceTile extends LitElement {
       }
 
       .down {
-        color: ${downText};
+        color: ${downColor};
       }
 
       .down::before {
@@ -55,21 +58,12 @@ export class TradingPriceTile extends LitElement {
   private direction?: "up" | "down";
 
   protected willUpdate(changed: PropertyValues<this>) {
-    const previousMid = changed.get("mid");
+    const previousPrice = changed.get("price");
 
-    if (previousMid !== undefined) {
-      this.direction = this.mid > previousMid ? "up" : "down";
+    if (previousPrice !== undefined) {
+      this.direction = this.price > previousPrice ? "up" : "down";
     }
   }
-
-  private renderMid() {
-    return html`
-      <ds-typography variant="title" class=${this.direction ?? nothing}>
-        ${this.mid}
-      </ds-typography>
-    `;
-  }
-  // #endregion
 
   get spread() {
     return (this.offer - this.bid).toFixed(1);
@@ -88,7 +82,9 @@ export class TradingPriceTile extends LitElement {
     return html`
       <ds-card>
         <h2 slot="heading">${this.instrument}</h2>
-        ${this.renderMid()}
+        <ds-typography variant="title" class=${this.direction ?? nothing}>
+          ${this.price}
+        </ds-typography>
         <div class="prices">
           <ds-button color="negative" @click=${() => this.selectPrice("bid")}>
             Bid ${this.bid}
@@ -101,6 +97,4 @@ export class TradingPriceTile extends LitElement {
       </ds-card>
     `;
   }
-  // #region change
 }
-// #endregion

@@ -1,4 +1,4 @@
-<svg class="diagram" viewBox="0 0 440 354" role="img" aria-label="Three nested boxes. The feature is on the outside, with live prices and opening order entry. Inside it is the price tile recipe, with its mid, bid, offer and spread, and its price-select event. Inside that is core, with the card, typography and button." font-size="15" font-weight="600">
+<svg class="diagram" viewBox="0 0 440 354" role="img" aria-label="Three nested boxes. The feature is on the outside, with live prices and opening order entry. Inside it is the price tile recipe, with its price, bid, offer and spread, and its price-select event. Inside that is core, with the card, typography and button." font-size="15" font-weight="600">
   <defs>
     <linearGradient id="design-system-layers-node" x2="0" y2="1"><stop stop-color="var(--diagram-node-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-node-to, #e6f4f1)" /></linearGradient>
     <linearGradient id="design-system-layers-item" x2="0" y2="1"><stop stop-color="var(--diagram-item-from, #ffffff)" /><stop offset="1" stop-color="var(--diagram-item-to, #f5faf9)" /></linearGradient>
@@ -16,7 +16,7 @@
 
   </g>
   <text y="18" fill="var(--diagram-text, #1a1814)"><tspan x="21" dy="0.95em">Feature</tspan><tspan x="21" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Live prices, opening order entry</tspan></text>
-  <text y="90" fill="var(--diagram-text, #1a1814)"><tspan x="41" dy="0.95em">Price tile recipe</tspan><tspan x="41" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Mid, bid, offer and spread,</tspan><tspan x="41" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">price-select event</tspan></text>
+  <text y="90" fill="var(--diagram-text, #1a1814)"><tspan x="41" dy="0.95em">Price tile recipe</tspan><tspan x="41" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">Price, bid, offer and spread,</tspan><tspan x="41" dy="1.46em" font-size=".82em" font-weight="400" fill="var(--diagram-text-secondary, #55524b)">price-select event</tspan></text>
   <text y="180" fill="var(--diagram-accent-text, #fff)"><tspan x="61" dy="0.95em">Core</tspan><tspan x="61" dy="1.59em" font-size=".82em" font-weight="400" fill="var(--diagram-accent-text, #fff)">General components and tokens</tspan></text>
   <text y="264" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="106" dy="0.32em">Card</tspan></text>
   <text y="264" text-anchor="middle" fill="var(--diagram-text, #1a1814)"><tspan x="220" dy="0.32em">Typography</tspan></text>

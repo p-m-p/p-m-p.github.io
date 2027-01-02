@@ -18,88 +18,76 @@ series:
   part: 5
 ---
 
-A design system has buttons, cards and typography, but nothing that shows a
-price. A feature that needs a price tile creates one from those components, with
-input from design. The tile is a
-[recipe](/blog/what-belongs-in-a-design-system/): it adds what's specific to
-trading, and leaves everything else to the design system.
+A domain-specific web component shows something that only makes sense in one
+area of a product, such as a price tile for trading. It's a
+[recipe](/blog/what-belongs-in-a-design-system/), made from a design system's
+core components, such as buttons, cards and typography.
 
-The feature is the best place to create it. The tile will change often while the
-team finds out what it needs, and there it can change without a release of the
-design system.
+The feature that needs the tile is the best place to create it. The tile will
+change often while the team finds out what it needs, and there it can change
+without a release of the design system.
 
 ## Putting a design system's components together
 
-The tile shows an instrument's mid price, with a button for the bid, a button
-for the offer and the spread between them. The design system already has a
-component for each of those, so the tile gets their styles, focus handling and
-accessibility without any code of its own.
+The tile shows an instrument's price, with a button for the bid, a button for
+the offer and the spread between them. It's made from a card, typography and
+buttons, so it gets their styles and focus handling without any code of its own.
+Its tag is `trading-price-tile`, as a recipe's tag starts with its product
+domain.
 
-### A recipe only styles its own layout
+### A recipe chooses the components and their options
 
 The tile decides which components to use, which options to set and where they
-go.
+go. The card looks after its padding and the buttons look after their colours,
+so a change to either one reaches the tile as well.
 
-{% example "lit-design-system/part-5/01-price-tile.ts", "layout" %}
-
-The only styles are for the grid that puts the two prices side by side, with a
-gap that comes from the design system's spacing. The card looks after its
-padding and the buttons look after their colours, so a change to either one
-reaches the tile as well.
+{% example "lit-design-system/part-5/01-price-tile.ts" %}
 
 ### Data comes in as properties and choices go out as events
 
-The tile doesn't fetch prices or open order entry, even though only one feature
-uses it. Choosing a price dispatches an event that says which side was chosen
-and at what price, and the module declares the event's type for the features
-that listen to it.
+The tile has properties for the instrument and its prices, and leaves fetching
+them to the feature. Choosing a price dispatches an event that says which side
+was chosen and at what price, and the module declares the event's type for the
+features that listen to it.
 
-{% example "lit-design-system/part-5/01-price-tile.ts", "event" %}
+{% exampleDiff "lit-design-system/part-5/01-price-tile.ts", "lit-design-system/part-5/02-price-tile-event.ts" %}
 
 The feature connects the tile to its own price feed, and decides what happens
 next.
 
-{% example "lit-design-system/part-5/02-feature.ts" %}
+{% example "lit-design-system/part-5/03-feature.ts" %}
 
 Keeping the two apart makes the tile easier to test, as a test can set a price
 and doesn't need a feed. It's also what lets the tile move out of the feature
 later without being rewritten.
 
-### Missing options are added to the design system
-
-Sometimes a recipe needs something that the design system's components don't do.
-Working around it, by copying the button or restyling it through a CSS part,
-leaves the team with a button to maintain that no longer changes with the
-others.
-
-The better option is to ask for it in the design system, in a form that any team
-can use. The button's `color` is an example. The tile needs a colour for the bid
-and another for the offer, but the button calls them negative and positive, so a
-button that deletes something can be negative too.
-
 ## Tokens for the product domain
 
-A design system's tokens are named for roles such as positive and negative, and
-don't mention prices. A recipe token gives one of those values a name from the
-product domain, so the recipe's styles say what the colour is for.
+A design system's tokens are named for general roles, such as positive and
+negative. A recipe token gives one of those values a name from the product
+domain, so the recipe's styles say what the colour is for.
 
-### A recipe's colours come from the design system
+### A recipe's tokens take their values from the design system
 
-When the mid price moves, it changes colour and shows a triangle for the
-direction. Each has a token for a rise and another for a fall, named after the
+The tile needs styles for the grid that puts the bid and offer buttons side by
+side, and for the price, which changes colour and shows a triangle for the
+direction when it moves. Each value they use is a token, named after the
 component and then what it's for.
 
 {% example "lit-design-system/part-5/styles/price-tile.ts" %}
 
 This module is
 [generated from the token definitions](/blog/bundling-lit-design-tokens/). The
-colours are the design system's text colours, so they work in light and dark,
-and they change when those do. The design system has nothing for the direction
-of a price, so the triangles are the tile's own.
+spacing and the colours are the design system's, so they change when those do,
+and the colours work in light and dark. The triangles are specific to the tile,
+so their values are set in its own tokens.
 
-The tile compares each new mid price with the last one to choose which to show.
+The tile imports the tokens for its styles, and compares each new price with the
+last one to choose which direction to show. The text after the slash in
+`content` is the triangle's alternative text, which tells screen readers the
+direction of the price.
 
-{% example "lit-design-system/part-5/03-price-tile-change.ts", "change" %}
+{% exampleDiff "lit-design-system/part-5/02-price-tile-event.ts", "lit-design-system/part-5/04-price-tile-styles.ts" %}
 
 Text in the typography component inherits its colour, so the tile can set it
 from outside. The bid and offer don't need tokens here, as they're in buttons
@@ -107,12 +95,12 @@ that already have the right colours.
 
 ### Each recipe has its own tokens
 
-An order book shows its bids and offers as text, so it has tokens for them, such
-as `--order-book-bid-text`. That takes its value from
-`--ds-color-text-negative`, the same as `--price-tile-down-text`.
-
-They're separate because they mean different things. The colour of a bid can
-change in the order book without affecting a falling price in the tile.
+Recipe tokens are named for what they mean in one component, even when they
+share a value with another. An order book, which lists the current bids and
+offers for an instrument, has a token for the colour of each, such as
+`--order-book-bid-color`. That takes its value from `--ds-color-text-negative`,
+the same as `--price-tile-down-color`, but the colour of a bid can change in the
+order book without affecting a falling price in the tile.
 
 ## Moving a component into the design system
 
@@ -126,22 +114,19 @@ The tile is ready to move when a second team needs it. Ideally it has also been
 proven in production in the first feature, as problems found there are easier to
 fix before other teams depend on it.
 
-If the second team needs something slightly different, that's worth settling
-before the move. A tile without a spread might be an option on the same recipe,
-but one that also takes an order size is a different component.
-
-This is a lower bar than a button or a card has to meet. Recipes have a package
-of their own, so a new one only affects the teams that use it.
+The teams agree on what the shared version covers before it moves. An option to
+hide the spread fits the same recipe, but a tile that also takes an order size
+is a different component. Recipes have a package of their own, so a new one only
+affects the teams that use it.
 
 ### The code stays the same
 
 The tile already follows the design system's naming conventions, uses only its
 public API and knows nothing about the feature around it. Its class and define
-module move into the recipes package, `trading`, and its token definitions move
-in with the rest of the system's. All of it stays the same, and the feature
-changes one import.
+module move into the recipes package, `trading`, its token definitions move in
+with the rest of the system's, and the feature changes one import.
 
-{% exampleDiff "lit-design-system/part-5/02-feature.ts", "lit-design-system/part-5/04-feature-with-package.ts" %}
+{% exampleDiff "lit-design-system/part-5/03-feature.ts", "lit-design-system/part-5/05-feature-with-package.ts" %}
 
 What the move adds is around the code. The tile gets stories, documentation and
 an entry in the

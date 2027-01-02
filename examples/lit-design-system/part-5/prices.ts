@@ -1,5 +1,5 @@
 interface Price {
-  mid: number;
+  price: number;
   bid: number;
   offer: number;
 }

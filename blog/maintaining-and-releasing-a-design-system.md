@@ -39,11 +39,15 @@ them: the design system team, with designers as well as engineers. Other teams
 can propose a change or write it themselves, but the design system team decides
 whether it belongs there and maintains it afterwards.
 
-Most requests are for something that one recipe needs. The question to answer is
-what the general version of it is, and whether the system already has it. A new
-token gets the same review as a new component, as its name is public API too. A
-colour that's only a shade away from an existing one makes both harder to choose
-between.
+Most requests are for something that one recipe needs, such as a new option for
+the button. That usually starts with the designers, who decide whether the
+product needs it, whether the system already has something that does the job,
+and what the general version is. Engineers then work out with them how it fits
+the component's public API, before anyone builds it.
+
+A new token gets the same review as a new component, as its name is public API
+too. A colour that's only a shade away from an existing one makes both harder to
+choose between.
 
 ### Product teams develop recipes with oversight
 

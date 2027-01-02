@@ -1,11 +1,11 @@
 import { LitElement, html } from "lit";
 import { property } from "lit/decorators.js";
 
-export class TradingPriceTile extends LitElement {
+export class PriceTile extends LitElement {
   static tagName = "trading-price-tile";
 
   @property() instrument = "";
-  @property({ type: Number }) mid!: number;
+  @property({ type: Number }) price!: number;
   @property({ type: Number }) bid!: number;
   @property({ type: Number }) offer!: number;
 
@@ -27,7 +27,7 @@ export class TradingPriceTile extends LitElement {
     return html`
       <ds-card>
         <h2 slot="heading">${this.instrument}</h2>
-        <ds-typography>${this.mid}</ds-typography>
+        <ds-typography>${this.price}</ds-typography>
         <ds-button color="negative" @click=${() => this.selectPrice("bid")}>
           Bid ${this.bid}
         </ds-button>
