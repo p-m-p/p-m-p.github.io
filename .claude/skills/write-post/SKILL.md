@@ -19,6 +19,12 @@ for a voice edit, reword the sentences that are there and don't add new ones.
   and straw men, and don't write "could" where the post can say what happens.
 - Start with the point. Leave out "I'll", "in this post", "let's" and rhetorical
   questions.
+- Stay factual about the subject. Say what something is and what it's for, and
+  don't lead up to it with a hypothetical problem.
+- Leave out anything the reader doesn't need, such as an aside or an explanation
+  of something that's already clear.
+- Join related points into sentences that flow. A run of short ones reads as
+  disjointed.
 - Stay on the topic. Don't give counts in headings, such as "5 ways", or list
   what something doesn't have.
 - Use wording that covers every way to interact, such as "submitting the bid",
@@ -28,6 +34,12 @@ for a voice edit, reword the sentences that are there and don't add new ones.
 ## Structure
 
 - Group the outline as a few `##` headings with `###` headings under them.
+- Open each section by saying what it covers, before any subheading. Don't
+  repeat the heading, or say the same thing again in the next paragraph.
+- A post makes sense to someone who hasn't read any others. Explain or link a
+  term where it's first used.
+- The description says what the post covers, in words that make sense in search
+  results.
 - Titles and headings make sense out of context, such as in search results or a
   link to the section. That includes each part of a series.
 - Link to earlier posts where they explain something the post relies on, within
@@ -43,7 +55,8 @@ for a voice edit, reword the sentences that are there and don't add new ones.
   tooling config, edge cases, library quirks and helper libraries that only
   solve a detail.
 - Show code inside the class or function it belongs to.
-- Test what a component adds, and not what the browser already provides.
+- Show or explain whatever a sample uses, or link to where it's explained.
+- Test the behaviour of the code in the post, and not the platform's.
 
 ## Accuracy
 
@@ -53,6 +66,9 @@ for a voice edit, reword the sentences that are there and don't add new ones.
   Baseline. If it isn't, link to MDN without listing browsers or versions.
 
 ## Before finishing
+
+Reread the whole section after changing any of it, to check that it still opens
+properly, flows and doesn't repeat itself.
 
 Keep `draft: true` until the author asks to publish. With the post on the dev
 server, check that its samples render, then run:
