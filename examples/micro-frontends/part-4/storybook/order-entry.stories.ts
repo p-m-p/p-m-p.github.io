@@ -52,7 +52,7 @@ export const TickingPrice: Story = {
         subscribe(listener) {
           let price = 101;
           const timer = setInterval(() => {
-            price += Math.round((Math.random() - 0.5) * 100) / 100;
+            price += Math.random() < 0.5 ? -0.25 : 0.25;
             listener({ instrumentId: "VOD.L", price });
           }, 500);
           return () => clearInterval(timer);
