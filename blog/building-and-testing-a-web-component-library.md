@@ -14,7 +14,7 @@ tags:
   - testing
   - lit
 series:
-  name: Building a design system
+  name: Building a design system with web components
   part: 4
 ---
 
@@ -95,22 +95,17 @@ disconnects, so it can add its own listeners and
 
 Code that only one component needs stays in that component.
 
-## Testing the public API
+## Testing components in Storybook
 
-A test that looks for a class name in the shadow root fails when the template
-changes, even if the button works as it did before. The tests find an element by
-its role and its label instead, so the code inside a component can be rewritten
-without rewriting its tests.
+Each component in the library has tests in Storybook for its behaviour, its
+styles and its accessibility.
 
 ### Component tests are stories
 
-Each test is a story too, kept apart from Playground in a Tests group under the
-component.
-
-A component test covers the behaviour that the component adds, and not what the
-browser already provides. A native button inside a shadow root can't submit a
-form outside it, so `ds-button` has code to do it. The Submit story puts the
-button in a form, and its `play` function presses it.
+The Tests group under each component has stories that test its interactions. A
+native button inside a shadow root can't submit a form outside it, so
+`ds-button` has code to do it, which the Submit story tests by putting the
+button in a form and pressing it in its `play` function.
 
 {% example "lit-design-system/part-4/04-button.tests.stories.js", "submit" %}
 
@@ -121,19 +116,19 @@ be opened in Storybook to see what went wrong.
 
 ### Visual tests cover the styles
 
-A change to one token can alter every component that uses it without failing a
-component test. A visual test compares a screenshot of a component with one
-that's already been approved.
+Visual tests check how a component looks in each of its variants and states, by
+comparing a screenshot of each story with its baseline.
 
 The button's Visual story shows every colour and variant together. It takes the
-options from the button's module, so a new one is tested as soon as it's added.
+options from
+[the lists that the button's module exports](/blog/designing-a-public-api-for-web-components/#attributes-for-options-that-the-design-system-controls),
+so a new one is tested as soon as it's added.
 
 {% example "lit-design-system/part-4/04-button.tests.stories.js", "visual" %}
 
-The Hover and Focus stories extend it. The
+The Hover and Focus stories extend it, and use the
 [pseudo states addon](https://www.npmjs.com/package/storybook-addon-pseudo-states)
-applies the styles for each state, so they show without anyone interacting with
-the button.
+to apply the styles for each state without anyone interacting with the button.
 
 {% example "lit-design-system/part-4/04-button.tests.stories.js", "states" %}
 
@@ -145,8 +140,8 @@ already uses Storybook, as every story becomes a visual test without any more
 code.
 
 Each story is compared in both light and dark. When a change is intended, a
-designer can see it next to the approved version and accept it before the pull
-request is merged.
+designer can see it next to the baseline and accept it before the pull request
+is merged.
 
 Every component uses the same names for these stories, so the menu always has
 the same layout. A test for something that only one component does is listed
@@ -176,18 +171,6 @@ runs [axe](https://github.com/dequelabs/axe-core) on each story as part of the
 test run. With its `test` parameter set to `"error"`, a problem such as a colour
 without enough contrast for its label fails the run. The Visual story has every
 colour and variant, so they're all checked without a test of their own.
-
-### The manifest shows changes to the API
-
-Tests cover how the API behaves, but adding to it doesn't fail any of them. The
-manifest is committed with the code, and the build fails if it doesn't match the
-components. Any change to the API then has to be part of the pull request that
-makes it, such as adding the `icon` slot to the button.
-
-{% exampleDiff "lit-design-system/part-4/05-manifest.json", "lit-design-system/part-4/06-manifest.json" %}
-
-A reviewer can see what's being added before consumers start to use it. A line
-that's removed is a breaking change.
 
 ## What's next
 

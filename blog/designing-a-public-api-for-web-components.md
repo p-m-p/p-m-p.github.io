@@ -14,7 +14,7 @@ tags:
   - lit
   - architecture
 series:
-  name: Building a design system
+  name: Building a design system with web components
   part: 3
 ---
 
@@ -43,7 +43,10 @@ An attribute suits a choice between options that have already been designed. The
 button's `color` and `variant` are both a short list of names, and `disabled` is
 on or off as it is on a native button.
 
-{% example "lit-design-system/part-3/01-button.js", "properties" %}
+{% example "lit-design-system/part-3/01-button.js", "options" %}
+
+The button's module exports the names as well, so stories, tests and
+documentation can go through every option without keeping a list of their own.
 
 Every combination is one that the design system provides, so it can be checked
 for contrast and changed later without a change to its consumers. The defaults

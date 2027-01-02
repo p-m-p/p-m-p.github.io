@@ -14,7 +14,7 @@ tags:
   - lit
   - architecture
 series:
-  name: Building a design system
+  name: Building a design system with web components
   part: 5
 ---
 

@@ -4,8 +4,11 @@ import { hostProperties, radius } from "./styles/button.js";
 
 // #endregion
 
+// #region options
 export const colors = ["primary", "secondary", "positive", "negative"];
 export const variants = ["filled", "outlined", "text"];
+
+// #endregion
 
 // #region docs
 /**
@@ -16,7 +19,9 @@ export const variants = ["filled", "outlined", "text"];
  * @slot icon - An icon to show before the label
  */
 // #region styles
+// #region options
 export class Button extends LitElement {
+  // #endregion
   // #endregion
   // #endregion
   static tagName = "ds-button";
@@ -26,6 +31,7 @@ export class Button extends LitElement {
     delegatesFocus: true,
   };
 
+  // #region options
   // #region properties
   static properties = {
     color: { type: String },
@@ -40,6 +46,7 @@ export class Button extends LitElement {
     /** @type {"filled" | "outlined" | "text"} */
     this.variant = "filled";
   }
+  // #endregion
   // #endregion
 
   // #region styles
@@ -67,5 +74,7 @@ export class Button extends LitElement {
   }
   // #endregion
   // #region styles
+  // #region options
 }
+// #endregion
 // #endregion
