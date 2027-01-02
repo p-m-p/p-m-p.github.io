@@ -150,8 +150,8 @@ layout: layouts/base.njk
     </div>
 
     <ol class="recent-posts-list">
-      {%- set prefix = "recent-post" %}{% set headingLevel = 3 %}{% set shortenSeries = true %}
-      {%- for entry in collections.posts | groupSeries | head(4) %}
+      {%- set prefix = "recent-post" %}{% set headingLevel = 3 %}
+      {%- for post in collections.posts | head(-4) | reverse %}
       {% include "post-entry.njk" %}
       {%- endfor %}
     </ol>

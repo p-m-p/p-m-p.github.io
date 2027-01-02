@@ -70,8 +70,29 @@
   margin-top: var(--spacing-xs);
 }
 
-.post .entry-series-parts {
-  margin-top: var(--spacing-xs);
+.pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-xl) 0;
+  border-top: 1px solid var(--color-border-primary);
+
+  a {
+    justify-self: start;
+  }
+
+  .pagination-next {
+    justify-self: end;
+  }
+}
+
+/* Stays in the middle on the first and last pages, which only have one link */
+.pagination-status {
+  grid-column: 2;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
 }
 
 @media (width >= 600px) {

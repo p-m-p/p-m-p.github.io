@@ -1,32 +1,4 @@
-/* Lists of posts on the home and blog pages, where a series shows its parts */
+/* The line above a post's title, with its part in a series */
 .entry-kicker {
-  color: var(--color-text-accent);
   margin: 0 0 var(--spacing-2xs);
-}
-
-.entry-series-parts {
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-  margin: 0;
-  padding-left: var(--spacing-md);
-
-  li + li {
-    margin-top: var(--spacing-2xs);
-  }
-
-  /* A block of its own, as a named view transition element can't wrap across
-     lines */
-  a {
-    display: inline-block;
-    font-weight: 400;
-  }
-}
-
-.entry-series-more {
-  margin: 0;
-}
-
-/* A series' title isn't a link, its parts are */
-.entry-series-title {
-  color: var(--color-text-primary);
 }

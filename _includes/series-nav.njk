@@ -1,7 +1,7 @@
 {%- if series %}
 {%- set seriesList = collections.posts | seriesPosts(series.name) | seriesOutline(series.name) %}
 <nav class="post-series" aria-label="Series: {{ series.name }}">
-  <p class="post-series-label">Part {{ series.part }} of {{ seriesList.length }} · {{ series.name }}</p>
+  <p class="post-series-label">Part {{ series.part }} of {{ seriesList.length }} · <a href="/blog/series/{{ series.name | slugify }}/">{{ series.name }}</a></p>
   <ol class="post-series-list">
     {%- for part in seriesList %}
     <li value="{{ part.part }}">

@@ -74,7 +74,10 @@ This is an Eleventy (11ty) static site generator blog built with:
 - A post's `date` doesn't delay it: a post without `draft: true` is published by
   the next push to `main`, even with a future date
 - Posts in a series set `series.name` and `series.part` in their front matter.
-  The series navigation lists draft parts as coming soon
+  The series navigation lists draft parts as coming soon. Each series has a page
+  at `/blog/series/<slug>/`, built by `series.njk`, once a part is published
+- The blog page lists 20 posts a page. Posts in a series are listed by date with
+  the others, and link to the series' page
 - A post's social card is `/img/socialcard/<slug>.jpg`, named after its file.
   Pages without a card use `home.jpg`. CI only generates missing cards, so
   changing the title of a published post means regenerating its card

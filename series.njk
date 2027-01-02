@@ -1,0 +1,42 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: collections.series
+  size: 1
+  alias: entry
+  addAllPagesToCollections: true
+permalink: /blog/series/{{ entry.name | slugify }}/
+eleventyComputed:
+  title: "{{ entry.name }}"
+  description: "{{ entry.name }}, a series of posts by Phil Parsons that starts with {{ entry.parts[0].data.title }}."
+---
+
+{%- css %}{% include "./css/blog-index.css" %}{% endcss %}
+{%- css %}{% include "./css/post-list.css" %}{% endcss %}
+{%- set outline = entry.parts | seriesOutline(entry.name) %}
+{% include "header.njk" %}
+<main id="main" class="container">
+  <header class="page-header">
+    <p class="page-header-back"><a href="/blog/">All posts</a></p>
+    <h1>{{ entry.name }}</h1>
+    <p>A series in {{ outline.length }} {{ "part" if outline.length == 1 else "parts" }}.</p>
+  </header>
+
+  <ol class="posts-list">
+    {%- for part in outline %}
+    <li class="post">
+      <p class="label entry-kicker">Part {{ part.part }}</p>
+      {%- if part.url %}
+      <h2 class="post-title" style="view-transition-name: {{ part.title | slugify }}"><a href="{{ part.url }}">{{ part.title }}</a></h2>
+      <p class="post-description">{{ part.description }}</p>
+      <div class="post-date"><time datetime="{{ part.date | htmlDateString }}">{{ part.date | readableDate }}</time></div>
+      {%- else %}
+      <h2 class="post-title">{{ part.title }}</h2>
+      <p class="post-description">Coming soon</p>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ol>
+
+  {% include "footer.njk" %}
+</main>

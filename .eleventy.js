@@ -150,7 +150,7 @@ export default function eleventyConfig(eleventyConfig) {
     return n < 0 ? array.slice(n) : array.slice(0, n);
   });
 
-  eleventyConfig.addFilter("seriesPosts", (allPosts, seriesName) => {
+  const seriesPosts = (allPosts, seriesName) => {
     const parts = allPosts
       .filter((post) => post.data?.series?.name === seriesName)
       .toSorted((a, b) => a.data.series.part - b.data.series.part);
@@ -167,12 +167,15 @@ export default function eleventyConfig(eleventyConfig) {
     }
 
     return parts;
-  });
+  };
+  eleventyConfig.addFilter("seriesPosts", seriesPosts);
 
   eleventyConfig.addFilter("seriesOutline", (seriesPosts, seriesName) => {
     const published = seriesPosts.map((post) => ({
       part: post.data.series.part,
       title: post.data.title,
+      description: post.data.description,
+      date: post.date,
       url: post.url,
     }));
     const publishedParts = new Set(published.map(({ part }) => part));
@@ -215,27 +218,16 @@ export default function eleventyConfig(eleventyConfig) {
     },
   );
 
-  // Lists posts newest first with each series as one entry, where its latest
-  // part would be, so a series doesn't crowd out other posts
-  eleventyConfig.addFilter("groupSeries", (posts) => {
-    const entries = [];
-    const seriesEntries = new Map();
-    for (const post of posts.toReversed()) {
-      const name = post.data?.series?.name;
-      if (!name) {
-        entries.push({ post });
-      } else if (seriesEntries.has(name)) {
-        seriesEntries.get(name).parts.push(post);
-      } else {
-        const entry = { series: name, post, parts: [post] };
-        seriesEntries.set(name, entry);
-        entries.push(entry);
-      }
-    }
-    for (const entry of seriesEntries.values()) {
-      entry.parts.sort((a, b) => a.data.series.part - b.data.series.part);
-    }
-    return entries;
+  // Each series with a published part, and its posts in order
+  eleventyConfig.addCollection("series", (collectionApi) => {
+    const posts = collectionApi.getFilteredByTag("posts");
+    const names = new Set(
+      posts.map(({ data }) => data.series?.name).filter(Boolean),
+    );
+    return [...names].map((name) => ({
+      name,
+      parts: seriesPosts(posts, name),
+    }));
   });
 
   // A post's topics, without the tag every post has

@@ -385,10 +385,6 @@
   }
 }
 
-.recent-post .entry-series-parts {
-  margin-bottom: var(--spacing-xs);
-}
-
 .recent-post-description {
   color: var(--color-text-secondary);
   margin: 0;
