@@ -98,16 +98,21 @@
 	
 	<url>
 		<loc>https://philparsons.co.uk/blog/</loc>
-		<lastmod>2027-01-01</lastmod>
+		<lastmod>2027-01-02</lastmod>
 	</url>
 	
 	<url>
 		<loc>https://philparsons.co.uk/img/socialcard/template/</loc>
-		<lastmod>2027-01-01</lastmod>
+		<lastmod>2027-01-02</lastmod>
 	</url>
 	
 	<url>
 		<loc>https://philparsons.co.uk/</loc>
-		<lastmod>2027-01-01</lastmod>
+		<lastmod>2027-01-02</lastmod>
+	</url>
+	
+	<url>
+		<loc>https://philparsons.co.uk/blog/series/hexagonal-architecture-for-micro-frontends/</loc>
+		<lastmod>2027-01-02</lastmod>
 	</url>
 </urlset>
