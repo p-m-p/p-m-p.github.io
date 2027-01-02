@@ -1,10 +1,9 @@
 ---
 title: Building and testing a web component library
 description:
-  How to structure a web component library as a monorepo and develop each
-  component on its own in Storybook. The same stories run as interaction tests
-  in a real browser, check accessibility with axe, and show unintended style
-  changes in visual tests.
+  A monorepo keeps a web component library's components, design tokens and
+  documentation together. Storybook shows each component on its own, and the
+  stories are also tests for its interactions, its styles and its accessibility.
 draft: true
 date: 2026-12-28
 tags:

@@ -1,9 +1,9 @@
 ---
 title: Defining and loading web components
 description:
-  How to define custom elements and load them from a shared package, with an
-  import map or a bundler. Separate modules for the class and its definition let
-  a component bring in everything it's made from with one import.
+  Custom elements only work once their code has loaded and their tags are
+  defined. Separate modules for a component's class and its definition let one
+  import bring in everything it's made from, with an import map or a bundler.
 draft: true
 date: 2026-12-27
 tags:

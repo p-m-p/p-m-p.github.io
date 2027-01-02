@@ -1,10 +1,10 @@
 ---
 title: Maintaining and releasing a design system
 description:
-  How to maintain a design system that several teams depend on, from who owns
-  each component to reviewing changes. Covers semantic versioning, deprecating
-  part of a component's API, and releasing breaking changes without disrupting
-  other teams.
+  A design system that several teams depend on needs clear ownership, reviews
+  and releases. Semantic versioning tells teams what each release means for
+  them, and deprecations give them time to move before part of a component's API
+  is removed.
 draft: true
 date: 2026-12-29
 tags:

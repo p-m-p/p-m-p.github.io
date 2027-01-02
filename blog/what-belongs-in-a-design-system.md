@@ -1,10 +1,10 @@
 ---
 title: What belongs in a design system
 description:
-  How to decide which components belong in a design system and which stay with
-  the product teams that need them. Covers general components such as buttons,
-  domain-specific ones such as a price tile, and the naming conventions they
-  share.
+  A design system holds the components that product teams share, and leaves the
+  rest with the teams that need them. What a component knows about the product
+  decides where it belongs, from a general button to a price tile made for
+  trading.
 draft: true
 date: 2026-12-24
 tags:

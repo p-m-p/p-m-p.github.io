@@ -38,8 +38,8 @@ for a voice edit, reword the sentences that are there and don't add new ones.
   repeat the heading, or say the same thing again in the next paragraph.
 - A post makes sense to someone who hasn't read any others. Explain or link a
   term where it's first used.
-- The description says what the post covers, in words that make sense in search
-  results.
+- The description is about the post's topic in general, in words that make sense
+  in search results, and doesn't start with "How to".
 - Titles and headings make sense out of context, such as in search results or a
   link to the section. That includes each part of a series.
 - Link to earlier posts where they explain something the post relies on, within

@@ -1,10 +1,10 @@
 ---
 title: Creating domain-specific web components
 description:
-  How to create a domain-specific web component, such as a price tile, from a
-  design system's buttons, cards and typography. Covers keeping data outside the
-  component, naming design tokens for the domain, and when to share it with
-  other teams.
+  A domain-specific web component, such as a price tile, puts a design system's
+  buttons, cards and typography together for one area of a product. It takes its
+  data as properties, has design tokens of its own, and can be shared when other
+  teams need it.
 draft: true
 date: 2026-12-29
 tags:

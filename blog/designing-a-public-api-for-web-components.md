@@ -1,9 +1,9 @@
 ---
 title: Designing a public API for web components
 description:
-  How to choose between attributes, slots, events, custom properties and CSS
-  parts when designing a web component's public API. Consistent names and a
-  custom elements manifest keep the API predictable, and show when a change
+  A web component's public API is made up of its attributes, slots, events,
+  custom properties and CSS parts. Consistent names and a custom elements
+  manifest keep it predictable for the teams that use it, and show when a change
   would break it.
 draft: true
 date: 2026-12-27
